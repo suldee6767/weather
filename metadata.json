@@ -1,0 +1,6 @@
+{
+  "name": "Тэнгэр — Цаг агаар ба Агаарын чанар",
+  "description": "Монгол Улсын цаг агаар, шууд радар болон агаарын бохирдлын бодит цагийн хяналтын нэгдсэн платформ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

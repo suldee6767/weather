@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.keys().hasAll(['ownerId', 'theme', 'lang', 'unit', 'bgGradient', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'theme', 'lang', 'unit', 'bgGradient', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.theme in ['light', 'dark']
+        && data.lang in ['mn', 'en']
+        && data.unit in ['C', 'F']
+        && data.bgGradient is string
+        && data.bgGradient.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAirSnapshot(data) {
+      return data.keys().hasAll(['ownerId', 'stationName', 'avgAqi', 'pm25', 'level', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'stationName', 'avgAqi', 'pm25', 'level', 'createdAt'])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.stationName is string
+        && data.stationName.size() >= 1
+        && data.stationName.size() <= 80
+        && (data.avgAqi is int || data.avgAqi is float)
+        && data.avgAqi >= 0
+        && data.avgAqi <= 999
+        && (data.pm25 is int || data.pm25 is float)
+        && data.pm25 >= 0
+        && data.pm25 <= 2000
+        && data.level is string
+        && data.level.size() >= 1
+        && data.level.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPreferences(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPreferences(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'lang', 'unit', 'bgGradient', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      match /snapshots/{snapshotId} {
+        allow get: if isValidId(userId)
+          && isValidId(snapshotId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(snapshotId)
+          && isOwner(userId)
+          && isValidAirSnapshot(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(snapshotId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+      }
+    }
+  }
+}

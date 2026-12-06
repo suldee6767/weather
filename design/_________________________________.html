@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="mn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тэнгэр — Гар утас (Агаарын чанар)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="086fc0f42fca3589===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'solar-accent': '#D97706',
+        'precip-accent': '#0284C7',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#00355F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C81',
+        'light-on-primary-container': '#D2E4FF',
+        'light-secondary': '#4F6076',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D2E4FF',
+        'light-on-secondary-container': '#203146',
+        'light-tertiary': '#532800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC4',
+        'light-on-tertiary-container': '#4E2600',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FE',
+        'light-on-background': '#191C1F',
+        'light-surface': '#F9F9FE',
+        'light-surface-dim': '#D9DADF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F8',
+        'light-surface-container': '#EDEDF3',
+        'light-surface-container-high': '#E7E8ED',
+        'light-surface-container-highest': '#E2E2E7',
+        'light-on-surface': '#191C1F',
+        'light-surface-variant': '#DEE2ED',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#727780',
+        'light-outline-variant': '#C2C7D1',
+        'light-inverse-surface': '#2E3034',
+        'light-inverse-on-surface': '#F0F0F5',
+        'light-inverse-primary': '#A0C9FF',
+        'dark-primary': '#A0C9FF',
+        'dark-on-primary': '#00325A',
+        'dark-primary-container': '#0F4C81',
+        'dark-on-primary-container': '#D2E4FF',
+        'dark-secondary': '#B6C8E2',
+        'dark-on-secondary': '#203146',
+        'dark-secondary-container': '#37485E',
+        'dark-on-secondary-container': '#D2E4FF',
+        'dark-tertiary': '#FFB780',
+        'dark-on-tertiary': '#4E2600',
+        'dark-tertiary-container': '#743B00',
+        'dark-on-tertiary-container': '#FFDCC4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111317',
+        'dark-on-background': '#E2E2E7',
+        'dark-surface': '#111317',
+        'dark-surface-dim': '#111317',
+        'dark-surface-bright': '#37393D',
+        'dark-surface-container-lowest': '#0C0E12',
+        'dark-surface-container-low': '#191C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#282A2E',
+        'dark-surface-container-highest': '#333539',
+        'dark-on-surface': '#E2E2E7',
+        'dark-surface-variant': '#42474F',
+        'dark-on-surface-variant': '#C2C7D1',
+        'dark-outline': '#8C919A',
+        'dark-outline-variant': '#42474F',
+        'dark-inverse-surface': '#E2E2E7',
+        'dark-inverse-on-surface': '#2E3034',
+        'dark-inverse-primary': '#2D6197',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .aqi-spectrum { background: linear-gradient(90deg, #4ade80 0%, #facc15 35%, #f97316 55%, #ef4444 75%, #9333ea 100%); }
+  </style>
+</head>
+<body id="v2-mobile-body" class="min-h-screen text-light-on-surface dark:text-dark-on-surface" style="background: linear-gradient(170deg, #efe7da 0%, #d4bfa5 55%, #a78d70 100%);">
+  <div class="min-h-screen flex flex-col justify-between max-w-md mx-auto">
+
+    <!-- Top Metadata & Clean/Smoggy Quick Switcher -->
+    <header class="px-gutter-lg pt-gutter-lg flex items-center justify-between">
+      <span id="m2-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">БАЯНЗҮРХ • 08:00</span>
+      <div class="flex items-center gap-gutter-xs">
+        <button id="m2-toggle-day" type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-label-sm text-light-on-surface dark:text-dark-on-surface">Цэвэр / Утаатай</button>
+        <button id="m2-theme-btn" type="button" aria-label="Гэрэлтэй / Харанхуй горим" title="Гэрэлтэй / Харанхуй горим" class="w-9 h-9 rounded-full bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 border border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span id="m2-theme-icon" class="material-symbols-outlined text-title-md">dark_mode</span>
+        </button>
+        <a href="../settings-mobile/SettingsMobile.html" aria-label="Тохиргоо" title="Тохиргоо" class="w-9 h-9 rounded-full bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 border border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Tab 1: Өнөөдөр -->
+    <main id="m2-tab-today" class="flex-1 px-gutter-lg py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md">
+        <h1 id="m2-aqi" data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums font-light">182</h1>
+        <p id="m2-status" data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface dark:text-dark-on-surface">Муу</p>
+        <p id="m2-metrics" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">PM2.5 115  •  -24°C  •  салхи 1 м/с</p>
+
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
+          <div class="relative h-1.5 rounded-full aqi-spectrum">
+            <span id="m2-dot" class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-light-surface-container-lowest border-2 border-light-on-surface" style="left: 58%;"></span>
+          </div>
+          <div class="flex justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            <span>0</span><span>100</span><span>200</span><span>300+</span>
+          </div>
+        </div>
+      </div>
+
+      <article class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md border border-light-outline-variant/50 dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Өнөөдөр</span>
+        <h2 id="m2-advice" data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface">Гадуур удаан бүү бай. Маск зүү.</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Үгүй бол: ханиалга, харшил.</p>
+      </article>
+    </main>
+
+    <!-- Tab 2: Газрын зураг -->
+    <main id="m2-tab-map" class="hidden flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Газрын зураг</h2>
+      <div class="relative rounded-lg overflow-hidden border border-light-outline-variant/50 min-h-56">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrARjjxFODxgM3ZdWElXsVJcFE7esvcvJGeGcdNvpxkLzkKBQNoBPL9t8np2JAWx-m_tDv3NPaT1XSGLfgTkrTdZbQ5rLZxIO5anlI4vdPYs0w8TRm-fFGk9wGJiItddVmL-Blax9x9w_XLQCJS8q7kOT5J_G99YxIxXX8hjGY0R-KmekcUEium3oiG2FchQTyjjoGsToWms_r3kKbEwXFZF1fZKVtdP1xVpwL25OJf147W-AMo4tJT_XWx6ihr_IA" alt="Станцуудын газрын зураг" class="w-full h-56 object-cover block" data-stitch-original-src="1a1546699b03f5f0===../../images/ulaanbaatar_radar_map.jpg">
+        <span class="absolute top-gutter-md left-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-light-error text-light-on-error font-mono text-mono-sm">312</span>
+        <span class="absolute top-gutter-md right-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-warning text-light-on-primary font-mono text-mono-sm">182</span>
+        <span class="absolute bottom-gutter-md left-1/2 px-gutter-sm py-gutter-xs rounded-full bg-success text-light-on-primary font-mono text-mono-sm">41</span>
+      </div>
+      <div class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-body text-label-sm text-light-on-surface-variant uppercase">Хамгийн цэвэр</span>
+        <div class="flex justify-between font-body text-body-md"><span>Зайсан</span><span class="font-mono">41</span></div>
+        <div class="flex justify-between font-body text-body-md"><span>Яармаг</span><span class="font-mono">74</span></div>
+      </div>
+    </main>
+
+    <!-- Tab 3: Зөвлөгөө -->
+    <main id="m2-tab-advice" class="hidden flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Юу хийх вэ?</h2>
+      <ol class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-lg flex flex-col gap-gutter-md font-body text-body-md">
+        <li>01 • Гадуур 30 минутаас удаан бүү бай</li>
+        <li>02 • KN95 маск зүү</li>
+        <li>03 • Цонхоо хаа, 14:00-д салхил</li>
+      </ol>
+      <div class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="font-body text-label-sm text-light-on-surface-variant uppercase">Илүү аюултай</span>
+        <div class="flex flex-wrap gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest/70 font-body text-label-sm">Хүүхэд</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest/70 font-body text-label-sm">Ахмад настан</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest/70 font-body text-label-sm">Жирэмсэн эх</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 4: Бараа -->
+    <main id="m2-tab-products" class="hidden flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Санал болгож буй бараа</h2>
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">masks</span>
+          <div><span class="font-body text-title-md block">KN95 маск</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5 ширхэг • 12,000₮</span></div>
+        </div>
+        <div class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-precip-accent" aria-hidden="true">air_purifier_gen</span>
+          <div><span class="font-body text-title-md block">HEPA шүүлтүүр</span><span class="font-mono text-mono-sm text-light-on-surface-variant">1 ширхэг • 89,000₮</span></div>
+        </div>
+        <div class="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-lg p-gutter-md flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-light-secondary" aria-hidden="true">humidity_mid</span>
+          <div><span class="font-body text-title-md block">Чийгшүүлэгч</span><span class="font-mono text-mono-sm text-light-on-surface-variant">Өрөөнд • 65,000₮</span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Transparent Bottom 4-Tab Bar -->
+    <nav aria-label="Үндсэн цэс" class="bg-light-surface-container-lowest/45 dark:bg-dark-surface-container-low/55 backdrop-blur-md border-t border-light-outline-variant/40 px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs text-center">
+      <button type="button" data-m2-tab="today" class="m2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface font-semibold">Өнөөдөр</button>
+      <button type="button" data-m2-tab="map" class="m2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Газрын зураг</button>
+      <button type="button" data-m2-tab="advice" class="m2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Зөвлөгөө</button>
+      <button type="button" data-m2-tab="products" class="m2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Бараа</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var isClean = false;
+      var defaultLightBg = 'linear-gradient(170deg, #efe7da 0%, #d4bfa5 55%, #a78d70 100%)';
+      var defaultDarkBg = 'linear-gradient(170deg, #0d1526 0%, #162238 55%, #1e2d47 100%)';
+
+      function syncBg() {
+        try {
+          var t = localStorage.getItem('tenger_theme');
+          var isDark = t === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.getElementById('m2-theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+          var bg = localStorage.getItem('tenger_bg_gradient');
+          document.getElementById('v2-mobile-body').style.background = bg || (isDark ? defaultDarkBg : defaultLightBg);
+        } catch (e) {}
+      }
+      syncBg();
+      window.addEventListener('storage', syncBg);
+
+      document.getElementById('m2-theme-btn').addEventListener('click', function () {
+        var dark = document.documentElement.classList.toggle('dark');
+        document.getElementById('m2-theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+        try {
+          localStorage.setItem('tenger_theme', dark ? 'dark' : 'light');
+          if (!localStorage.getItem('tenger_bg_gradient')) {
+            document.getElementById('v2-mobile-body').style.background = dark ? defaultDarkBg : defaultLightBg;
+          }
+        } catch (e) {}
+      });
+
+      document.getElementById('m2-toggle-day').addEventListener('click', function () {
+        isClean = !isClean;
+        if (isClean) {
+          document.getElementById('m2-meta').textContent = 'ЗАЙСАН • 14:00';
+          document.getElementById('m2-aqi').textContent = '32';
+          document.getElementById('m2-status').textContent = 'Сайн';
+          document.getElementById('m2-metrics').textContent = 'PM2.5 8  •  -12°C  •  салхи 3 м/с';
+          document.getElementById('m2-dot').style.left = '10%';
+          document.getElementById('m2-advice').textContent = 'Салхилахад тохиромжтой. Цонхоо 15 минут нээ.';
+          document.getElementById('v2-mobile-body').style.background = 'linear-gradient(170deg, #cbe7fb 0%, #a5d4f7 50%, #c1c8f2 100%)';
+        } else {
+          document.getElementById('m2-meta').textContent = 'БАЯНЗҮРХ • 08:00';
+          document.getElementById('m2-aqi').textContent = '182';
+          document.getElementById('m2-status').textContent = 'Муу';
+          document.getElementById('m2-metrics').textContent = 'PM2.5 115  •  -24°C  •  салхи 1 м/с';
+          document.getElementById('m2-dot').style.left = '58%';
+          document.getElementById('m2-advice').textContent = 'Гадуур удаан бүү бай. Маск зүү.';
+          document.getElementById('v2-mobile-body').style.background = 'linear-gradient(170deg, #efe7da 0%, #d4bfa5 55%, #a78d70 100%)';
+        }
+      });
+
+      var tabs = ['today', 'map', 'advice', 'products'];
+      document.querySelectorAll('.m2-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-m2-tab');
+          tabs.forEach(function (t) {
+            document.getElementById('m2-tab-' + t).classList.toggle('hidden', t !== target);
+          });
+          document.querySelectorAll('.m2-tab-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'm2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface font-semibold'
+              : 'm2-tab-btn py-gutter-xs font-body text-label-sm text-light-on-surface-variant';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
