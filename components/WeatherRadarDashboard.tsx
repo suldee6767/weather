@@ -11,7 +11,6 @@ import {
   Moon,
   Sun,
   Settings,
-  Umbrella,
   Clock,
   CloudMoon,
   Cloud,
@@ -29,6 +28,7 @@ import {
 import { useTenger } from '@/components/TengerProvider';
 import { CITY_WEATHER, CityKey, RadarLayer } from '@/lib/tenger-data';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
+import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
 
 const RADAR_TIMES = ['18:00', '18:45', '19:30', '20:30', '21:30', '23:00'];
 
@@ -397,19 +397,13 @@ export function WeatherRadarDashboard() {
                 </span>
               </header>
 
-              <div className="bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container rounded-2xl p-gutter-lg flex items-start gap-gutter-md">
-                <Umbrella className="w-7 h-7 shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex flex-col gap-gutter-xs">
-                  <h2 className="font-headline text-[16px] leading-6 font-semibold">
-                    {lang === 'mn' ? 'Өнөөдрийн гол зөвлөмж' : "Today's Key Advice"}
-                  </h2>
-                  <p className="font-body text-[16px] leading-6">
-                    {lang === 'mn'
-                      ? 'Гадаа бороо, нойтон цас орох магадлалтай тул шүхэр авч явах нь чухал. Дулаан хувцаслаарай.'
-                      : 'Chance of rain or wet snow outside — bringing an umbrella is essential. Dress warmly.'}
-                  </p>
-                </div>
-              </div>
+              <ClothingAdviceCard
+                tempC={city.tempC}
+                feelsC={city.feelsC}
+                windSpeed={city.windSpeed}
+                condText={city.cond_en}
+                aqi={displayAqi}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div className="bg-light-surface-container-low dark:bg-dark-surface-container rounded-xl p-gutter-md flex items-center justify-between">
@@ -508,6 +502,15 @@ export function WeatherRadarDashboard() {
                     </div>
                   </div>
                 </article>
+
+                {/* Clothing Advice Card (Temperature-aware) */}
+                <ClothingAdviceCard
+                  tempC={city.tempC}
+                  feelsC={city.feelsC}
+                  windSpeed={city.windSpeed}
+                  condText={city.cond_en}
+                  aqi={displayAqi}
+                />
 
                 {/* Hourly Forecast Card */}
                 <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
@@ -923,14 +926,13 @@ export function WeatherRadarDashboard() {
                   {formatTemp(city.tempC, true)}
                 </span>
               </div>
-              <div className="bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container rounded-xl p-gutter-md flex items-start gap-gutter-sm">
-                <Umbrella className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <p className="font-body text-[14px] leading-5">
-                  {lang === 'mn'
-                    ? 'Гадаа бороо орох магадлалтай тул шүхэр авч явах нь чухал.'
-                    : 'Chance of rain outside — bringing an umbrella is essential.'}
-                </p>
-              </div>
+              <ClothingAdviceCard
+                tempC={city.tempC}
+                feelsC={city.feelsC}
+                windSpeed={city.windSpeed}
+                condText={city.cond_en}
+                aqi={displayAqi}
+              />
             </section>
           </main>
         ) : (
@@ -982,6 +984,15 @@ export function WeatherRadarDashboard() {
                 </div>
               </div>
             </section>
+
+            {/* Mobile Clothing Advice Card */}
+            <ClothingAdviceCard
+              tempC={city.tempC}
+              feelsC={city.feelsC}
+              windSpeed={city.windSpeed}
+              condText={city.cond_en}
+              aqi={displayAqi}
+            />
 
             {/* Air Quality & Pollution Card */}
             <section

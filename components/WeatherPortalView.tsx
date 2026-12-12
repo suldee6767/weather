@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { CloudSun, Moon, Sun, Settings, Radio, ShieldAlert } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
+import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
 
 export function WeatherPortalView() {
   const {
@@ -217,6 +218,16 @@ export function WeatherPortalView() {
         {/* District Air Pollution Stations Grid */}
         {!isSimple && (
           <>
+            <section className="max-w-7xl mx-auto px-page-margin pt-gutter-xl">
+              <ClothingAdviceCard
+                tempC={ubWeather?.tempC ?? -17}
+                feelsC={ubWeather?.feelsC ?? -21}
+                windSpeed={ubWeather?.windSpeed ?? 2.8}
+                condText={ubWeather?.cond_en ?? 'Clear'}
+                aqi={liveAqi ?? 138}
+              />
+            </section>
+
             <section className="max-w-7xl mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
               <header className="flex flex-wrap items-end justify-between gap-gutter-md">
                 <div>

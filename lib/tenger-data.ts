@@ -370,3 +370,214 @@ export interface AirApiResponse {
   polluted3: { name: string; name_en: string; aqi: number }[];
   history: { at: string; avgAqi: number }[];
 }
+
+export interface ClothingAdviceInput {
+  tempC: number;
+  feelsC: number;
+  windSpeed?: number;
+  condText?: string;
+  aqi?: number;
+  unit?: 'C' | 'F';
+}
+
+export interface ClothingAdviceItem {
+  label_mn: string;
+  label_en: string;
+  category: 'outer' | 'mid' | 'accessory' | 'footwear';
+}
+
+export interface ClothingAdviceResult {
+  tier: 'extreme' | 'severe' | 'cold' | 'chilly' | 'cool' | 'mild' | 'warm';
+  tone: 'error' | 'tertiary' | 'secondary' | 'primary';
+  badge_mn: string;
+  badge_en: string;
+  headline_mn: string;
+  headline_en: string;
+  summary_mn: string;
+  summary_en: string;
+  items: ClothingAdviceItem[];
+  extras_mn: string[];
+  extras_en: string[];
+}
+
+function fmtAdviceTemp(c: number, unit: 'C' | 'F'): string {
+  const val = unit === 'C' ? Math.round(c) : Math.round((c * 9) / 5 + 32);
+  return `${val}°${unit}`;
+}
+
+export function getClothingAdvice({
+  tempC,
+  feelsC,
+  windSpeed = 0,
+  condText = '',
+  aqi = 0,
+  unit = 'C',
+}: ClothingAdviceInput): ClothingAdviceResult {
+  const effectiveTemp = Math.min(tempC, feelsC);
+  const tStr = fmtAdviceTemp(tempC, unit);
+  const fStr = fmtAdviceTemp(feelsC, unit);
+  const feelsNoteMn = Math.abs(tempC - feelsC) >= 3 ? ` (мэдрэгдэх нь ${fStr})` : '';
+  const feelsNoteEn = Math.abs(tempC - feelsC) >= 3 ? ` (feels like ${fStr})` : '';
+
+  const extras_mn: string[] = [];
+  const extras_en: string[] = [];
+
+  if (windSpeed >= 6) {
+    extras_mn.push(`Салхи ${windSpeed} м/с тул салхи нэвтэрдэггүй гадуур хувцас сонгоорой.`);
+    extras_en.push(`Wind is ${windSpeed} m/s — choose a windproof outer shell.`);
+  }
+  const lowerCond = condText.toLowerCase();
+  if (lowerCond.includes('snow') || lowerCond.includes('цас') || lowerCond.includes('rain') || lowerCond.includes('precipitation') || lowerCond.includes('хур')) {
+    extras_mn.push('Хур тунадастай тул ус нэвтэрдэггүй гутал болон юүдэн/шүхэр бэлдээрэй.');
+    extras_en.push('Precipitation expected — wear waterproof boots and carry a hood or umbrella.');
+  }
+  if (aqi > 100) {
+    extras_mn.push(`Агаар ${aqi} AQI тул гадаа гарахдаа KN95/N95 маск зүүгээрэй.`);
+    extras_en.push(`AQI is ${aqi} — wear a KN95/N95 mask outdoors.`);
+  }
+
+  if (effectiveTemp <= -30) {
+    return {
+      tier: 'extreme',
+      tone: 'error',
+      badge_mn: 'Тэсгим хүйтэн',
+      badge_en: 'Extreme Freeze',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — маш хүйтэн байна`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — extreme cold`,
+      summary_mn: 'Зузаан нэхий эсвэл өдөн куртик, дотортой дулаан өмд, үстэй малгай, зузаан бээлий, ноосон оймс өмсөж нүүр хүзүүгээ заавал халхлаарай.',
+      summary_en: 'Wear a heavy down or shearling parka, insulated pants, fur hat, thick mittens, and wool socks. Cover your face and neck.',
+      items: [
+        { label_mn: 'Зузаан өдөн / нэхий куртик', label_en: 'Heavy down / shearling parka', category: 'outer' },
+        { label_mn: 'Термо дотуур + дотортой өмд', label_en: 'Thermal base + insulated pants', category: 'mid' },
+        { label_mn: 'Үстэй малгай, ороолт, зузаан бээлий', label_en: 'Fur hat, scarf & thick mittens', category: 'accessory' },
+        { label_mn: 'Ноосон оймс + хальтирдаггүй дулаан гутал', label_en: 'Wool socks & winter snow boots', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  if (effectiveTemp <= -20) {
+    return {
+      tier: 'severe',
+      tone: 'error',
+      badge_mn: 'Өвлийн хүйтэн',
+      badge_en: 'Severe Cold',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — дулаан хувцаслаарай`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — bundle up warmly`,
+      summary_mn: 'Зузаан өдөн куртик, ноосон цамц, доогуур нь термо өмд давхарлаж, малгай, ороолт, дулаан бээлий заавал өмсөөрэй.',
+      summary_en: 'Wear a thick down jacket over a wool sweater, thermal leggings, winter hat, scarf, and warm gloves.',
+      items: [
+        { label_mn: 'Зузаан өдөн куртик', label_en: 'Thick down jacket', category: 'outer' },
+        { label_mn: 'Ноосон цамц + дулаан өмд', label_en: 'Wool sweater + thermal pants', category: 'mid' },
+        { label_mn: 'Дулаан малгай, ороолт, бээлий', label_en: 'Winter beanie, scarf & gloves', category: 'accessory' },
+        { label_mn: 'Дулаан дотортой өвлийн гутал', label_en: 'Insulated winter boots', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  if (effectiveTemp <= -10) {
+    return {
+      tier: 'cold',
+      tone: 'tertiary',
+      badge_mn: 'Жиндүү хүйтэн',
+      badge_en: 'Cold',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — өвлийн куртик өмсөөрэй`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — wear a winter coat`,
+      summary_mn: 'Өвлийн куртик, дулаан цамц, бээлий болон малгай өмсөхөд тохиромжтой. Алхах бол ороолт зүүгээрэй.',
+      summary_en: 'A winter coat, warm knit sweater, gloves, and beanie are recommended. Add a scarf if walking outside.',
+      items: [
+        { label_mn: 'Өвлийн куртик / пальто', label_en: 'Winter jacket / coat', category: 'outer' },
+        { label_mn: 'Дулаан цамц + жийнс/өмд', label_en: 'Warm sweater + trousers', category: 'mid' },
+        { label_mn: 'Малгай & бээлий', label_en: 'Beanie & gloves', category: 'accessory' },
+        { label_mn: 'Түрийтэй дулаан гутал', label_en: 'Warm lined boots', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  if (effectiveTemp <= 0) {
+    return {
+      tier: 'chilly',
+      tone: 'tertiary',
+      badge_mn: 'Сэрүүхэн',
+      badge_en: 'Chilly',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — давхарлаж хувцаслаарай`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — dress in layers`,
+      summary_mn: 'Дунд зэргийн дулаан куртик эсвэл ноосон пальто доогуур нь цамц давхарлаж өмсвөл таарна. Өглөө оройдоо нимгэн бээлий хэрэгтэй.',
+      summary_en: 'Layer a knit sweater under a mid-weight coat or wool jacket. Light gloves help in the early morning and evening.',
+      items: [
+        { label_mn: 'Дулаан пальто / куртик', label_en: 'Mid-weight coat / jacket', category: 'outer' },
+        { label_mn: 'Ноосон эсвэл хөвөн цамц', label_en: 'Knit or fleece layer', category: 'mid' },
+        { label_mn: 'Нимгэн ороолт & бээлий', label_en: 'Light scarf & gloves', category: 'accessory' },
+        { label_mn: 'Битүү арьсан гутал', label_en: 'Closed-toe boots / shoes', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  if (effectiveTemp <= 10) {
+    return {
+      tier: 'cool',
+      tone: 'primary',
+      badge_mn: 'Сэрүүн',
+      badge_en: 'Cool',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — хөнгөн гадуур хүрэм өмсөөрэй`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — wear a light jacket`,
+      summary_mn: 'Салхи нэвтэрдэггүй хөнгөн хүрэм эсвэл тренч, урт ханцуйтай цамц болон жийнс өмсөхөд хамгийн тохиромжтой.',
+      summary_en: 'A windbreaker, trench, or light jacket over a long-sleeve shirt and jeans will keep you comfortable.',
+      items: [
+        { label_mn: 'Хөнгөн хүрэм / тренч', label_en: 'Light jacket / trench', category: 'outer' },
+        { label_mn: 'Урт ханцуйтай цамц + жийнс', label_en: 'Long-sleeve top + jeans', category: 'mid' },
+        { label_mn: 'Хүзүү хамгаалах нимгэн алчуур', label_en: 'Optional light neckwear', category: 'accessory' },
+        { label_mn: 'Пүүз / арьсан гутал', label_en: 'Sneakers / leather shoes', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  if (effectiveTemp <= 20) {
+    return {
+      tier: 'mild',
+      tone: 'secondary',
+      badge_mn: 'Тогтуун дулаан',
+      badge_en: 'Mild',
+      headline_mn: `Гадаа ${tStr}${feelsNoteMn} — хөнгөн давхар хувцас тохирно`,
+      headline_en: `It's ${tStr}${feelsNoteEn} outside — light layers are ideal`,
+      summary_mn: 'Футволк эсвэл сорочка дээр нимгэн кардиган, цамц давхарлаж өмсөөрэй. Нартай ч сүүдэртээ бага зэрэг сэрүүн байж мэднэ.',
+      summary_en: 'A t-shirt or shirt paired with a light cardigan or overshirt works great—easy to remove if it warms up.',
+      items: [
+        { label_mn: 'Нимгэн кардиган / цамц', label_en: 'Light cardigan / overshirt', category: 'outer' },
+        { label_mn: 'Футволк + хөнгөн өмд', label_en: 'T-shirt + chinos or jeans', category: 'mid' },
+        { label_mn: 'Нарны шил', label_en: 'Sunglasses', category: 'accessory' },
+        { label_mn: 'Пүүз / хөнгөн гутал', label_en: 'Sneakers / loafers', category: 'footwear' },
+      ],
+      extras_mn,
+      extras_en,
+    };
+  }
+
+  return {
+    tier: 'warm',
+    tone: 'secondary',
+    badge_mn: 'Дулаан / Халуун',
+    badge_en: 'Warm & Sunny',
+    headline_mn: `Гадаа ${tStr}${feelsNoteMn} — хөнгөн, сэрүүхэн хувцаслаарай`,
+    headline_en: `It's ${tStr}${feelsNoteEn} outside — wear light, breathable clothes`,
+    summary_mn: 'Амьсгалдаг хөвөн даавуун цамц, хөнгөн өмд эсвэл шорт, нарны шил болон малгай өмсөж, ус сайн уугаарай.',
+    summary_en: 'Choose breathable cotton or linen tops, light pants or shorts, sunglasses, and a sun hat. Stay hydrated.',
+    items: [
+      { label_mn: 'Нимгэн задгай цамц (заавал биш)', label_en: 'Optional light linen layer', category: 'outer' },
+      { label_mn: 'Хөвөн богино цамц + шорт/өмд', label_en: 'Breathable tee + light bottoms', category: 'mid' },
+      { label_mn: 'Нарны шил & саравчтай малгай', label_en: 'Sunglasses & sun cap', category: 'accessory' },
+      { label_mn: 'Хөнгөн пүүз / шаахай', label_en: 'Breathable sneakers / sandals', category: 'footwear' },
+    ],
+    extras_mn,
+    extras_en,
+  };
+}
