@@ -1,16 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   CloudSun,
-  Languages,
-  X,
   Search,
-  Moon,
   Sun,
-  Settings,
   Clock,
   CloudMoon,
   Cloud,
@@ -26,9 +21,17 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
-import { CITY_WEATHER, CityKey, RadarLayer } from '@/lib/tenger-data';
+import { CITY_WEATHER, RadarLayer } from '@/lib/tenger-data';
+import {
+  AIMAGS,
+  AimagId,
+  getAimagById,
+  getSoumById,
+  searchMongoliaLocations,
+} from '@/lib/mongolia-locations';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
 import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
+import { AiInsightCard } from '@/components/AiInsightCard';
 
 const RADAR_TIMES = ['18:00', '18:45', '19:30', '20:30', '21:30', '23:00'];
 
@@ -42,21 +45,21 @@ function ForecastIcon({ type, className }: { type: 'moon' | 'cloud' | 'snow' | '
 
 export function WeatherRadarDashboard() {
   const {
-    theme,
-    toggleTheme,
     lang,
-    setLang,
-    toggleLang,
-    unit,
-    toggleUnit,
     formatTemp,
     viewMode,
     setViewMode,
     activeCity,
-    setActiveCity,
-    langPromptOpen,
-    dismissLangPrompt,
+    activeAimagId,
+    activeLocationId,
+    selectAimag,
+    selectLocation,
+    locationDetail,
+    locationLoading,
+    aimagWeatherData,
     airData,
+    selectedStationUid,
+    selectStationUid,
     weatherData,
   } = useTenger();
 
@@ -66,17 +69,46 @@ export function WeatherRadarDashboard() {
   const [timelineIdx, setTimelineIdx] = useState<number>(1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
+  const activeAimag = getAimagById(activeAimagId);
+  const activeSoum = getSoumById(activeLocationId);
   const baseCity = CITY_WEATHER[activeCity];
-  const liveWeather = weatherData?.[activeCity];
-  const city = liveWeather ? { ...baseCity, ...liveWeather } : baseCity;
-  const liveAir = airData?.cities?.[activeCity];
+  const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+  const fallbackWeather = aimagWeatherData?.[activeAimagId] ?? weatherData?.[activeCity];
+  const city = matchedDetail
+    ? { ...baseCity, ...matchedDetail.weather }
+    : fallbackWeather
+    ? {
+        ...baseCity,
+        ...fallbackWeather,
+        name_mn:
+          activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+            ? `${activeSoum.name_mn} · ${activeAimag.name_mn}`
+            : activeAimag.name_mn,
+        name_en:
+          activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+            ? `${activeSoum.name_en} · ${activeAimag.name_en}`
+            : activeAimag.name_en,
+      }
+    : baseCity;
+
+  const liveAir =
+    matchedDetail?.air ?? airData?.aimags?.[activeAimagId] ?? airData?.cities?.[activeCity];
   const displayAqi = liveAir?.aqi ?? city.aqi;
-  const displayAqiLevel = liveAir ? (lang === 'mn' ? liveAir.level : liveAir.level_en) : lang === 'mn' ? city.aqiLevel_mn : city.aqiLevel_en;
+  const displayAqiLevel = liveAir
+    ? lang === 'mn'
+      ? liveAir.level
+      : liveAir.level_en
+    : lang === 'mn'
+    ? city.aqiLevel_mn
+    : city.aqiLevel_en;
   const displayPm25 = liveAir?.pm25 ?? city.pm25;
   const displayPm10 = liveAir?.pm10 ?? city.pm10;
   const displaySo2 = liveAir?.so2 ?? city.so2;
   const displayNo2 = liveAir?.no2 ?? city.no2;
   const displayCo = liveAir?.co ?? city.co;
+
+  const searchSuggestions =
+    searchQuery.trim().length > 0 ? searchMongoliaLocations(searchQuery, 8) : [];
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -88,22 +120,18 @@ export function WeatherRadarDashboard() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (!q) return;
-    if (q.includes('дархан') || q.includes('darkhan')) {
-      setActiveCity('darkhan');
-      setSearchFeedback(null);
-    } else if (q.includes('эрдэнэт') || q.includes('erdenet')) {
-      setActiveCity('erdenet');
-      setSearchFeedback(null);
-    } else if (q.includes('улаан') || q.includes('ulaan') || q.includes('ub')) {
-      setActiveCity('ulaanbaatar');
+    const matches = searchMongoliaLocations(q, 1);
+    if (matches.length > 0) {
+      selectLocation(matches[0].soum.id);
+      setSearchQuery('');
       setSearchFeedback(null);
     } else {
       setSearchFeedback(
         lang === 'mn'
-          ? 'Улаанбаатар, Дархан, Эрдэнэт хотуудаас сонгоно уу.'
-          : 'Try searching Ulaanbaatar, Darkhan, or Erdenet.'
+          ? 'Тохирох аймаг, сум олдсонгүй. Өөр нэрээр хайна уу.'
+          : 'No matching aimag or soum found.'
       );
     }
   };
@@ -147,95 +175,92 @@ export function WeatherRadarDashboard() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Language Onboarding Prompt Bar (Desktop + Mobile) */}
-      {langPromptOpen && (
-        <div className="bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container px-gutter-md md:px-page-margin py-gutter-xs md:py-gutter-sm">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm">
-              <Languages className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="font-body text-[12px] md:text-[14px] leading-5">
-                Хэлээ сонгоно уу / Choose your language:
-              </span>
-            </div>
-            <div className="flex items-center gap-gutter-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setLang('mn');
-                  dismissLangPrompt();
-                }}
-                className="px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary font-body text-[12px] font-medium cursor-pointer"
-              >
-                Монгол (MN)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLang('en');
-                  dismissLangPrompt();
-                }}
-                className="px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary border border-light-outline-variant font-body text-[12px] font-medium cursor-pointer"
-              >
-                English (EN)
-              </button>
-              <button
-                type="button"
-                onClick={dismissLangPrompt}
-                aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-                className="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-light-primary-container cursor-pointer"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ==================== DESKTOP VIEW (md and up) ==================== */}
       <div className="hidden md:flex flex-col flex-1">
-        <header className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-20">
-          <div className="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-            {/* Brand & Quick City Switcher */}
-            <div className="flex items-center gap-gutter-lg">
-              <Link href="/" className="flex items-center gap-gutter-sm shrink-0">
-                <div className="w-10 h-10 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
-                  <CloudSun className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <span className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-dark-on-surface block">
-                    {lang === 'mn' ? 'Тэнгэр' : 'Tenger'}
-                  </span>
-                  <span className="font-body text-[12px] leading-4 font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant block">
-                    {lang === 'mn' ? 'Цаг уурын хяналт' : 'Weather & Air Monitor'}
-                  </span>
-                </div>
-              </Link>
-
-              <nav aria-label={lang === 'mn' ? 'Хот сонгох' : 'Select city'} className="flex items-center gap-gutter-sm">
-                {(['ulaanbaatar', 'darkhan', 'erdenet'] as CityKey[]).map((key) => {
-                  const selected = activeCity === key;
-                  const label = lang === 'mn' ? CITY_WEATHER[key].name_mn : CITY_WEATHER[key].name_en;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setActiveCity(key)}
-                      className={
-                        selected
-                          ? 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[14px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer'
-                          : 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low font-body text-[14px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer'
-                      }
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </nav>
+        <header className="bg-light-surface-container-lowest/45 dark:bg-dark-surface-container-low/65 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-20">
+          <div className="max-w-7xl mx-auto px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <h2 className="font-headline text-[18px] leading-6 font-semibold text-light-on-surface dark:text-dark-on-surface">
+                {lang === 'mn' ? city.name_mn : city.name_en}
+              </h2>
+              <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                {city.time} · {city.coords}
+              </span>
             </div>
 
-            {/* Mode, Theme, Language & Search Controls */}
             <div className="flex flex-wrap items-center gap-gutter-sm">
+              {/* Searchbar across all 21 aimags and 330+ soums */}
+              <div className="relative">
+                <form
+                  onSubmit={handleSearch}
+                  role="search"
+                  className="flex items-center bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-full px-gutter-md py-gutter-xs w-64 focus-within:border-light-primary"
+                >
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (searchFeedback) setSearchFeedback(null);
+                    }}
+                    aria-label={lang === 'mn' ? 'Аймаг, сум хайх' : 'Search aimag or soum'}
+                    placeholder={lang === 'mn' ? 'Аймаг, сум хайх...' : 'Search aimag or soum...'}
+                    className="w-full bg-transparent border-none focus:outline-none font-body text-[14px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0"
+                  />
+                  <button
+                    type="submit"
+                    aria-label={lang === 'mn' ? 'Хайх' : 'Search'}
+                    className="inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant pl-gutter-sm cursor-pointer"
+                  >
+                    <Search className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </form>
+
+                {searchSuggestions.length > 0 && (
+                  <div
+                    role="listbox"
+                    aria-label={lang === 'mn' ? 'Аймаг сумын илэрц' : 'Location suggestions'}
+                    className="absolute right-0 mt-2 w-72 max-h-72 overflow-y-auto rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-1.5 z-40 flex flex-col gap-0.5"
+                  >
+                    {searchSuggestions.map(({ soum, aimag }) => {
+                      const temp = aimagWeatherData?.[aimag.id]?.tempC;
+                      return (
+                        <button
+                          key={soum.id}
+                          type="button"
+                          onClick={() => {
+                            selectLocation(soum.id);
+                            setSearchQuery('');
+                            setSearchFeedback(null);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high flex items-center justify-between gap-2 cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-body text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface block truncate">
+                              {lang === 'mn' ? soum.name_mn : soum.name_en}
+                            </span>
+                            <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">
+                              {lang === 'mn' ? aimag.name_mn : aimag.name_en}
+                            </span>
+                          </div>
+                          {typeof temp === 'number' && (
+                            <span className="font-mono text-[12px] tabular-nums text-light-primary dark:text-dark-primary shrink-0">
+                              {formatTemp(temp, true)}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {locationLoading && (
+                <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {lang === 'mn' ? 'Ачаалж байна...' : 'Updating...'}
+                </span>
+              )}
+
               {/* Simple / Full Mode Segmented Control */}
               <div
                 className="inline-flex items-center p-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
@@ -265,106 +290,6 @@ export function WeatherRadarDashboard() {
                   {lang === 'mn' ? 'Бүтэн' : 'Full'}
                 </button>
               </div>
-
-              {/* Searchbar */}
-              <form
-                onSubmit={handleSearch}
-                role="search"
-                className="hidden xl:flex items-center bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-full px-gutter-md py-gutter-xs w-52 focus-within:border-light-primary"
-              >
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    if (searchFeedback) setSearchFeedback(null);
-                  }}
-                  aria-label={lang === 'mn' ? 'Хот хайх' : 'Search city'}
-                  placeholder={lang === 'mn' ? 'Хот хайх...' : 'Search city...'}
-                  className="w-full bg-transparent border-none focus:outline-none font-body text-[14px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0"
-                />
-                <button
-                  type="submit"
-                  aria-label={lang === 'mn' ? 'Хайх' : 'Search'}
-                  className="inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant pl-gutter-sm cursor-pointer"
-                >
-                  <Search className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </form>
-
-              {/* Unit Toggle */}
-              <button
-                type="button"
-                onClick={toggleUnit}
-                aria-label={lang === 'mn' ? 'Температурын нэгж солих' : 'Toggle temperature unit'}
-                className="inline-flex items-center justify-center px-gutter-md h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-[14px] font-medium cursor-pointer"
-              >
-                °{unit}
-              </button>
-
-              {/* Language Quick Toggle */}
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label={lang === 'mn' ? 'Хэл солих' : 'Toggle language'}
-                className="inline-flex items-center justify-center px-gutter-md h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-[12px] font-medium cursor-pointer"
-              >
-                {lang.toUpperCase()}
-              </button>
-
-              {/* Navigation Tabs */}
-              <nav aria-label={lang === 'mn' ? 'Дэлгэцүүд' : 'Screens'} className="hidden lg:flex items-center gap-gutter-xs">
-                <Link
-                  href="/"
-                  aria-current="page"
-                  className="px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium whitespace-nowrap"
-                >
-                  {lang === 'mn' ? 'Цаг агаар' : 'Weather'}
-                </Link>
-                <Link
-                  href="/air-pollution"
-                  className="px-gutter-md py-gutter-xs rounded-full bg-transparent hover:bg-light-surface-container/50 dark:hover:bg-dark-surface-container/50 text-light-on-surface dark:text-dark-on-surface font-body text-[12px] font-medium whitespace-nowrap"
-                >
-                  {lang === 'mn' ? 'Агаарын бохирдол' : 'Air Pollution'}
-                </Link>
-                <Link
-                  href="/atmospheric"
-                  className="px-gutter-md py-gutter-xs rounded-full bg-transparent hover:bg-light-surface-container/50 dark:hover:bg-dark-surface-container/50 text-light-on-surface dark:text-dark-on-surface font-body text-[12px] font-medium whitespace-nowrap"
-                >
-                  {lang === 'mn' ? 'Станцууд' : 'Stations'}
-                </Link>
-                <Link
-                  href="/portal"
-                  className="px-gutter-md py-gutter-xs rounded-full bg-transparent hover:bg-light-surface-container/50 dark:hover:bg-dark-surface-container/50 text-light-on-surface dark:text-dark-on-surface font-body text-[12px] font-medium whitespace-nowrap"
-                >
-                  {lang === 'mn' ? 'Веб сайт' : 'Web Portal'}
-                </Link>
-              </nav>
-
-              {/* Dark / Light Mode Toggle */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={lang === 'mn' ? 'Гэрэлтэй болон харанхуй горим' : 'Toggle theme'}
-                title={lang === 'mn' ? 'Гэрэлтэй / Харанхуй горим' : 'Toggle theme'}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-150 cursor-pointer"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-
-              {/* Settings Gear */}
-              <Link
-                href="/settings"
-                aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-                title={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-150"
-              >
-                <Settings className="w-4 h-4" aria-hidden="true" />
-              </Link>
             </div>
           </div>
           {searchFeedback && (
@@ -404,6 +329,8 @@ export function WeatherRadarDashboard() {
                 condText={city.cond_en}
                 aqi={displayAqi}
               />
+
+              <AiInsightCard />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div className="bg-light-surface-container-low dark:bg-dark-surface-container rounded-xl p-gutter-md flex items-center justify-between">
@@ -663,9 +590,13 @@ export function WeatherRadarDashboard() {
                       className="w-full h-80 object-cover block"
                       layer={radarLayer}
                       timelineIndex={timelineIdx}
+                      stations={airData?.stations}
+                      selectedStationUid={selectedStationUid}
+                      onSelectStation={selectStationUid}
+                      lang={lang}
                     />
 
-                    <div className="absolute top-gutter-md left-gutter-md bg-light-surface-container-lowest/75 dark:bg-dark-surface-container-low/80 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-gutter-md py-gutter-xs flex items-center gap-gutter-xs">
+                    <div className="pointer-events-none absolute top-gutter-md left-gutter-md bg-light-surface-container-lowest/75 dark:bg-dark-surface-container-low/80 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-gutter-md py-gutter-xs flex items-center gap-gutter-xs">
                       <Radar className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
                       <span className="font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface">
                         {lang === 'mn' ? `${city.name_mn} станц • Шууд` : `${city.name_en} Station • Live`}
@@ -728,6 +659,9 @@ export function WeatherRadarDashboard() {
                     </span>
                   </div>
                 </article>
+
+                {/* AI Station-Specific Air Quality Insight Card */}
+                <AiInsightCard />
 
                 {/* Air Pollution & Particulate Matter Breakdown Card */}
                 <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
@@ -839,6 +773,59 @@ export function WeatherRadarDashboard() {
                     </div>
                   </article>
                 </div>
+
+                {/* All 21 Aimags + Ulaanbaatar Quick Weather & AQI Matrix */}
+                <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+                  <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <div>
+                      <h2 className="font-headline text-[18px] leading-6 font-semibold text-light-on-surface dark:text-dark-on-surface">
+                        {lang === 'mn'
+                          ? 'Монгол Улсын 21 аймаг ба Улаанбаатар'
+                          : 'All 21 Aimags & Ulaanbaatar'}
+                      </h2>
+                      <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {lang === 'mn'
+                          ? 'Аймаг дээр дарж тухайн аймаг болон сумдын цаг агаар, AQI-г харна уу'
+                          : 'Select any aimag to inspect local weather, air quality, and soums'}
+                      </p>
+                    </div>
+                  </header>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-gutter-xs">
+                    {AIMAGS.map((aimag) => {
+                      const isSel = activeAimagId === aimag.id;
+                      const w = aimagWeatherData?.[aimag.id];
+                      const a = airData?.aimags?.[aimag.id];
+                      return (
+                        <button
+                          key={aimag.id}
+                          type="button"
+                          onClick={() => selectAimag(aimag.id as AimagId)}
+                          className={`p-2.5 rounded-xl text-left border transition-colors duration-150 cursor-pointer flex flex-col gap-0.5 ${
+                            isSel
+                              ? 'bg-light-primary/15 dark:bg-dark-primary/20 border-light-primary dark:border-dark-primary'
+                              : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-body text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                              {lang === 'mn' ? aimag.name_mn : aimag.name_en}
+                            </span>
+                            <span className="font-mono text-[13px] font-semibold tabular-nums text-light-primary dark:text-dark-primary shrink-0">
+                              {w ? formatTemp(w.tempC, true) : '—'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-1 font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                            <span className="truncate">
+                              {lang === 'mn' ? aimag.centerName_mn : aimag.centerName_en}
+                            </span>
+                            <span className="shrink-0">{a ? `${a.aqi} AQI` : '—'}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </article>
               </section>
             </div>
           </motion.main>
@@ -847,73 +834,18 @@ export function WeatherRadarDashboard() {
 
       {/* ==================== MOBILE VIEW (< md) ==================== */}
       <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
-        {/* Mobile App Bar */}
-        <header className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-20 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-gutter-sm">
-            <div className="w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
-              <CloudSun className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div>
-              <span className="font-headline text-[16px] leading-5 font-semibold text-light-on-surface dark:text-dark-on-surface block">
-                {lang === 'mn' ? city.name_mn : city.name_en}
-              </span>
-              <span className="font-mono text-[12px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant block tabular-nums">
-                {city.time} • 47.92°N
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-gutter-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode(viewMode === 'full' ? 'simple' : 'full')}
-              className="px-gutter-sm h-9 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-body text-[12px] font-medium cursor-pointer"
-            >
-              {viewMode === 'full' ? 'Full' : 'Simple'}
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={lang === 'mn' ? 'Горим солих' : 'Toggle theme'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
-            </button>
-            <Link
-              href="/settings"
-              aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </header>
-
-        {/* Mobile Transparent Tab Bar */}
-        <nav
-          aria-label={lang === 'mn' ? 'Гар утасны цэс' : 'Mobile Navigation'}
-          className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs grid grid-cols-3 gap-gutter-xs"
-        >
-          <Link
-            href="/"
-            aria-current="page"
-            className="text-center py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium"
+        <div className="px-gutter-md pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            {lang === 'mn' ? city.name_mn : city.name_en} · {city.time}
+          </span>
+          <button
+            type="button"
+            onClick={() => setViewMode(viewMode === 'full' ? 'simple' : 'full')}
+            className="px-gutter-sm py-1.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-body text-[12px] font-medium cursor-pointer"
           >
-            {lang === 'mn' ? 'Цаг агаар' : 'Weather'}
-          </Link>
-          <Link
-            href="/air-pollution"
-            className="text-center py-gutter-xs rounded-full bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
-          >
-            {lang === 'mn' ? 'Бохирдол' : 'Pollution'}
-          </Link>
-          <Link
-            href="/atmospheric"
-            className="text-center py-gutter-xs rounded-full bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
-          >
-            {lang === 'mn' ? 'Станцууд' : 'Stations'}
-          </Link>
-        </nav>
+            {viewMode === 'full' ? (lang === 'mn' ? 'Бүтэн' : 'Full') : lang === 'mn' ? 'Энгийн' : 'Simple'}
+          </button>
+        </div>
 
         {viewMode === 'simple' ? (
           <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
@@ -933,6 +865,7 @@ export function WeatherRadarDashboard() {
                 condText={city.cond_en}
                 aqi={displayAqi}
               />
+              <AiInsightCard compact />
             </section>
           </main>
         ) : (
@@ -993,6 +926,9 @@ export function WeatherRadarDashboard() {
               condText={city.cond_en}
               aqi={displayAqi}
             />
+
+            {/* Mobile AI Station Insight Card */}
+            <AiInsightCard />
 
             {/* Air Quality & Pollution Card */}
             <section
@@ -1059,6 +995,10 @@ export function WeatherRadarDashboard() {
                 <RadarMapVisual
                   alt={lang === 'mn' ? 'Улаанбаатар хотын цаг уурын радарын зураг' : 'Ulaanbaatar radar map'}
                   className="w-full h-44 object-cover block"
+                  stations={airData?.stations}
+                  selectedStationUid={selectedStationUid}
+                  onSelectStation={selectStationUid}
+                  lang={lang}
                 />
                 <div className="absolute bottom-gutter-sm left-gutter-sm bg-light-surface-container-lowest/75 dark:bg-dark-surface-container-low/80 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-gutter-sm py-gutter-xs">
                   <span className="font-mono text-[12px] text-light-on-surface dark:text-dark-on-surface tabular-nums">

@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { CITY_WEATHER, type LocationDetailResponse } from '@/lib/tenger-data';
+import { getAimagById, getSoumById } from '@/lib/mongolia-locations';
+import {
+  parseOpenMeteoForecast,
+  toCityAirMetrics,
+  type OpenMeteoAirItem,
+  type OpenMeteoForecastItem,
+} from '@/lib/weather-utils';
+
+const locationCache = new Map<string, { data: LocationDetailResponse; expiresAt: number }>();
+const CACHE_TTL_MS = 9 * 60 * 1000 + 45 * 1000;
+
+export async function GET(req: NextRequest) {
+  const id = req.nextUrl.searchParams.get('id')?.trim() || '';
+  const soum = getSoumById(id);
+
+  if (!soum) {
+    return NextResponse.json({ error: 'Location not found' }, { status: 404 });
+  }
+
+  const nowMs = Date.now();
+  const cached = locationCache.get(soum.id);
+  if (cached && nowMs < cached.expiresAt) {
+    return NextResponse.json({ ...cached.data, cached: true });
+  }
+
+  const aimag = getAimagById(soum.aimagId);
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${soum.lat}&longitude=${soum.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`;
+    const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${soum.lat}&longitude=${soum.lon}&current=us_aqi,pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide&hourly=us_aqi&past_hours=24&forecast_hours=1`;
+
+    const [weatherRes, airRes] = await Promise.allSettled([
+      fetch(weatherUrl, { signal: controller.signal, cache: 'no-store' }),
+      fetch(airUrl, { signal: controller.signal, cache: 'no-store' }),
+    ]);
+    clearTimeout(timer);
+
+    const weatherJson: OpenMeteoForecastItem | undefined =
+      weatherRes.status === 'fulfilled' && weatherRes.value.ok
+        ? await weatherRes.value.json()
+        : undefined;
+
+    const airJson: OpenMeteoAirItem | undefined =
+      airRes.status === 'fulfilled' && airRes.value.ok
+        ? await airRes.value.json()
+        : undefined;
+
+    const displayNameMn =
+      soum.id === 'ub-sukhbaatar' ? 'Улаанбаатар' : `${soum.name_mn} · ${aimag.name_mn}`;
+    const displayNameEn =
+      soum.id === 'ub-sukhbaatar' ? 'Ulaanbaatar' : `${soum.name_en} · ${aimag.name_en}`;
+
+    const weather = parseOpenMeteoForecast(weatherJson, {
+      name_mn: displayNameMn,
+      name_en: displayNameEn,
+      lat: soum.lat,
+      lon: soum.lon,
+      elev: soum.isCenter ? aimag.elev : soum.elev,
+      fallback: CITY_WEATHER.ulaanbaatar,
+    });
+
+    const air = toCityAirMetrics(airJson);
+    const hourlyTimes = airJson?.hourly?.time ?? [];
+    const hourlyAqi = airJson?.hourly?.us_aqi ?? [];
+    const history = hourlyTimes
+      .map((at, idx) => {
+        const v = hourlyAqi[idx];
+        return {
+          at,
+          avgAqi: typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : air.aqi,
+        };
+      })
+      .slice(-24);
+
+    const ubTimeStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ulaanbaatar',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(nowMs));
+
+    const payload: LocationDetailResponse = {
+      locationId: soum.id,
+      aimagId: aimag.id,
+      name_mn: soum.name_mn,
+      name_en: soum.name_en,
+      aimagName_mn: aimag.name_mn,
+      aimagName_en: aimag.name_en,
+      weather,
+      air,
+      history,
+      updatedAt: ubTimeStr,
+      cached: false,
+    };
+
+    locationCache.set(soum.id, { data: payload, expiresAt: nowMs + CACHE_TTL_MS });
+    return NextResponse.json(payload);
+  } catch {
+    if (cached) {
+      return NextResponse.json({ ...cached.data, cached: true });
+    }
+    return NextResponse.json(
+      { error: 'Unable to fetch location weather and air quality' },
+      { status: 503 }
+    );
+  }
+}

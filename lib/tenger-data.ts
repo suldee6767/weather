@@ -326,6 +326,7 @@ export const DEFAULT_DARK_BG = 'linear-gradient(155deg, #0d1526 0%, #162238 55%,
 
 export interface AirStationReading {
   id: string;
+  uid?: string;
   name: string;
   name_en: string;
   aqi: number;
@@ -333,6 +334,8 @@ export interface AirStationReading {
   level: string;
   level_en: string;
   tone: 'error' | 'tertiary' | 'secondary';
+  lat?: number;
+  lon?: number;
 }
 
 export interface CityAirMetrics {
@@ -345,6 +348,11 @@ export interface CityAirMetrics {
   no2: number;
   co: number;
 }
+
+export type LiveCityWeather = Omit<
+  CityWeather,
+  'aqi' | 'aqiLevel_mn' | 'aqiLevel_en' | 'pm25' | 'pm10' | 'so2' | 'no2' | 'co'
+>;
 
 export interface AirApiResponse {
   avgAqi: number;
@@ -366,9 +374,24 @@ export interface AirApiResponse {
   };
   stations: AirStationReading[];
   cities: Record<CityKey, CityAirMetrics>;
+  aimags?: Record<string, CityAirMetrics>;
   cleanest3: { name: string; name_en: string; aqi: number }[];
   polluted3: { name: string; name_en: string; aqi: number }[];
   history: { at: string; avgAqi: number }[];
+}
+
+export interface LocationDetailResponse {
+  locationId: string;
+  aimagId: string;
+  name_mn: string;
+  name_en: string;
+  aimagName_mn: string;
+  aimagName_en: string;
+  weather: LiveCityWeather;
+  air: CityAirMetrics;
+  history: { at: string; avgAqi: number }[];
+  updatedAt: string;
+  cached: boolean;
 }
 
 export interface ClothingAdviceInput {

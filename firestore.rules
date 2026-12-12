@@ -23,6 +23,14 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidInsightId(id) {
+      return id is string
+        && id.size() >= 14
+        && id.size() <= 160
+        && !id.matches('.*[/].*')
+        && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-.+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -69,6 +77,41 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidCacheLatest(data) {
+      return data.keys().hasAll(['avgAqi', 'stations', 'updatedAtIso'])
+        && data.keys().hasOnly(['avgAqi', 'level', 'level_en', 'updatedAt', 'updatedAtIso', 'source', 'stationCount', 'stations', 'pollutants', 'cachedAt'])
+        && (data.avgAqi is int || data.avgAqi is float)
+        && data.avgAqi >= 0
+        && data.avgAqi <= 999
+        && data.stations is list
+        && data.stations.size() <= 100
+        && (data.stations.size() == 0 || data.stations[0] is map)
+        && data.updatedAtIso is string
+        && data.updatedAtIso.size() >= 1
+        && data.updatedAtIso.size() <= 64
+        && (!('level' in data) || (data.level is string && data.level.size() <= 40))
+        && (!('level_en' in data) || (data.level_en is string && data.level_en.size() <= 40))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 100))
+        && (!('stationCount' in data) || (data.stationCount is int && data.stationCount >= 0 && data.stationCount <= 100))
+        && (!('pollutants' in data) || data.pollutants is map)
+        && (!('cachedAt' in data) || data.cachedAt is timestamp);
+    }
+
+    function isValidInsight(data) {
+      return data.keys().hasAll(['text', 'level', 'station', 'createdAt'])
+        && data.keys().hasOnly(['text', 'level', 'station', 'createdAt'])
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 2000
+        && data.level is string
+        && data.level in ['Сайн', 'Дунд', 'Мэдрэмтгий бүлэгт муу', 'Муу', 'Маш муу', 'Аюултай']
+        && data.station is string
+        && data.station.size() >= 1
+        && data.station.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
       allow list: if false;
@@ -110,6 +153,28 @@ service cloud.firestore {
           && isOwner(userId)
           && resource.data.ownerId == request.auth.uid;
       }
+    }
+
+    match /cache/{docId} {
+      allow get: if docId == 'latest';
+      allow list: if false;
+      allow create: if docId == 'latest'
+        && isValidCacheLatest(incoming())
+        && (!('cachedAt' in incoming()) || incoming().cachedAt == request.time);
+      allow update: if docId == 'latest'
+        && isValidCacheLatest(incoming())
+        && (!('cachedAt' in incoming()) || incoming().cachedAt == request.time)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['avgAqi', 'level', 'level_en', 'updatedAt', 'updatedAtIso', 'source', 'stationCount', 'stations', 'pollutants', 'cachedAt']);
+      allow delete: if false;
+    }
+
+    match /insights/{insightId} {
+      allow get: if isValidInsightId(insightId);
+      allow list: if false;
+      allow create: if isValidInsightId(insightId)
+        && isValidInsight(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
     }
   }
 }

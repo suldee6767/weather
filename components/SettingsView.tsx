@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Database, Settings, LogIn, LogOut, BookmarkPlus, Trash2 } from 'lucide-react';
+import { Database, LogIn, LogOut, BookmarkPlus, Trash2 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
-import { TopNavShell } from '@/components/TopNavShell';
 import { RECOMMENDED_PALETTES } from '@/lib/tenger-data';
 
 export function SettingsView() {
@@ -188,8 +186,6 @@ export function SettingsView() {
     <div className="min-h-screen flex flex-col">
       {/* ==================== DESKTOP VIEW (md and up) ==================== */}
       <div className="hidden md:flex flex-col flex-1">
-        <TopNavShell activeRoute="settings" showThemeBtn={false} />
-
         <motion.main
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -549,42 +545,6 @@ export function SettingsView() {
 
       {/* ==================== MOBILE VIEW (< md) ==================== */}
       <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
-        <header className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-20 px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-headline text-[16px] font-semibold">
-              {lang === 'mn' ? 'Тэнгэр • Тохиргоо' : 'Tenger • Settings'}
-            </span>
-            <Link
-              href="/settings"
-              aria-current="page"
-              aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <nav aria-label={lang === 'mn' ? 'Гар утасны цэс' : 'Mobile Navigation'} className="grid grid-cols-3 gap-gutter-xs">
-            <Link
-              href="/"
-              className="text-center py-gutter-xs rounded-full bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
-            >
-              {lang === 'mn' ? 'Цаг агаар' : 'Weather'}
-            </Link>
-            <Link
-              href="/air-pollution"
-              className="text-center py-gutter-xs rounded-full bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
-            >
-              {lang === 'mn' ? 'Бохирдол' : 'Pollution'}
-            </Link>
-            <Link
-              href="/atmospheric"
-              className="text-center py-gutter-xs rounded-full bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
-            >
-              {lang === 'mn' ? 'Станцууд' : 'Stations'}
-            </Link>
-          </nav>
-        </header>
-
         <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
           <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex items-center justify-between">
             <span className="font-body text-[14px]">

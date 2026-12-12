@@ -4,10 +4,11 @@
 
 1. **Identity Isolation**: A `users/{userId}` document can only be read, created, updated, or deleted by the authenticated, email-verified user whose `request.auth.uid == userId`. No blanket `list` is permitted on `/users`.
 2. **Owner Field Integrity**: Both `UserPreferences` (`users/{userId}`) and `AirSnapshot` (`users/{userId}/snapshots/{snapshotId}`) must have `ownerId == request.auth.uid` on creation, and `ownerId` and `createdAt` are immutable on update.
-3. **Temporal Integrity**: `createdAt` on create and `updatedAt` on create/update must equal `request.time` (server timestamp).
-4. **Strict Keys & Volumetric Bounds**: Incoming documents must match exact allowlisted keys (`hasAll` + `hasOnly`), bounded string lengths (`bgGradient.size() <= 200`, `stationName.size() <= 80`, `level.size() <= 40`), enum constraints (`theme in ['light', 'dark']`, `lang in ['mn', 'en']`, `unit in ['C', 'F']`), and valid numeric ranges (`avgAqi >= 0 && avgAqi <= 999`, `pm25 >= 0 && pm25 <= 2000`).
-5. **Path Hardening**: All document IDs (`userId`, `snapshotId`) must satisfy `isValidId()` (`^[a-zA-Z0-9_-]+$` and length `<= 128`).
+3. **Temporal Integrity**: `createdAt` on create and `updatedAt` on create/update must equal `request.time` (server timestamp). `insights/{insightId}` `createdAt` must equal `request.time` on creation.
+4. **Strict Keys & Volumetric Bounds**: Incoming documents must match exact allowlisted keys (`hasAll` + `hasOnly`), bounded string lengths (`bgGradient.size() <= 200`, `stationName.size() <= 80`, `level.size() <= 40`, `text.size() <= 2000`), enum constraints (`theme in ['light', 'dark']`, `lang in ['mn', 'en']`, `unit in ['C', 'F']`, `insights.level in ['Сайн', 'Дунд', 'Мэдрэмтгий бүлэгт муу', 'Муу', 'Маш муу', 'Аюултай']`), and valid numeric ranges (`avgAqi >= 0 && avgAqi <= 999`, `pm25 >= 0 && pm25 <= 2000`).
+5. **Path Hardening**: All document IDs (`userId`, `snapshotId`) must satisfy `isValidId()` (`^[a-zA-Z0-9_-]+$` and length `<= 128`). `insights/{insightId}` must satisfy `isValidInsightId()` (`^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-.+$`, length `<= 160`, no `/`). `cache/{docId}` only permits `docId == 'latest'`.
 6. **Master Gate on Subcollections**: Creating or listing `/users/{userId}/snapshots/{snapshotId}` requires `isOwner(userId)` and `exists(/databases/$(database)/documents/users/$(userId))`.
+7. **Immutable Insights & No Collection Listing**: `insights/{insightId}` forbids `list`, `update`, and `delete` so hourly AI insights cannot be overwritten, deleted, or scraped.
 
 ## Dirty Dozen Adversarial Payloads (Must Return PERMISSION_DENIED)
 
@@ -15,11 +16,11 @@
 2. **Unverified email write** (`request.auth.uid == 'userA'`, `email_verified: false`).
 3. **Cross-user read/write** (`userB` attempting to read or write `/users/userA`).
 4. **Owner ID spoofing on create** (`/users/userA` with `{ ownerId: 'userB', ... }`).
-5. **Shadow / ghost field injection** (`/users/userA` with `{ ..., isAdmin: true }`).
-6. **Blanket collection listing** (`list` on `/users`).
-7. **Invalid enum value** (`/users/userA` with `theme: 'neon'`).
-8. **Oversized gradient string** (`/users/userA` with `bgGradient` > 200 chars).
-9. **Client-forged timestamp** (`/users/userA` with `createdAt` != `request.time`).
-10. **Immutable field mutation on update** (changing `ownerId` or `createdAt` on `/users/userA`).
-11. **ID poisoning** (document ID containing invalid chars like `user$bad` or > 128 chars).
-12. **Orphaned or out-of-range snapshot** (`/users/userA/snapshots/snap1` with `avgAqi: -50` or without parent `/users/userA` existing).
+5. **Shadow / ghost field injection** (`/users/userA` with `{ ..., isAdmin: true }`, or `/insights/...` with extra fields).
+6. **Blanket collection listing** (`list` on `/users`, `/cache`, or `/insights`).
+7. **Invalid enum value** (`/users/userA` with `theme: 'neon'`, or `/insights/...` with invalid `level`).
+8. **Oversized string** (`/users/userA` with `bgGradient` > 200 chars, or `/insights/...` with `text` > 2000 chars).
+9. **Client-forged timestamp** (`/users/userA` or `/insights/...` with `createdAt` != `request.time`).
+10. **Immutable mutation** (changing `ownerId`/`createdAt` on `/users/userA`, or updating/deleting `/insights/...`).
+11. **ID poisoning** (document ID containing invalid chars like `user$bad` or malformed `insightId` not starting with `YYYY-MM-DD-HH-`).
+12. **Orphaned or out-of-range record** (`/users/userA/snapshots/snap1` with `avgAqi: -50`, or `/cache/other` write).

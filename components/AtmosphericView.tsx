@@ -1,14 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
-  Settings,
-  ArrowRight,
-  Smartphone,
-  Moon,
-  Sun,
   ShieldAlert,
   AirVent,
   Droplets,
@@ -16,11 +10,12 @@ import {
 import { useTenger } from '@/components/TengerProvider';
 import { ATMOSPHERIC_STATIONS, AtmosphericStation } from '@/lib/tenger-data';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
+import { AiInsightCard } from '@/components/AiInsightCard';
 
 type MobileTab = 'today' | 'map' | 'advice' | 'products';
 
 export function AtmosphericView() {
-  const { theme, toggleTheme, lang, toggleLang, bgGradient, formatTemp, airData, weatherData } = useTenger();
+  const { theme, lang, bgGradient, formatTemp, airData, weatherData, selectedStationUid, selectStationUid } = useTenger();
 
   const [selectedKey, setSelectedKey] = useState<AtmosphericStation['key']>('bayanzurkh');
   const [mobileCleanMode, setMobileCleanMode] = useState<boolean>(false);
@@ -83,89 +78,60 @@ export function AtmosphericView() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ==================== DESKTOP VIEW (lg and up) ==================== */}
-      <div className="hidden lg:flex flex-row min-h-screen flex-1" style={desktopBgStyle}>
-        {/* Left Station Sidebar (Translucent) */}
-        <aside className="w-72 bg-light-surface-container-lowest/45 dark:bg-dark-surface-container-low/60 backdrop-blur-md border-r border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-lg">
-            {/* Top Brand & Settings */}
-            <div className="flex items-center justify-between">
-              <Link href="/" className="font-headline text-[16px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                {lang === 'mn' ? 'Тэнгэр • Станцууд' : 'Tenger • Stations'}
-              </Link>
-              <Link
-                href="/settings"
-                aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-                title={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 border border-light-outline-variant/60 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high transition-colors duration-150"
-              >
-                <Settings className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </div>
+      <div className="hidden lg:flex flex-row min-h-screen flex-1 gap-gutter-lg p-gutter-lg" style={desktopBgStyle}>
+        {/* Inner District Stations Selector Panel */}
+        <section
+          aria-label={lang === 'mn' ? 'Дүүргийн станцууд' : 'District stations'}
+          className="w-64 shrink-0 bg-light-surface-container-lowest/45 dark:bg-dark-surface-container-low/60 backdrop-blur-md border border-light-outline-variant/60 dark:border-dark-outline-variant rounded-2xl p-gutter-md self-start flex flex-col gap-gutter-sm"
+        >
+          <span className="px-gutter-xs font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block">
+            {lang === 'mn' ? 'Улаанбаатарын станцууд' : 'UB Stations'}
+          </span>
 
-            <div>
-              <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block mb-gutter-sm">
-                {lang === 'mn' ? 'Станц' : 'Stations'}
-              </span>
-
-              <div className="flex flex-col gap-gutter-xs" role="listbox" aria-label={lang === 'mn' ? 'Станцууд' : 'Stations'}>
-                {liveStationsList.map((s) => {
-                  const isActive = s.key === selectedKey;
-                  return (
-                    <button
-                      key={s.key}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onClick={() => setSelectedKey(s.key)}
-                      className={
-                        isActive
-                          ? 'w-full flex items-center justify-between p-gutter-md rounded-xl bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 text-left transition-colors duration-150 cursor-pointer'
-                          : 'w-full flex items-center justify-between p-gutter-md rounded-xl bg-transparent hover:bg-light-surface-container-lowest/40 text-left transition-colors duration-150 cursor-pointer'
-                      }
-                    >
-                      <div>
-                        <span className="font-body text-[16px] font-semibold text-light-on-surface dark:text-dark-on-surface block">
-                          {lang === 'mn' ? s.name_mn : s.name_en}
-                        </span>
-                        <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          {s.time} • {lang === 'mn' ? s.status_mn : s.status_en}
-                        </span>
-                      </div>
-                      <span className="font-headline text-[22px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                        {s.aqi}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          <div className="flex flex-col gap-gutter-xs" role="listbox" aria-label={lang === 'mn' ? 'Станцууд' : 'Stations'}>
+            {liveStationsList.map((s) => {
+              const isActive = s.key === selectedKey;
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  role="option"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setSelectedKey(s.key);
+                    const matchId =
+                      s.key === 'bayanzurkh'
+                        ? 'amgalan'
+                        : s.key === 'songinokhairkhan'
+                        ? 'bayankhoshuu'
+                        : s.key;
+                    const liveMatch = airData?.stations?.find(
+                      (st) => st.id === matchId || st.uid === matchId
+                    );
+                    selectStationUid(String(liveMatch?.uid ?? liveMatch?.id ?? matchId));
+                  }}
+                  className={
+                    isActive
+                      ? 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-light-surface-container-lowest/85 dark:bg-dark-surface-container/85 text-left transition-colors duration-150 cursor-pointer'
+                      : 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-transparent hover:bg-light-surface-container-lowest/40 text-left transition-colors duration-150 cursor-pointer'
+                  }
+                >
+                  <div>
+                    <span className="font-body text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface block">
+                      {lang === 'mn' ? s.name_mn : s.name_en}
+                    </span>
+                    <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {s.time} • {lang === 'mn' ? s.status_mn : s.status_en}
+                    </span>
+                  </div>
+                  <span className="font-headline text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                    {s.aqi}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-
-          {/* Quick Links to Other Views */}
-          <nav aria-label={lang === 'mn' ? 'Бусад дэлгэц' : 'Other Views'} className="flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant/50">
-            <Link
-              href="/"
-              className="px-gutter-md py-gutter-xs rounded-xl bg-transparent hover:bg-light-surface-container-lowest/50 font-body text-[14px] font-medium text-light-on-surface dark:text-dark-on-surface flex items-center justify-between"
-            >
-              <span>{lang === 'mn' ? 'Цаг агаар & Радар' : 'Weather & Radar'}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/air-pollution"
-              className="px-gutter-md py-gutter-xs rounded-xl bg-transparent hover:bg-light-surface-container-lowest/50 font-body text-[14px] font-medium text-light-on-surface dark:text-dark-on-surface flex items-center justify-between"
-            >
-              <span>{lang === 'mn' ? 'Агаарын бохирдол' : 'Air Pollution'}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/portal"
-              className="px-gutter-md py-gutter-xs rounded-xl bg-transparent hover:bg-light-surface-container-lowest/50 font-body text-[14px] font-medium text-light-on-surface dark:text-dark-on-surface flex items-center justify-between"
-            >
-              <span>{lang === 'mn' ? 'Веб сайт' : 'Web Portal'}</span>
-              <Smartphone className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </nav>
-        </aside>
+        </section>
 
         {/* Main Atmospheric Content */}
         <motion.main
@@ -173,7 +139,7 @@ export function AtmosphericView() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2 }}
-          className="flex-1 p-gutter-xl flex flex-col justify-between gap-gutter-xl"
+          className="flex-1 p-gutter-md flex flex-col justify-between gap-gutter-xl"
         >
           {/* Top Hero Readout */}
           <section className="flex flex-col gap-gutter-md">
@@ -183,23 +149,6 @@ export function AtmosphericView() {
                   ? `${station.name_mn.toUpperCase()} • ${station.time} ШИНЭЧИЛСЭН`
                   : `${station.name_en.toUpperCase()} • UPDATED ${station.time}`}
               </span>
-              <div className="flex items-center gap-gutter-xs">
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/60 dark:bg-dark-surface-container/60 font-mono text-[12px] cursor-pointer"
-                >
-                  MN / EN
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={lang === 'mn' ? 'Горим солих' : 'Toggle theme'}
-                  className="w-8 h-8 rounded-full bg-light-surface-container-lowest/60 dark:bg-dark-surface-container/60 flex items-center justify-center cursor-pointer"
-                >
-                  {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
-                </button>
-              </div>
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
@@ -231,6 +180,9 @@ export function AtmosphericView() {
               </div>
             </div>
           </section>
+
+          {/* AI Station Insight Card */}
+          <AiInsightCard />
 
           {/* Bottom Bento Grid */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
@@ -315,35 +267,21 @@ export function AtmosphericView() {
                   alt={lang === 'mn' ? 'Улаанбаатарын агаарын чанарын газрын зураг' : 'Ulaanbaatar air quality map'}
                   className="w-full h-full object-cover min-h-48 block"
                   layer="aqi"
+                  stations={airData?.stations}
+                  selectedStationUid={selectedStationUid}
+                  onSelectStation={(uid) => {
+                    selectStationUid(uid);
+                    const keyMap: Record<string, AtmosphericStation['key']> = {
+                      amgalan: 'bayanzurkh',
+                      bayankhoshuu: 'songinokhairkhan',
+                      sukhbaatar: 'sukhbaatar',
+                      khanuul: 'khanuul',
+                      zaisan: 'zaisan',
+                    };
+                    if (keyMap[uid]) setSelectedKey(keyMap[uid]);
+                  }}
+                  lang={lang}
                 />
-                <button
-                  type="button"
-                  onClick={() => setSelectedKey('songinokhairkhan')}
-                  className="absolute top-gutter-md left-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-light-error text-light-on-error font-mono text-[12px] cursor-pointer"
-                >
-                  {liveStationsList[2].aqi}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedKey('sukhbaatar')}
-                  className="absolute top-gutter-sm left-1/2 px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-[12px] cursor-pointer"
-                >
-                  {liveStationsList[1].aqi}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedKey('bayanzurkh')}
-                  className="absolute top-1/2 left-1/2 px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary text-light-on-tertiary font-mono text-[12px] cursor-pointer"
-                >
-                  {liveStationsList[0].aqi}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedKey('zaisan')}
-                  className="absolute bottom-gutter-md right-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary font-mono text-[12px] cursor-pointer"
-                >
-                  {liveStationsList[4].aqi}
-                </button>
               </div>
             </article>
           </section>
@@ -353,36 +291,19 @@ export function AtmosphericView() {
       {/* ==================== MOBILE VIEW (< lg) ==================== */}
       <div className="flex lg:hidden flex-col justify-between min-h-screen flex-1 max-w-md w-full mx-auto" style={mobileBgStyle}>
         {/* Top Metadata & Clean/Smoggy Quick Switcher */}
-        <header className="px-gutter-lg pt-gutter-lg flex items-center justify-between">
+        <header className="px-gutter-lg pt-gutter-md flex items-center justify-between">
           <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
             {lang === 'mn'
               ? `${mobileDisplayStation.name_mn.toUpperCase()} • ${mobileDisplayStation.time}`
               : `${mobileDisplayStation.name_en.toUpperCase()} • ${mobileDisplayStation.time}`}
           </span>
-          <div className="flex items-center gap-gutter-xs">
-            <button
-              type="button"
-              onClick={() => setMobileCleanMode((v) => !v)}
-              className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-            >
-              {lang === 'mn' ? 'Цэвэр / Утаатай' : 'Clean / Smog'}
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={lang === 'mn' ? 'Гэрэлтэй / Харанхуй горим' : 'Toggle theme'}
-              className="w-9 h-9 rounded-full bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 border border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
-            </button>
-            <Link
-              href="/settings"
-              aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-              className="w-9 h-9 rounded-full bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 border border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center"
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileCleanMode((v) => !v)}
+            className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+          >
+            {lang === 'mn' ? 'Цэвэр / Утаатай' : 'Clean / Smog'}
+          </button>
         </header>
 
         {/* Tab 1: Өнөөдөр */}
@@ -441,17 +362,13 @@ export function AtmosphericView() {
                 alt={lang === 'mn' ? 'Станцуудын газрын зураг' : 'Stations map'}
                 className="w-full h-56 object-cover block"
                 layer="aqi"
+                stations={airData?.stations}
+                selectedStationUid={selectedStationUid}
+                onSelectStation={selectStationUid}
+                lang={lang}
               />
-              <span className="absolute top-gutter-md left-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-light-error text-light-on-error font-mono text-[12px]">
-                {liveStationsList[2].aqi}
-              </span>
-              <span className="absolute top-gutter-md right-gutter-md px-gutter-sm py-gutter-xs rounded-full bg-warning text-light-on-primary font-mono text-[12px]">
-                {liveStationsList[0].aqi}
-              </span>
-              <span className="absolute bottom-gutter-md left-1/2 px-gutter-sm py-gutter-xs rounded-full bg-success text-light-on-primary font-mono text-[12px]">
-                {liveStationsList[4].aqi}
-              </span>
             </div>
+            <AiInsightCard />
             <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
               <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
                 {lang === 'mn' ? 'Хамгийн цэвэр' : 'Cleanest'}
@@ -471,6 +388,7 @@ export function AtmosphericView() {
         {/* Tab 3: Зөвлөгөө */}
         {mobileTab === 'advice' && (
           <main className="flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+            <AiInsightCard />
             <h2 className="font-headline text-[22px] font-semibold">
               {lang === 'mn' ? 'Юу хийх вэ?' : 'What to do?'}
             </h2>

@@ -84,6 +84,90 @@
         }
       },
       "required": ["ownerId", "stationName", "avgAqi", "pm25", "level", "createdAt"]
+    },
+    "CacheLatest": {
+      "title": "CacheLatest",
+      "description": "Latest cached city and station air quality readings stored in cache/latest.",
+      "type": "object",
+      "properties": {
+        "avgAqi": {
+          "type": "number",
+          "description": "City-wide average AQI (0 to 999)."
+        },
+        "level": {
+          "type": "string",
+          "description": "City-wide AQI level in Mongolian.",
+          "maxLength": 40
+        },
+        "level_en": {
+          "type": "string",
+          "description": "City-wide AQI level in English.",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Formatted UB time string.",
+          "maxLength": 40
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "description": "ISO timestamp when cache was refreshed.",
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "description": "Upstream data source label.",
+          "maxLength": 100
+        },
+        "stationCount": {
+          "type": "number",
+          "description": "Number of monitoring stations."
+        },
+        "stations": {
+          "type": "array",
+          "description": "Array of live monitoring station objects."
+        },
+        "pollutants": {
+          "type": "object",
+          "description": "City-wide average pollutant concentrations."
+        },
+        "cachedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when cache/latest was written."
+        }
+      },
+      "required": ["avgAqi", "stations", "updatedAtIso"]
+    },
+    "AirInsight": {
+      "title": "AirInsight",
+      "description": "Hourly per-station AI air quality advice cached in insights/{key}.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "3-sentence Mongolian advice tailored to the station and level.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "level": {
+          "type": "string",
+          "description": "Code-computed AQI level label.",
+          "enum": ["Сайн", "Дунд", "Мэдрэмтгий бүлэгт муу", "Муу", "Маш муу", "Аюултай"]
+        },
+        "station": {
+          "type": "string",
+          "description": "Station UID or ID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the insight was generated."
+        }
+      },
+      "required": ["text", "level", "station", "createdAt"]
     }
   },
   "firestore": {
@@ -98,6 +182,18 @@
         "$ref": "#/entities/AirSnapshot"
       },
       "description": "Per-user saved air quality reading snapshots."
+    },
+    "/cache/{docId}": {
+      "schema": {
+        "$ref": "#/entities/CacheLatest"
+      },
+      "description": "Public latest air quality station cache at cache/latest."
+    },
+    "/insights/{insightId}": {
+      "schema": {
+        "$ref": "#/entities/AirInsight"
+      },
+      "description": "Immutable hourly per-station AI advice cache keyed by YYYY-MM-DD-HH-station-level."
     }
   }
 }

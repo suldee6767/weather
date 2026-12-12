@@ -31,7 +31,15 @@ import {
   DEFAULT_DARK_BG,
   DEFAULT_LIGHT_BG,
   Language,
+  LocationDetailResponse,
 } from '@/lib/tenger-data';
+import {
+  AimagId,
+  DEFAULT_LOCATION_ID,
+  getDefaultSoumForAimag,
+  getSoumById,
+} from '@/lib/mongolia-locations';
+import { LeftSidebarShell } from '@/components/LeftSidebarShell';
 
 export type LiveCityWeather = Omit<
   CityWeather,
@@ -63,12 +71,21 @@ interface TengerContextValue {
   setViewMode: (m: 'full' | 'simple') => void;
   activeCity: CityKey;
   setActiveCity: (c: CityKey) => void;
+  activeAimagId: AimagId;
+  activeLocationId: string;
+  selectAimag: (aimagId: AimagId) => void;
+  selectLocation: (locationId: string) => void;
+  locationDetail: LocationDetailResponse | null;
+  locationLoading: boolean;
+  aimagWeatherData: Record<AimagId, LiveCityWeather> | null;
   langPromptOpen: boolean;
   dismissLangPrompt: () => void;
   airData: AirApiResponse | null;
   airLoading: boolean;
   airError: string | null;
   refreshAirData: () => Promise<AirApiResponse | null>;
+  selectedStationUid: string | null;
+  selectStationUid: (uid: string) => void;
   weatherData: Record<CityKey, LiveCityWeather> | null;
   effectiveBackground: string;
   user: User | null;
@@ -100,12 +117,18 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const [bgGradient, setBgGradientState] = useState<string | null>(null);
   const [unit, setUnit] = useState<'C' | 'F'>('C');
   const [viewMode, setViewMode] = useState<'full' | 'simple'>('full');
-  const [activeCity, setActiveCity] = useState<CityKey>('ulaanbaatar');
+  const [activeCity, setActiveCityState] = useState<CityKey>('ulaanbaatar');
+  const [activeAimagId, setActiveAimagId] = useState<AimagId>('ulaanbaatar');
+  const [activeLocationId, setActiveLocationId] = useState<string>(DEFAULT_LOCATION_ID);
+  const [locationDetail, setLocationDetail] = useState<LocationDetailResponse | null>(null);
+  const [locationLoading, setLocationLoading] = useState<boolean>(false);
   const [langPromptOpen, setLangPromptOpen] = useState<boolean>(true);
   const [airData, setAirData] = useState<AirApiResponse | null>(null);
   const [airLoading, setAirLoading] = useState<boolean>(false);
   const [airError, setAirError] = useState<string | null>(null);
+  const [selectedStationUid, setSelectedStationUid] = useState<string | null>(null);
   const [weatherData, setWeatherData] = useState<Record<CityKey, LiveCityWeather> | null>(null);
+  const [aimagWeatherData, setAimagWeatherData] = useState<Record<AimagId, LiveCityWeather> | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
@@ -136,6 +159,22 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         const savedUnit = localStorage.getItem('tenger_unit');
         if (savedUnit === 'C' || savedUnit === 'F') {
           setUnit(savedUnit);
+        }
+
+        const savedLocationId = localStorage.getItem('tenger_location_id');
+        if (savedLocationId) {
+          const found = getSoumById(savedLocationId);
+          if (found) {
+            setActiveLocationId(found.id);
+            setActiveAimagId(found.aimagId);
+            setActiveCityState(
+              found.aimagId === 'darkhan-uul'
+                ? 'darkhan'
+                : found.aimagId === 'orkhon'
+                ? 'erdenet'
+                : 'ulaanbaatar'
+            );
+          }
         }
 
         const dismissed = localStorage.getItem('tenger_lang_dismissed');
@@ -217,6 +256,11 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         if (active) {
           setAirData(data);
           setAirError(null);
+          setSelectedStationUid((prev) => {
+            if (prev) return prev;
+            const first = data.stations?.[0];
+            return first ? String(first.uid ?? first.id) : null;
+          });
         }
       } catch {
         if (active) setAirError('Network error while loading air quality feed');
@@ -228,8 +272,9 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch('/api/weather', { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
-        if (active && json?.cities) {
-          setWeatherData(json.cities);
+        if (active) {
+          if (json?.cities) setWeatherData(json.cities);
+          if (json?.aimags) setAimagWeatherData(json.aimags);
         }
       } catch {
         // Keep existing weather state on transient network errors
@@ -249,6 +294,77 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       clearInterval(airIntervalId);
       unsubAuth();
     };
+  }, []);
+
+  // Fetch live weather + air quality whenever activeLocationId changes (and every 10 min)
+  useEffect(() => {
+    let active = true;
+
+    const loadLocationDetail = async () => {
+      if (active) setLocationLoading(true);
+      try {
+        const res = await fetch(`/api/location?id=${encodeURIComponent(activeLocationId)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data: LocationDetailResponse = await res.json();
+        if (active) {
+          setLocationDetail(data);
+        }
+      } catch {
+        // Retain prior location detail on transient error
+      } finally {
+        if (active) setLocationLoading(false);
+      }
+    };
+
+    loadLocationDetail();
+    const id = setInterval(loadLocationDetail, 10 * 60 * 1000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [activeLocationId]);
+
+  const selectLocation = useCallback((locationId: string) => {
+    const soum = getSoumById(locationId);
+    if (!soum) return;
+    setActiveLocationId(soum.id);
+    setActiveAimagId(soum.aimagId);
+    setActiveCityState(
+      soum.aimagId === 'darkhan-uul'
+        ? 'darkhan'
+        : soum.aimagId === 'orkhon'
+        ? 'erdenet'
+        : 'ulaanbaatar'
+    );
+    try {
+      localStorage.setItem('tenger_location_id', soum.id);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const selectAimag = useCallback(
+    (aimagId: AimagId) => {
+      const defSoum = getDefaultSoumForAimag(aimagId);
+      selectLocation(defSoum.id);
+    },
+    [selectLocation]
+  );
+
+  const setActiveCity = useCallback(
+    (city: CityKey) => {
+      if (city === 'darkhan') selectLocation('dar-darkhan');
+      else if (city === 'erdenet') selectLocation('ork-bayan-ondor');
+      else selectLocation(DEFAULT_LOCATION_ID);
+    },
+    [selectLocation]
+  );
+
+  const selectStationUid = useCallback((uid: string) => {
+    const clean = uid.trim();
+    if (clean) setSelectedStationUid(clean);
   }, []);
 
   const uid = user?.uid ?? null;
@@ -291,12 +407,19 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const refreshAirData = useCallback(async () => {
     setAirLoading(true);
     try {
-      const res = await fetch('/api/air', { cache: 'no-store' });
-      if (!res.ok) {
+      const [airRes, locRes] = await Promise.all([
+        fetch('/api/air', { cache: 'no-store' }),
+        fetch(`/api/location?id=${encodeURIComponent(activeLocationId)}`, { cache: 'no-store' }),
+      ]);
+      if (locRes.ok) {
+        const locJson: LocationDetailResponse = await locRes.json();
+        setLocationDetail(locJson);
+      }
+      if (!airRes.ok) {
         setAirError('Live air quality feed temporarily unavailable');
         return null;
       }
-      const data: AirApiResponse = await res.json();
+      const data: AirApiResponse = await airRes.json();
       setAirData(data);
       setAirError(null);
       return data;
@@ -306,7 +429,7 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setAirLoading(false);
     }
-  }, []);
+  }, [activeLocationId]);
 
   const syncPreferencesToFirestore = useCallback(
     async (overrides?: {
@@ -368,7 +491,6 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       const currentUid = auth.currentUser?.uid;
       if (!currentUid) return;
 
-      // Ensure parent user document exists first (Master Gate)
       const parentRef = doc(db, 'users', currentUid);
       try {
         const parentSnap = await getDoc(parentRef);
@@ -507,12 +629,21 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         setViewMode,
         activeCity,
         setActiveCity,
+        activeAimagId,
+        activeLocationId,
+        selectAimag,
+        selectLocation,
+        locationDetail,
+        locationLoading,
+        aimagWeatherData,
         langPromptOpen,
         dismissLangPrompt,
         airData,
         airLoading,
         airError,
         refreshAirData,
+        selectedStationUid,
+        selectStationUid,
         weatherData,
         effectiveBackground,
         user,
@@ -530,7 +661,7 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         className="min-h-screen text-light-on-surface dark:text-dark-on-surface transition-colors duration-150"
         style={{ background: effectiveBackground }}
       >
-        {children}
+        <LeftSidebarShell>{children}</LeftSidebarShell>
       </div>
     </TengerContext.Provider>
   );
