@@ -1,26 +1,26 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BarChart3,
+  Building2,
+  CloudRain,
   CloudSun,
-  Globe,
-  Languages,
-  MapPin,
+  Map as MapIcon,
   Menu,
+  MessageSquareText,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Radio,
   Search,
   Settings,
-  ShieldAlert,
   Sun,
+  Wind,
   X,
 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
+import { getConditionLabel } from '@/lib/weather-scene';
 import {
   AIMAGS,
   AimagId,
@@ -51,36 +51,66 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
     airData,
     langPromptOpen,
     dismissLangPrompt,
+    liveWeatherBg,
+    toggleLiveWeatherBg,
+    weatherScene,
+    mapsQuotaExceeded,
   } = useTenger();
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [aimagDrawerOpen, setAimagDrawerOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   const navItems = [
     {
+      id: 'weather',
       href: '/',
-      labelMn: 'Цаг агаар & Радар',
-      labelEn: 'Weather & Radar',
+      labelMn: 'Цаг агаар',
+      labelEn: 'Weather',
       icon: CloudSun,
     },
     {
+      id: 'aimag',
+      href: '#aimags',
+      labelMn: 'Аймаг, сум',
+      labelEn: 'Aimags',
+      icon: Building2,
+    },
+    {
+      id: 'map',
+      href: '/#radar-panel',
+      labelMn: 'Зураг',
+      labelEn: 'Radar',
+      icon: MapIcon,
+    },
+    {
+      id: 'air',
       href: '/air-pollution',
-      labelMn: 'Агаарын бохирдол',
-      labelEn: 'Air Pollution',
-      icon: ShieldAlert,
+      labelMn: 'Утаа',
+      labelEn: 'Air',
+      icon: Wind,
     },
     {
+      id: 'advisor',
       href: '/atmospheric',
-      labelMn: 'Станцууд',
-      labelEn: 'Stations',
-      icon: Radio,
+      labelMn: 'Зөвлөгч',
+      labelEn: 'Advisor',
+      icon: MessageSquareText,
     },
     {
+      id: 'stats',
       href: '/portal',
-      labelMn: 'Веб сайт',
-      labelEn: 'Web Portal',
-      icon: Globe,
+      labelMn: 'Статистик',
+      labelEn: 'Stats',
+      icon: BarChart3,
+    },
+    {
+      id: 'settings',
+      href: '/settings',
+      labelMn: 'Тохиргоо',
+      labelEn: 'Settings',
+      icon: Settings,
     },
   ];
 
@@ -89,12 +119,31 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
   const soumsInAimag = useMemo(() => getSoumsByAimag(activeAimagId), [activeAimagId]);
 
   const searchResults = useMemo(
-    () => (sidebarSearch.trim().length > 0 ? searchMongoliaLocations(sidebarSearch, 12) : []),
+    () => (sidebarSearch.trim().length > 0 ? searchMongoliaLocations(sidebarSearch, 14) : []),
     [sidebarSearch]
   );
 
-  const navigateIfNeeded = () => {
+  useEffect(() => {
+    if (!aimagDrawerOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) {
+        setAimagDrawerOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAimagDrawerOpen(false);
+    };
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [aimagDrawerOpen]);
+
+  const navigateAfterPick = () => {
     setMobileOpen(false);
+    setAimagDrawerOpen(false);
     if (pathname !== '/' && pathname !== '/air-pollution' && pathname !== '/portal') {
       router.push('/');
     }
@@ -103,33 +152,18 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
   const handleChooseLocation = (soumId: string) => {
     selectLocation(soumId);
     setSidebarSearch('');
-    navigateIfNeeded();
+    navigateAfterPick();
   };
 
   const handleChooseAimag = (aimagId: AimagId) => {
     selectAimag(aimagId);
     setSidebarSearch('');
-    navigateIfNeeded();
   };
-
-  const activeNav = navItems.find((n) => n.href === pathname);
-  const activeRouteTitle =
-    pathname === '/settings'
-      ? lang === 'mn'
-        ? 'Тохиргоо'
-        : 'Settings'
-      : activeNav
-      ? lang === 'mn'
-        ? activeNav.labelMn
-        : activeNav.labelEn
-      : lang === 'mn'
-      ? 'Тэнгэр'
-      : 'Tenger';
 
   const activeTemp =
     locationDetail?.locationId === activeLocationId
       ? locationDetail.weather.tempC
-      : aimagWeatherData?.[activeAimagId]?.tempC ?? -14;
+      : aimagWeatherData?.[activeAimagId]?.tempC ?? -24;
 
   const activeLocationLabel = currentSoum
     ? lang === 'mn'
@@ -139,148 +173,222 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
     ? currentAimag.name_mn
     : currentAimag.name_en;
 
-  const renderSidebarContent = (isCompact: boolean, isMobileDrawer: boolean) => (
-    <div className="flex flex-col justify-between h-full gap-gutter-md">
-      {/* Top Zone: Corner Collapse/Close + Brand + Nav + Aimags & Soums */}
-      <div className="flex flex-col gap-gutter-md min-h-0 overflow-y-auto pr-0.5">
-        {/* Top-left corner brand & collapse control */}
-        <div
-          className={`flex items-center ${
-            isCompact ? 'justify-center' : 'justify-between'
-          } gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60`}
+  const activeRouteTitle =
+    pathname === '/settings'
+      ? lang === 'mn'
+        ? 'Тохиргоо'
+        : 'Settings'
+      : pathname === '/air-pollution'
+      ? lang === 'mn'
+        ? 'Агаарын бохирдол'
+        : 'Air Pollution'
+      : pathname === '/atmospheric'
+      ? lang === 'mn'
+        ? 'Зөвлөгч ба станцууд'
+        : 'Advisor & Stations'
+      : pathname === '/portal'
+      ? lang === 'mn'
+        ? 'Статистик'
+        : 'Statistics'
+      : lang === 'mn'
+      ? 'Тэнгэр'
+      : 'Tenger';
+
+  const handleNavClick = (item: (typeof navItems)[number]) => {
+    if (item.id === 'aimag') {
+      setAimagDrawerOpen((prev) => !prev);
+      return;
+    }
+    setAimagDrawerOpen(false);
+    if (item.id === 'map') {
+      if (pathname === '/') {
+        const el = document.getElementById('radar-panel');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else {
+        router.push('/#radar-panel');
+      }
+      return;
+    }
+    router.push(item.href);
+  };
+
+  return (
+    <div className="min-h-screen w-full max-w-[1460px] mx-auto md:px-4 md:py-4 flex flex-col md:flex-row md:gap-4">
+      {/* ==================== DESKTOP SLIM ICON RAIL (md and up) ==================== */}
+      <div className="hidden md:block relative shrink-0 z-30" ref={drawerRef}>
+        <aside
+          aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Primary navigation rail'}
+          className="sticky top-4 h-[calc(100vh-2rem)] w-[84px] rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/80 dark:border-white/[0.08] py-3.5 px-2 flex flex-col items-center justify-between gap-3"
         >
-          {!isCompact && (
+          {/* Top Brand + Vertical Icon-Over-Label Nav */}
+          <div className="w-full flex flex-col items-center gap-3 min-h-0 overflow-y-auto no-scrollbar">
             <Link
               href="/"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-gutter-sm min-w-0"
+              onClick={() => setAimagDrawerOpen(false)}
+              className="flex flex-col items-center gap-1 group pb-2 border-b border-light-outline-variant/40 dark:border-white/[0.06] w-full"
             >
-              <div className="w-9 h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
-                <CloudSun className="w-5 h-5" aria-hidden="true" />
+              <div className="w-9 h-9 rounded-full bg-light-primary/12 dark:bg-[#1A2436] border border-light-primary/25 dark:border-white/[0.1] text-light-primary dark:text-[#38BDF8] flex items-center justify-center transition-colors group-hover:border-[#38BDF8]/60">
+                <CloudSun className="w-4 h-4" aria-hidden="true" />
               </div>
-              <div className="min-w-0">
-                <span className="font-headline text-[16px] leading-5 font-semibold text-light-on-surface dark:text-dark-on-surface block truncate">
-                  {lang === 'mn' ? 'Тэнгэр' : 'Tenger'}
-                </span>
-                <span className="font-body text-[11px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">
-                  {lang === 'mn' ? '21 аймаг · 330+ сум' : '21 Aimags · 330+ Soums'}
-                </span>
-              </div>
+              <span className="font-headline text-[11px] font-semibold text-light-on-surface dark:text-slate-200 tracking-tight">
+                {lang === 'mn' ? 'Тэнгэр' : 'Tenger'}
+              </span>
             </Link>
-          )}
 
-          {isMobileDrawer ? (
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label={lang === 'mn' ? 'Цэс хаах' : 'Close menu'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setCollapsed((prev) => !prev)}
-              aria-label={
-                collapsed
-                  ? lang === 'mn'
-                    ? 'Цэсийг дэлгэх'
-                    : 'Expand sidebar'
-                  : lang === 'mn'
-                  ? 'Цэсийг хураах'
-                  : 'Collapse sidebar'
-              }
-              title={
-                collapsed
-                  ? lang === 'mn'
-                    ? 'Цэсийг дэлгэх'
-                    : 'Expand sidebar'
-                  : lang === 'mn'
-                  ? 'Цэсийг хураах'
-                  : 'Collapse sidebar'
-              }
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-150 cursor-pointer shrink-0"
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
+            <nav aria-label={lang === 'mn' ? 'Дэлгэцийн цэс' : 'Sections'} className="w-full flex flex-col items-center gap-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  item.id === 'aimag'
+                    ? aimagDrawerOpen
+                    : item.id === 'map'
+                    ? false
+                    : pathname === item.href;
+                const label = lang === 'mn' ? item.labelMn : item.labelEn;
 
-        {/* Navigation Routes */}
-        <nav aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Main Navigation'} className="flex flex-col gap-gutter-xs">
-          {!isCompact && (
-            <span className="px-gutter-xs font-body text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
-              {lang === 'mn' ? 'Цэсүүд' : 'Sections'}
-            </span>
-          )}
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            const label = lang === 'mn' ? item.labelMn : item.labelEn;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                aria-current={isActive ? 'page' : undefined}
-                title={isCompact ? label : undefined}
-                className={`flex items-center ${
-                  isCompact ? 'justify-center px-2' : 'gap-gutter-sm px-gutter-sm'
-                } py-2 rounded-xl font-body text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                  isActive
-                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low/80 dark:hover:bg-dark-surface-container/80'
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item)}
+                    aria-current={isActive && item.id !== 'aimag' ? 'page' : undefined}
+                    aria-expanded={item.id === 'aimag' ? aimagDrawerOpen : undefined}
+                    className={`w-full flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors duration-150 cursor-pointer ${
+                      isActive
+                        ? 'bg-light-primary/15 dark:bg-[#182942] text-light-primary dark:text-[#38BDF8] border border-light-primary/30 dark:border-[#38BDF8]/30'
+                        : 'text-light-on-surface-variant dark:text-slate-400 hover:bg-light-surface-container dark:hover:bg-white/[0.04] hover:text-light-on-surface dark:hover:text-slate-100 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="font-body text-[10px] leading-3 font-medium text-center truncate w-full">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Bottom Controls: Theme, Live Weather Bg, Language, °C / °F Pill */}
+          <div className="w-full flex flex-col items-center gap-2 pt-2 border-t border-light-outline-variant/40 dark:border-white/[0.06]">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                aria-label={lang === 'mn' ? 'Гэрэлтэй / Шөнийн горим' : 'Toggle theme'}
+                title={theme === 'dark' ? (lang === 'mn' ? 'Өдрийн горим' : 'Light Mode') : (lang === 'mn' ? 'Шөнийн горим' : 'Night Mode')}
+                className="w-8 h-8 rounded-full bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant/70 dark:border-white/[0.08] flex items-center justify-center text-light-on-surface dark:text-slate-300 hover:border-[#38BDF8]/50 transition-colors cursor-pointer"
+              >
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                onClick={toggleLiveWeatherBg}
+                aria-pressed={liveWeatherBg}
+                aria-label={lang === 'mn' ? 'Цаг агаарын амьд дэвсгэр' : 'Live weather background'}
+                title={
+                  liveWeatherBg
+                    ? `${weatherScene.timeLabel} · ${getConditionLabel(weatherScene.condition, lang)}`
+                    : lang === 'mn'
+                    ? 'Цаг агаарын амьд дэвсгэр асаах'
+                    : 'Enable live weather background'
+                }
+                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                  liveWeatherBg
+                    ? 'bg-[#38BDF8] text-[#062134] border-transparent'
+                    : 'bg-light-surface-container dark:bg-[#1A2332] border-light-outline-variant/70 dark:border-white/[0.08] text-light-on-surface-variant dark:text-slate-400 hover:text-slate-100'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {!isCompact && <span className="truncate">{label}</span>}
-              </Link>
-            );
-          })}
-        </nav>
+                <CloudRain className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
 
-        {/* All Aimags & Soums Selector (Хотууд · Аймаг · Сум) */}
-        {isCompact ? (
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            title={activeLocationLabel}
-            aria-label={lang === 'mn' ? 'Аймаг сум сонгох' : 'Select aimag and soum'}
-            className="w-full h-10 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center cursor-pointer"
-          >
-            <MapPin className="w-4 h-4" aria-hidden="true" />
-          </button>
-        ) : (
-          <div className="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50">
-            <span className="px-gutter-xs font-body text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
-              {lang === 'mn' ? 'Аймаг · Сум · Хот' : 'Aimags & Soums'}
-            </span>
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={lang === 'mn' ? 'Хэл солих' : 'Switch language'}
+              className="px-2 py-0.5 rounded-md font-mono text-[10px] font-medium text-light-on-surface-variant dark:text-slate-400 hover:text-light-on-surface dark:hover:text-slate-200 cursor-pointer"
+            >
+              {lang === 'mn' ? 'MN' : 'EN'}
+            </button>
 
-            {/* Search any Aimag or Soum */}
-            <div className="relative">
-              <div className="flex items-center gap-1.5 bg-light-surface-container-low/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant rounded-xl px-2.5 py-1.5 focus-within:border-light-primary">
-                <Search className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true" />
+            <div
+              role="group"
+              aria-label={lang === 'mn' ? 'Температурын нэгж' : 'Temperature unit'}
+              className="flex flex-col items-center p-1 rounded-full bg-light-surface-container dark:bg-[#0B0F17] border border-light-outline-variant/70 dark:border-white/[0.08] gap-1"
+            >
+              <button
+                type="button"
+                onClick={() => unit !== 'C' && toggleUnit()}
+                className={`w-8 h-8 rounded-full font-mono text-[11px] font-semibold flex items-center justify-center transition-colors cursor-pointer ${
+                  unit === 'C'
+                    ? 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134]'
+                    : 'text-light-on-surface-variant dark:text-slate-400 hover:text-light-on-surface dark:hover:text-slate-200'
+                }`}
+              >
+                °C
+              </button>
+              <button
+                type="button"
+                onClick={() => unit !== 'F' && toggleUnit()}
+                className={`w-8 h-8 rounded-full font-mono text-[11px] font-semibold flex items-center justify-center transition-colors cursor-pointer ${
+                  unit === 'F'
+                    ? 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134]'
+                    : 'text-light-on-surface-variant dark:text-slate-400 hover:text-light-on-surface dark:hover:text-slate-200'
+                }`}
+              >
+                °F
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Floating Aimag & Soum Picker Popover beside Slim Rail */}
+        <AnimatePresence>
+          {aimagDrawerOpen && (
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.15 }}
+              role="dialog"
+              aria-label={lang === 'mn' ? 'Аймаг, сум сонгогч' : 'Aimag & Soum selector'}
+              className="fixed left-[104px] top-4 w-[360px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-light-surface-container-lowest/95 dark:bg-[#131A26]/95 backdrop-blur-xl border border-light-outline-variant dark:border-white/[0.1] shadow-2xl p-4 z-50 flex flex-col gap-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-headline text-[15px] font-semibold text-light-on-surface dark:text-slate-100">
+                    {lang === 'mn' ? '21 аймаг · 330+ сум' : '21 Aimags · 330+ Soums'}
+                  </h2>
+                  <p className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400">
+                    {activeLocationLabel}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAimagDrawerOpen(false)}
+                  aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
+                  className="w-8 h-8 rounded-lg bg-light-surface-container dark:bg-white/[0.05] flex items-center justify-center text-light-on-surface-variant dark:text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] rounded-xl px-3 py-2 focus-within:border-[#38BDF8]">
+                <Search className="w-4 h-4 text-light-on-surface-variant dark:text-slate-400 shrink-0" aria-hidden="true" />
                 <input
                   type="search"
                   value={sidebarSearch}
                   onChange={(e) => setSidebarSearch(e.target.value)}
-                  aria-label={lang === 'mn' ? 'Аймаг, сум хайх' : 'Search aimag or soum'}
-                  placeholder={lang === 'mn' ? 'Аймаг, сум хайх...' : 'Search aimag/soum...'}
-                  className="w-full bg-transparent border-none focus:outline-none font-body text-[12px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0"
+                  placeholder={lang === 'mn' ? 'Аймаг, сум хайх (жишээ: Хархорин)...' : 'Search aimag or soum...'}
+                  className="w-full bg-transparent border-none focus:outline-none font-body text-[13px] text-light-on-surface dark:text-slate-100 placeholder:text-light-on-surface-variant dark:placeholder:text-slate-500 p-0"
                 />
               </div>
 
               {searchResults.length > 0 && (
-                <div
-                  role="listbox"
-                  aria-label={lang === 'mn' ? 'Хайлтын илэрц' : 'Search results'}
-                  className="mt-1 max-h-48 overflow-y-auto rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-md p-1 flex flex-col gap-0.5"
-                >
+                <div className="max-h-48 overflow-y-auto rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] p-1 flex flex-col gap-0.5">
                   {searchResults.map(({ soum, aimag }) => {
                     const aTemp = aimagWeatherData?.[aimag.id]?.tempC;
                     return (
@@ -288,18 +396,18 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                         key={soum.id}
                         type="button"
                         onClick={() => handleChooseLocation(soum.id)}
-                        className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-light-surface-container dark:hover:bg-white/[0.06] flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <span className="font-body text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface block truncate">
+                          <span className="font-body text-[13px] font-semibold text-light-on-surface dark:text-slate-100 block truncate">
                             {lang === 'mn' ? soum.name_mn : soum.name_en}
                           </span>
-                          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">
+                          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400 block truncate">
                             {lang === 'mn' ? aimag.name_mn : aimag.name_en}
                           </span>
                         </div>
                         {typeof aTemp === 'number' && (
-                          <span className="font-mono text-[11px] tabular-nums text-light-primary dark:text-dark-primary shrink-0">
+                          <span className="font-mono text-[12px] tabular-nums text-light-primary dark:text-[#38BDF8] shrink-0">
                             {formatTemp(aTemp, true)}
                           </span>
                         )}
@@ -308,238 +416,140 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                   })}
                 </div>
               )}
-            </div>
 
-            {/* Aimag Select */}
-            <label htmlFor="sidebar-aimag-select" className="sr-only">
-              {lang === 'mn' ? 'Аймаг / Хот сонгох' : 'Select Aimag'}
-            </label>
-            <select
-              id="sidebar-aimag-select"
-              value={activeAimagId}
-              onChange={(e) => handleChooseAimag(e.target.value as AimagId)}
-              className="w-full rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-2 font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-            >
-              {AIMAGS.map((aimag) => {
-                const t = aimagWeatherData?.[aimag.id]?.tempC;
-                const aqi = airData?.aimags?.[aimag.id]?.aqi;
-                const name = lang === 'mn' ? aimag.name_mn : aimag.name_en;
-                const suffix =
-                  typeof t === 'number'
-                    ? ` (${formatTemp(t)}${typeof aqi === 'number' && aqi > 0 ? ` · ${aqi} AQI` : ''})`
-                    : '';
-                return (
-                  <option key={aimag.id} value={aimag.id}>
-                    {name}
-                    {suffix}
-                  </option>
-                );
-              })}
-            </select>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: 'ub-sukhbaatar', aimag: 'ulaanbaatar' as AimagId, mn: 'Улаанбаатар', en: 'Ulaanbaatar' },
+                    { id: 'dar-darkhan', aimag: 'darkhan-uul' as AimagId, mn: 'Дархан', en: 'Darkhan' },
+                    { id: 'ork-bayan-ondor', aimag: 'orkhon' as AimagId, mn: 'Эрдэнэт', en: 'Erdenet' },
+                  ] as const
+                ).map((fav) => {
+                  const selected = activeLocationId === fav.id;
+                  const t = aimagWeatherData?.[fav.aimag]?.tempC;
+                  return (
+                    <button
+                      key={fav.id}
+                      type="button"
+                      onClick={() => handleChooseLocation(fav.id)}
+                      className={`px-2 py-2 rounded-xl font-body text-[12px] font-medium truncate border transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-[#38BDF8]/15 border-[#38BDF8]/40 text-light-primary dark:text-[#38BDF8]'
+                          : 'bg-light-surface-container-low dark:bg-[#0E1420] border-light-outline-variant/60 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-300'
+                      }`}
+                    >
+                      {lang === 'mn' ? fav.mn : fav.en}
+                      {typeof t === 'number' ? ` ${formatTemp(t)}` : ''}
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Soum / District Select */}
-            <label htmlFor="sidebar-soum-select" className="sr-only">
-              {lang === 'mn' ? 'Сум / Дүүрэг сонгох' : 'Select Soum or District'}
-            </label>
-            <select
-              id="sidebar-soum-select"
-              value={activeLocationId}
-              onChange={(e) => handleChooseLocation(e.target.value)}
-              className="w-full rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-2 font-body text-[12px] text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-            >
-              {soumsInAimag.map((soum) => (
-                <option key={soum.id} value={soum.id}>
-                  {lang === 'mn' ? soum.name_mn : soum.name_en}
-                </option>
-              ))}
-            </select>
+              <div className="flex flex-col gap-2">
+                <label className="font-body text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
+                  {lang === 'mn' ? 'Аймаг / Нийслэл' : 'Aimag / Capital'}
+                </label>
+                <select
+                  value={activeAimagId}
+                  onChange={(e) => handleChooseAimag(e.target.value as AimagId)}
+                  className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[13px] text-light-on-surface dark:text-slate-100 cursor-pointer"
+                >
+                  {AIMAGS.map((aimag) => {
+                    const t = aimagWeatherData?.[aimag.id]?.tempC;
+                    const aqi = airData?.aimags?.[aimag.id]?.aqi;
+                    return (
+                      <option key={aimag.id} value={aimag.id}>
+                        {lang === 'mn' ? aimag.name_mn : aimag.name_en}
+                        {typeof t === 'number' ? ` (${formatTemp(t)}${typeof aqi === 'number' && aqi > 0 ? ` · ${aqi} AQI` : ''})` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
 
-            {/* Quick Major Cities Strip */}
-            <div className="grid grid-cols-3 gap-1 pt-0.5">
-              {(
-                [
-                  { id: 'ub-sukhbaatar', aimag: 'ulaanbaatar' as AimagId, mn: 'УБ', en: 'UB' },
-                  { id: 'dar-darkhan', aimag: 'darkhan-uul' as AimagId, mn: 'Дархан', en: 'Darkhan' },
-                  { id: 'ork-bayan-ondor', aimag: 'orkhon' as AimagId, mn: 'Эрдэнэт', en: 'Erdenet' },
-                ] as const
-              ).map((fav) => {
-                const selected = activeLocationId === fav.id;
-                const t = aimagWeatherData?.[fav.aimag]?.tempC;
-                return (
-                  <button
-                    key={fav.id}
-                    type="button"
-                    onClick={() => handleChooseLocation(fav.id)}
-                    className={`px-1.5 py-1.5 rounded-lg font-body text-[11px] font-medium truncate transition-colors duration-150 cursor-pointer ${
-                      selected
-                        ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'
-                        : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                    }`}
-                  >
-                    {lang === 'mn' ? fav.mn : fav.en}
-                    {typeof t === 'number' ? ` ${formatTemp(t)}` : ''}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+              <div className="flex flex-col gap-2">
+                <label className="font-body text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
+                  {lang === 'mn' ? `${currentAimag.name_mn} — Сум / Дүүрэг` : `${currentAimag.name_en} — Soums`}
+                </label>
+                <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
+                  {soumsInAimag.map((soum) => {
+                    const selected = soum.id === activeLocationId;
+                    return (
+                      <button
+                        key={soum.id}
+                        type="button"
+                        onClick={() => handleChooseLocation(soum.id)}
+                        className={`px-2.5 py-1.5 rounded-lg font-body text-[12px] font-medium border transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#38BDF8] text-[#062134] border-transparent font-semibold'
+                            : 'bg-light-surface-container-low dark:bg-[#0E1420] border-light-outline-variant/60 dark:border-white/[0.06] text-light-on-surface dark:text-slate-300 hover:border-[#38BDF8]/40'
+                        }`}
+                      >
+                        {lang === 'mn' ? soum.name_mn : soum.name_en}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Bottom Zone: Light/Night Mode, Language/Unit & Settings */}
-      <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-        {isCompact ? (
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label={lang === 'mn' ? 'Гэрэлтэй / Шөнийн горим' : 'Light / Night Mode'}
-            title={lang === 'mn' ? 'Гэрэлтэй / Шөнийн горим' : 'Light / Night Mode'}
-            className="w-full h-10 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Moon className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
-        ) : (
-          <div className="flex flex-col gap-1">
-            <span className="px-gutter-xs font-body text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
-              {lang === 'mn' ? 'Дэлгэцийн горим' : 'Appearance'}
-            </span>
-            <div
-              role="group"
-              aria-label={lang === 'mn' ? 'Гэрэлтэй болон шөнийн горим' : 'Light and night mode'}
-              className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-light-surface-container-low/90 dark:bg-dark-surface-container/90 border border-light-outline-variant dark:border-dark-outline-variant"
-            >
-              <button
-                type="button"
-                onClick={() => setTheme('light')}
-                aria-pressed={theme === 'light'}
-                className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-body text-[12px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                  theme === 'light'
-                    ? 'bg-light-primary text-light-on-primary'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                }`}
-              >
-                <Sun className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{lang === 'mn' ? 'Өдөр' : 'Light'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('dark')}
-                aria-pressed={theme === 'dark'}
-                className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-body text-[12px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-dark-primary text-dark-on-primary'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                }`}
-              >
-                <Moon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{lang === 'mn' ? 'Шөнө' : 'Night'}</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!isCompact && (
-          <div className="grid grid-cols-2 gap-gutter-xs">
-            <button
-              type="button"
-              onClick={toggleUnit}
-              aria-label={lang === 'mn' ? 'Температурын нэгж солих' : 'Toggle temperature unit'}
-              className="py-1.5 rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 border border-light-outline-variant dark:border-dark-outline-variant font-mono text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-150 cursor-pointer"
-            >
-              °{unit}
-            </button>
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label={lang === 'mn' ? 'Хэл солих' : 'Toggle language'}
-              className="py-1.5 rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 border border-light-outline-variant dark:border-dark-outline-variant font-mono text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-150 cursor-pointer"
-            >
-              {lang === 'mn' ? 'MN / EN' : 'EN / MN'}
-            </button>
-          </div>
-        )}
-
-        <Link
-          href="/settings"
-          onClick={() => setMobileOpen(false)}
-          aria-current={pathname === '/settings' ? 'page' : undefined}
-          title={isCompact ? (lang === 'mn' ? 'Тохиргоо' : 'Settings') : undefined}
-          className={`flex items-center ${
-            isCompact ? 'justify-center px-2' : 'gap-gutter-sm px-gutter-sm'
-          } py-2 rounded-xl font-body text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-            pathname === '/settings'
-              ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-              : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-          }`}
-        >
-          <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
-          {!isCompact && <span>{lang === 'mn' ? 'Тохиргоо' : 'Settings'}</span>}
-        </Link>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      {/* ==================== DESKTOP LEFT SIDEBAR (md and up) ==================== */}
-      <aside
-        aria-label={lang === 'mn' ? 'Зүүн талын үндсэн цэс' : 'Left navigation sidebar'}
-        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen bg-light-surface-container-lowest/65 dark:bg-dark-surface-container-low/80 backdrop-blur-md border-r border-light-outline-variant dark:border-dark-outline-variant transition-[width] duration-150 z-30 ${
-          collapsed ? 'w-[76px] p-3' : 'w-64 p-gutter-md'
-        }`}
-      >
-        {renderSidebarContent(collapsed, false)}
-      </aside>
-
-      {/* ==================== MOBILE TOP-LEFT CORNER BAR (< md) ==================== */}
-      <header className="flex md:hidden items-center justify-between gap-gutter-sm sticky top-0 z-30 h-14 px-gutter-sm bg-light-surface-container-lowest/75 dark:bg-dark-surface-container-low/85 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant">
-        <div className="flex items-center gap-gutter-sm min-w-0">
+      {/* ==================== MOBILE TOP BAR (< md) ==================== */}
+      <header className="flex md:hidden items-center justify-between gap-2 sticky top-0 z-30 h-14 px-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border-b border-light-outline-variant dark:border-white/[0.08]">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            aria-label={lang === 'mn' ? 'Зүүн цэсийг нээх' : 'Open navigation menu'}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0 cursor-pointer"
+            aria-label={lang === 'mn' ? 'Цэс нээх' : 'Open navigation menu'}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-light-primary dark:bg-[#182942] text-white dark:text-[#38BDF8] border border-transparent dark:border-[#38BDF8]/30 shrink-0 cursor-pointer"
           >
-            <Menu className="w-5 h-5" aria-hidden="true" />
+            <Menu className="w-4 h-4" aria-hidden="true" />
           </button>
           <div className="min-w-0">
-            <span className="font-headline text-[15px] leading-5 font-semibold text-light-on-surface dark:text-dark-on-surface block truncate">
+            <span className="font-headline text-[14px] leading-5 font-semibold text-light-on-surface dark:text-slate-100 block truncate">
               {activeRouteTitle}
             </span>
-            <span className="font-mono text-[11px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate tabular-nums">
+            <span className="font-mono text-[11px] leading-4 text-light-on-surface-variant dark:text-slate-400 block truncate tabular-nums">
               {activeLocationLabel} · {formatTemp(activeTemp, true)}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-gutter-xs shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleLiveWeatherBg}
+            aria-pressed={liveWeatherBg}
+            aria-label={lang === 'mn' ? 'Амьд цаг агаарын дэвсгэр' : 'Toggle live weather background'}
+            className={`inline-flex items-center justify-center w-8 h-8 rounded-xl border cursor-pointer transition-colors ${
+              liveWeatherBg
+                ? 'bg-[#38BDF8] text-[#062134] border-transparent'
+                : 'bg-light-surface-container dark:bg-[#1A2332] border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-300'
+            }`}
+          >
+            <CloudRain className="w-4 h-4" aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={lang === 'mn' ? 'Өдөр / Шөнө солих' : 'Toggle light or night mode'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-300 cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
           </button>
-          <Link
-            href="/settings"
-            aria-label={lang === 'mn' ? 'Тохиргоо' : 'Settings'}
-            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border ${
-              pathname === '/settings'
-                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
-                : 'bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
-            }`}
+          <button
+            type="button"
+            onClick={toggleUnit}
+            className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[11px] font-semibold text-light-primary dark:text-[#38BDF8] cursor-pointer"
           >
-            <Settings className="w-4 h-4" aria-hidden="true" />
-          </Link>
+            °{unit}
+          </button>
         </div>
       </header>
 
-      {/* ==================== MOBILE LEFT SLIDE-OVER DRAWER (< md) ==================== */}
+      {/* ==================== MOBILE SLIDE-OVER DRAWER (< md) ==================== */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
@@ -549,7 +559,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
               aria-hidden="true"
             />
             <motion.aside
@@ -557,10 +567,106 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              aria-label={lang === 'mn' ? 'Гар утасны зүүн цэс' : 'Mobile left navigation'}
-              className="relative w-72 max-w-[85vw] h-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-lg border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md shadow-xl z-10"
+              aria-label={lang === 'mn' ? 'Гар утасны цэс' : 'Mobile navigation'}
+              className="relative w-72 max-w-[85vw] h-full bg-light-surface-container-lowest/95 dark:bg-[#131A26]/95 backdrop-blur-xl border-r border-light-outline-variant dark:border-white/[0.08] p-4 shadow-2xl z-10 flex flex-col justify-between gap-4 overflow-y-auto"
             >
-              {renderSidebarContent(false, true)}
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant/50 dark:border-white/[0.06]">
+                  <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-light-primary/15 dark:bg-[#182942] text-light-primary dark:text-[#38BDF8] flex items-center justify-center">
+                      <CloudSun className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <span className="font-headline text-[15px] font-semibold block">
+                        {lang === 'mn' ? 'Тэнгэр' : 'Tenger'}
+                      </span>
+                      <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400">
+                        {lang === 'mn' ? '21 аймаг · 330+ сум' : '21 Aimags · 330+ Soums'}
+                      </span>
+                    </div>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
+                    className="w-8 h-8 rounded-lg bg-light-surface-container dark:bg-white/[0.06] flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <nav className="flex flex-col gap-1">
+                  {navItems
+                    .filter((item) => item.id !== 'aimag')
+                    .map((item) => {
+                      const Icon = item.icon;
+                      const isActive = pathname === item.href;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setMobileOpen(false);
+                            handleNavClick(item);
+                          }}
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-body text-[13px] font-medium cursor-pointer ${
+                            isActive
+                              ? 'bg-light-primary/15 dark:bg-[#182942] text-light-primary dark:text-[#38BDF8]'
+                              : 'text-light-on-surface dark:text-slate-200 hover:bg-light-surface-container dark:hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>{lang === 'mn' ? item.labelMn : item.labelEn}</span>
+                        </button>
+                      );
+                    })}
+                </nav>
+
+                <div className="flex flex-col gap-2 pt-3 border-t border-light-outline-variant/50 dark:border-white/[0.06]">
+                  <span className="font-body text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
+                    {lang === 'mn' ? 'Аймаг · Сум' : 'Aimag · Soum'}
+                  </span>
+                  <select
+                    value={activeAimagId}
+                    onChange={(e) => handleChooseAimag(e.target.value as AimagId)}
+                    className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[12px]"
+                  >
+                    {AIMAGS.map((aimag) => (
+                      <option key={aimag.id} value={aimag.id}>
+                        {lang === 'mn' ? aimag.name_mn : aimag.name_en}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={activeLocationId}
+                    onChange={(e) => handleChooseLocation(e.target.value)}
+                    className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[12px]"
+                  >
+                    {soumsInAimag.map((soum) => (
+                      <option key={soum.id} value={soum.id}>
+                        {lang === 'mn' ? soum.name_mn : soum.name_en}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-light-outline-variant/50 dark:border-white/[0.06]">
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  className="flex-1 py-2 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-medium cursor-pointer"
+                >
+                  {lang === 'mn' ? 'MN / EN' : 'EN / MN'}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleUnit}
+                  className="flex-1 py-2 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-medium cursor-pointer"
+                >
+                  °{unit}
+                </button>
+              </div>
             </motion.aside>
           </div>
         )}
@@ -568,45 +674,56 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
 
       {/* ==================== MAIN CONTENT VIEWPORT ==================== */}
       <div className="flex-1 min-w-0 flex flex-col">
+        {mapsQuotaExceeded && (
+          <div className="bg-amber-950/90 border-b border-amber-700/60 text-amber-100 px-4 py-2 text-xs text-center rounded-xl mb-2">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-200"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
         {langPromptOpen && (
-          <div className="bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container px-gutter-md md:px-page-margin py-gutter-xs md:py-gutter-sm">
-            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div className="flex items-center gap-gutter-sm">
-                <Languages className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="font-body text-[12px] md:text-[14px] leading-5">
-                  Хэлээ сонгоно уу / Choose your language:
-                </span>
-              </div>
-              <div className="flex items-center gap-gutter-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLang('mn');
-                    dismissLangPrompt();
-                  }}
-                  className="px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary font-body text-[12px] font-medium cursor-pointer"
-                >
-                  Монгол (MN)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLang('en');
-                    dismissLangPrompt();
-                  }}
-                  className="px-gutter-sm md:px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary border border-light-outline-variant font-body text-[12px] font-medium cursor-pointer"
-                >
-                  English (EN)
-                </button>
-                <button
-                  type="button"
-                  onClick={dismissLangPrompt}
-                  aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-                  className="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-light-primary-container cursor-pointer"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
+          <div className="bg-[#131A26] border border-white/[0.08] text-slate-100 rounded-xl px-4 py-2 mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-body text-[12px]">
+              Хэлээ сонгоно уу / Choose your language:
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLang('mn');
+                  dismissLangPrompt();
+                }}
+                className="px-3 py-1 rounded-lg bg-[#38BDF8] text-[#062134] font-body text-[12px] font-semibold cursor-pointer"
+              >
+                Монгол (MN)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLang('en');
+                  dismissLangPrompt();
+                }}
+                className="px-3 py-1 rounded-lg bg-white/[0.08] text-slate-200 font-body text-[12px] font-medium cursor-pointer"
+              >
+                English (EN)
+              </button>
+              <button
+                type="button"
+                onClick={dismissLangPrompt}
+                aria-label="Close"
+                className="p-1 text-slate-400 hover:text-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         )}

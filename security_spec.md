@@ -21,6 +21,9 @@
 7. **Invalid enum value** (`/users/userA` with `theme: 'neon'`, or `/insights/...` with invalid `level`).
 8. **Oversized string** (`/users/userA` with `bgGradient` > 200 chars, or `/insights/...` with `text` > 2000 chars).
 9. **Client-forged timestamp** (`/users/userA` or `/insights/...` with `createdAt` != `request.time`).
-10. **Immutable mutation** (changing `ownerId`/`createdAt` on `/users/userA`, or updating/deleting `/insights/...`).
+10. **Immutable mutation** (changing `ownerId`/`createdAt` on `/users/userA`, or updating/deleting `/insights/...` as non-admin).
 11. **ID poisoning** (document ID containing invalid chars like `user$bad` or malformed `insightId` not starting with `YYYY-MM-DD-HH-`).
 12. **Orphaned or out-of-range record** (`/users/userA/snapshots/snap1` with `avgAqi: -50`, or `/cache/other` write).
+13. **Self-assigned admin escalation** (non-admin creating `/admins/userA`, or unverified user spoofing admin email without `email_verified == true`).
+14. **Admin roster tamper** (mismatched `uid != adminId`, forged `addedBy`, or deleting primary bootstrapped admin `LhAXQ1Bj1BXYXajzH8dAx7NnhsY2`).
+

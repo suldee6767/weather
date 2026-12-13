@@ -1,26 +1,7 @@
 import type { Metadata } from 'next';
-import { Archivo, Commissioner, Source_Code_Pro } from 'next/font/google';
 import './globals.css';
 import { TengerProvider } from '@/components/TengerProvider';
 import { FirebaseErrorBoundary } from '@/components/FirebaseErrorBoundary';
-
-const archivo = Archivo({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  variable: '--font-archivo',
-});
-
-const commissioner = Commissioner({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600'],
-  variable: '--font-commissioner',
-});
-
-const sourceCodePro = Source_Code_Pro({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['500'],
-  variable: '--font-source-code-pro',
-});
 
 export const metadata: Metadata = {
   title: 'Тэнгэр — Цаг агаар ба Агаарын чанар',
@@ -46,12 +27,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="mn"
-      className={`${archivo.variable} ${commissioner.variable} ${sourceCodePro.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="font-body antialiased min-h-screen" suppressHydrationWarning>
+    <html lang="mn" className="dark" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+        />
+      </head>
+      <body className="font-body antialiased min-h-screen bg-[#0B0F17] text-slate-100" suppressHydrationWarning>
         <FirebaseErrorBoundary>
           <TengerProvider>{children}</TengerProvider>
         </FirebaseErrorBoundary>

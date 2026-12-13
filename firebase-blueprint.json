@@ -168,6 +168,44 @@
         }
       },
       "required": ["text", "level", "station", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Registered administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrative role identifier.",
+          "enum": ["admin"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable admin label or email note.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "role", "label", "addedBy", "createdAt"]
     }
   },
   "firestore": {
@@ -194,6 +232,12 @@
         "$ref": "#/entities/AirInsight"
       },
       "description": "Immutable hourly per-station AI advice cache keyed by YYYY-MM-DD-HH-station-level."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Authoritative administrator roster keyed by Firebase Auth UID."
     }
   }
 }

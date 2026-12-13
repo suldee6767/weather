@@ -7,12 +7,23 @@ export interface HourlySlot {
   time_en: string;
   icon: 'moon' | 'cloud' | 'snow' | 'sun';
   tempC: number;
+  feelsC?: number;
+  windSpeed?: number;
+  windDirShort_mn?: string;
+  windDirShort_en?: string;
+  humidity?: number;
+  precipProb?: number;
+  cond_mn?: string;
+  cond_en?: string;
 }
 
 export interface DailySlot {
   day_mn: string;
   day_en: string;
+  dateStr?: string;
   icon: 'sun' | 'snow' | 'partly';
+  cond_mn?: string;
+  cond_en?: string;
   lowC: number;
   highC: number;
   barPct: number;
@@ -58,23 +69,23 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     name_mn: 'Улаанбаатар',
     name_en: 'Ulaanbaatar',
     coords: '47.92°N, 106.91°E • 1,350 м',
-    time: '18:45',
-    tempC: -14,
-    feelsC: -19,
-    highC: -9,
-    lowC: -21,
-    cond_mn: 'Цэлмэг',
-    cond_en: 'Clear',
-    windSpeed: 5.4,
-    windDir_mn: 'Баруун хойд (NW)',
-    windDir_en: 'Northwest (NW)',
-    windGust: 9,
+    time: '10:39',
+    tempC: -24,
+    feelsC: -29,
+    highC: -17,
+    lowC: -29,
+    cond_mn: 'Багавтар үүлтэй',
+    cond_en: 'Partly Cloudy',
+    windSpeed: 1.1,
+    windDir_mn: 'Зүүн (E)',
+    windDir_en: 'East (E)',
+    windGust: 2.5,
     pressure: 1024,
     pressureTrend_mn: 'Тогтвортой • +1.8 гПа / 3 цаг',
     pressureTrend_en: 'Steady • +1.8 hPa / 3 hr',
     humidity: 62,
-    dewPointC: -19,
-    aqi: 138,
+    dewPointC: -28,
+    aqi: 84,
     aqiLevel_mn: 'Дунд зэрэг',
     aqiLevel_en: 'Moderate',
     pm25: 51.2,
@@ -83,17 +94,27 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     no2: 38,
     co: 1.4,
     hourly: [
-      { time_mn: 'Одоо', time_en: 'Now', icon: 'moon', tempC: -14 },
-      { time_mn: '21:00', time_en: '21:00', icon: 'moon', tempC: -17 },
-      { time_mn: '00:00', time_en: '00:00', icon: 'cloud', tempC: -19 },
-      { time_mn: '03:00', time_en: '03:00', icon: 'snow', tempC: -21 },
-      { time_mn: '06:00', time_en: '06:00', icon: 'cloud', tempC: -20 },
-      { time_mn: '09:00', time_en: '09:00', icon: 'sun', tempC: -13 },
+      { time_mn: '10:00', time_en: '10:00', icon: 'cloud', tempC: -26, feelsC: -31, windSpeed: 1.1, windDirShort_mn: 'З', windDirShort_en: 'E', humidity: 62, precipProb: 0, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '11:00', time_en: '11:00', icon: 'cloud', tempC: -23, feelsC: -28, windSpeed: 1.1, windDirShort_mn: 'З', windDirShort_en: 'E', humidity: 58, precipProb: 0, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '12:00', time_en: '12:00', icon: 'sun', tempC: -20, feelsC: -25, windSpeed: 1.1, windDirShort_mn: 'З', windDirShort_en: 'E', humidity: 54, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '13:00', time_en: '13:00', icon: 'sun', tempC: -19, feelsC: -23, windSpeed: 1.1, windDirShort_mn: 'ЗӨ', windDirShort_en: 'SE', humidity: 50, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '14:00', time_en: '14:00', icon: 'sun', tempC: -18, feelsC: -22, windSpeed: 0.8, windDirShort_mn: 'ЗӨ', windDirShort_en: 'SE', humidity: 48, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '15:00', time_en: '15:00', icon: 'sun', tempC: -18, feelsC: -22, windSpeed: 0.8, windDirShort_mn: 'Ө', windDirShort_en: 'S', humidity: 49, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '16:00', time_en: '16:00', icon: 'sun', tempC: -19, feelsC: -24, windSpeed: 1.4, windDirShort_mn: 'БӨ', windDirShort_en: 'SW', humidity: 53, precipProb: 5, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '17:00', time_en: '17:00', icon: 'cloud', tempC: -21, feelsC: -26, windSpeed: 1.6, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 58, precipProb: 5, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '18:00', time_en: '18:00', icon: 'moon', tempC: -23, feelsC: -28, windSpeed: 1.3, windDirShort_mn: 'БХ', windDirShort_en: 'NW', humidity: 64, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '19:00', time_en: '19:00', icon: 'moon', tempC: -25, feelsC: -30, windSpeed: 1.0, windDirShort_mn: 'БХ', windDirShort_en: 'NW', humidity: 68, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '20:00', time_en: '20:00', icon: 'moon', tempC: -26, feelsC: -31, windSpeed: 0.9, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 70, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '21:00', time_en: '21:00', icon: 'moon', tempC: -27, feelsC: -32, windSpeed: 0.9, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 72, precipProb: 0, cond_mn: 'Манантай', cond_en: 'Misty' },
     ],
     weekly: [
-      { day_mn: 'Өнөөдөр', day_en: 'Today', icon: 'sun', lowC: -21, highC: -9, barPct: 75, accent: 'primary' },
-      { day_mn: 'Ням', day_en: 'Sun', icon: 'snow', lowC: -22, highC: -11, barPct: 66, accent: 'precip' },
-      { day_mn: 'Даваа', day_en: 'Mon', icon: 'partly', lowC: -23, highC: -12, barPct: 50, accent: 'primary' },
+      { day_mn: 'Өнөөдөр', day_en: 'Today', dateStr: '12/13', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -29, highC: -17, barPct: 75, accent: 'primary' },
+      { day_mn: 'Даваа', day_en: 'Mon', dateStr: '12/14', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -26, highC: -14, barPct: 85, accent: 'primary' },
+      { day_mn: 'Мягмар', day_en: 'Tue', dateStr: '12/15', icon: 'partly', cond_mn: 'Үүлэрхэг', cond_en: 'Cloudy', lowC: -24, highC: -13, barPct: 90, accent: 'primary' },
+      { day_mn: 'Лхагва', day_en: 'Wed', dateStr: '12/16', icon: 'snow', cond_mn: 'Цас орно', cond_en: 'Snow', lowC: -24, highC: -17, barPct: 68, accent: 'precip' },
+      { day_mn: 'Пүрэв', day_en: 'Thu', dateStr: '12/17', icon: 'partly', cond_mn: 'Жиндүү манан', cond_en: 'Freezing Mist', lowC: -26, highC: -18, barPct: 60, accent: 'primary' },
+      { day_mn: 'Баасан', day_en: 'Fri', dateStr: '12/18', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -27, highC: -18, barPct: 62, accent: 'primary' },
+      { day_mn: 'Бямба', day_en: 'Sat', dateStr: '12/19', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -25, highC: -14, barPct: 82, accent: 'primary' },
     ],
   },
   darkhan: {
@@ -101,7 +122,7 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     name_mn: 'Дархан',
     name_en: 'Darkhan',
     coords: '49.49°N, 105.92°E • 705 м',
-    time: '18:45',
+    time: '10:39',
     tempC: -12,
     feelsC: -16,
     highC: -7,
@@ -126,17 +147,23 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     no2: 26,
     co: 0.9,
     hourly: [
-      { time_mn: 'Одоо', time_en: 'Now', icon: 'moon', tempC: -12 },
-      { time_mn: '21:00', time_en: '21:00', icon: 'cloud', tempC: -14 },
-      { time_mn: '00:00', time_en: '00:00', icon: 'cloud', tempC: -17 },
-      { time_mn: '03:00', time_en: '03:00', icon: 'moon', tempC: -19 },
-      { time_mn: '06:00', time_en: '06:00', icon: 'cloud', tempC: -18 },
-      { time_mn: '09:00', time_en: '09:00', icon: 'sun', tempC: -10 },
+      { time_mn: '10:00', time_en: '10:00', icon: 'cloud', tempC: -14, feelsC: -18, windSpeed: 3.4, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 60, precipProb: 0, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '11:00', time_en: '11:00', icon: 'cloud', tempC: -12, feelsC: -16, windSpeed: 3.8, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 58, precipProb: 0, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '12:00', time_en: '12:00', icon: 'sun', tempC: -10, feelsC: -14, windSpeed: 3.5, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 54, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '13:00', time_en: '13:00', icon: 'sun', tempC: -8, feelsC: -12, windSpeed: 3.1, windDirShort_mn: 'ЗХ', windDirShort_en: 'NE', humidity: 50, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '14:00', time_en: '14:00', icon: 'sun', tempC: -7, feelsC: -11, windSpeed: 2.9, windDirShort_mn: 'ЗХ', windDirShort_en: 'NE', humidity: 48, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '15:00', time_en: '15:00', icon: 'cloud', tempC: -8, feelsC: -12, windSpeed: 2.7, windDirShort_mn: 'З', windDirShort_en: 'E', humidity: 52, precipProb: 5, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '16:00', time_en: '16:00', icon: 'cloud', tempC: -10, feelsC: -14, windSpeed: 2.4, windDirShort_mn: 'З', windDirShort_en: 'E', humidity: 55, precipProb: 5, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '17:00', time_en: '17:00', icon: 'moon', tempC: -12, feelsC: -16, windSpeed: 2.2, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 60, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
     ],
     weekly: [
-      { day_mn: 'Өнөөдөр', day_en: 'Today', icon: 'partly', lowC: -19, highC: -7, barPct: 72, accent: 'primary' },
-      { day_mn: 'Ням', day_en: 'Sun', icon: 'sun', lowC: -20, highC: -8, barPct: 68, accent: 'primary' },
-      { day_mn: 'Даваа', day_en: 'Mon', icon: 'snow', lowC: -21, highC: -10, barPct: 54, accent: 'precip' },
+      { day_mn: 'Өнөөдөр', day_en: 'Today', dateStr: '12/13', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -19, highC: -7, barPct: 72, accent: 'primary' },
+      { day_mn: 'Даваа', day_en: 'Mon', dateStr: '12/14', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -20, highC: -8, barPct: 68, accent: 'primary' },
+      { day_mn: 'Мягмар', day_en: 'Tue', dateStr: '12/15', icon: 'snow', cond_mn: 'Цас орно', cond_en: 'Snow', lowC: -21, highC: -10, barPct: 54, accent: 'precip' },
+      { day_mn: 'Лхагва', day_en: 'Wed', dateStr: '12/16', icon: 'partly', cond_mn: 'Үүлэрхэг', cond_en: 'Cloudy', lowC: -18, highC: -9, barPct: 62, accent: 'primary' },
+      { day_mn: 'Пүрэв', day_en: 'Thu', dateStr: '12/17', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -19, highC: -8, barPct: 68, accent: 'primary' },
+      { day_mn: 'Баасан', day_en: 'Fri', dateStr: '12/18', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -17, highC: -7, barPct: 75, accent: 'primary' },
+      { day_mn: 'Бямба', day_en: 'Sat', dateStr: '12/19', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -16, highC: -6, barPct: 80, accent: 'primary' },
     ],
   },
   erdenet: {
@@ -144,7 +171,7 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     name_mn: 'Эрдэнэт',
     name_en: 'Erdenet',
     coords: '49.03°N, 104.08°E • 1,280 м',
-    time: '18:45',
+    time: '10:39',
     tempC: -13,
     feelsC: -18,
     highC: -8,
@@ -169,17 +196,23 @@ export const CITY_WEATHER: Record<CityKey, CityWeather> = {
     no2: 19,
     co: 0.7,
     hourly: [
-      { time_mn: 'Одоо', time_en: 'Now', icon: 'cloud', tempC: -13 },
-      { time_mn: '21:00', time_en: '21:00', icon: 'moon', tempC: -16 },
-      { time_mn: '00:00', time_en: '00:00', icon: 'moon', tempC: -18 },
-      { time_mn: '03:00', time_en: '03:00', icon: 'cloud', tempC: -20 },
-      { time_mn: '06:00', time_en: '06:00', icon: 'snow', tempC: -19 },
-      { time_mn: '09:00', time_en: '09:00', icon: 'sun', tempC: -11 },
+      { time_mn: '10:00', time_en: '10:00', icon: 'cloud', tempC: -15, feelsC: -21, windSpeed: 5.8, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 56, precipProb: 5, cond_mn: 'Салхитай', cond_en: 'Windy' },
+      { time_mn: '11:00', time_en: '11:00', icon: 'cloud', tempC: -13, feelsC: -18, windSpeed: 6.2, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 54, precipProb: 5, cond_mn: 'Салхитай', cond_en: 'Windy' },
+      { time_mn: '12:00', time_en: '12:00', icon: 'sun', tempC: -11, feelsC: -16, windSpeed: 5.4, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 50, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '13:00', time_en: '13:00', icon: 'sun', tempC: -9, feelsC: -14, windSpeed: 4.9, windDirShort_mn: 'БХ', windDirShort_en: 'NW', humidity: 48, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '14:00', time_en: '14:00', icon: 'sun', tempC: -8, feelsC: -13, windSpeed: 4.6, windDirShort_mn: 'БХ', windDirShort_en: 'NW', humidity: 46, precipProb: 0, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
+      { time_mn: '15:00', time_en: '15:00', icon: 'cloud', tempC: -9, feelsC: -14, windSpeed: 4.2, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 50, precipProb: 10, cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy' },
+      { time_mn: '16:00', time_en: '16:00', icon: 'snow', tempC: -11, feelsC: -16, windSpeed: 3.9, windDirShort_mn: 'Б', windDirShort_en: 'W', humidity: 55, precipProb: 20, cond_mn: 'Цас орно', cond_en: 'Snow' },
+      { time_mn: '17:00', time_en: '17:00', icon: 'moon', tempC: -14, feelsC: -19, windSpeed: 3.4, windDirShort_mn: 'Х', windDirShort_en: 'N', humidity: 58, precipProb: 5, cond_mn: 'Цэлмэг', cond_en: 'Clear' },
     ],
     weekly: [
-      { day_mn: 'Өнөөдөр', day_en: 'Today', icon: 'partly', lowC: -20, highC: -8, barPct: 70, accent: 'primary' },
-      { day_mn: 'Ням', day_en: 'Sun', icon: 'snow', lowC: -21, highC: -9, barPct: 60, accent: 'precip' },
-      { day_mn: 'Даваа', day_en: 'Mon', icon: 'sun', lowC: -19, highC: -7, barPct: 78, accent: 'primary' },
+      { day_mn: 'Өнөөдөр', day_en: 'Today', dateStr: '12/13', icon: 'partly', cond_mn: 'Салхитай', cond_en: 'Windy', lowC: -20, highC: -8, barPct: 70, accent: 'primary' },
+      { day_mn: 'Даваа', day_en: 'Mon', dateStr: '12/14', icon: 'snow', cond_mn: 'Цас орно', cond_en: 'Snow', lowC: -21, highC: -9, barPct: 60, accent: 'precip' },
+      { day_mn: 'Мягмар', day_en: 'Tue', dateStr: '12/15', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -19, highC: -7, barPct: 78, accent: 'primary' },
+      { day_mn: 'Лхагва', day_en: 'Wed', dateStr: '12/16', icon: 'partly', cond_mn: 'Багавтар үүлтэй', cond_en: 'Partly Cloudy', lowC: -18, highC: -7, barPct: 76, accent: 'primary' },
+      { day_mn: 'Пүрэв', day_en: 'Thu', dateStr: '12/17', icon: 'partly', cond_mn: 'Үүлэрхэг', cond_en: 'Cloudy', lowC: -20, highC: -10, barPct: 65, accent: 'primary' },
+      { day_mn: 'Баасан', day_en: 'Fri', dateStr: '12/18', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -18, highC: -8, barPct: 72, accent: 'primary' },
+      { day_mn: 'Бямба', day_en: 'Sat', dateStr: '12/19', icon: 'sun', cond_mn: 'Цэлмэг', cond_en: 'Clear', lowC: -17, highC: -6, barPct: 80, accent: 'primary' },
     ],
   },
 };
@@ -321,8 +354,8 @@ export const RECOMMENDED_PALETTES = [
   { id: 'peach', name_mn: 'Дулаан тоор', name_en: 'Warm Peach', colors: ['#FFEDD5', '#FDBA74', '#FB7185'] },
 ];
 
-export const DEFAULT_LIGHT_BG = 'linear-gradient(155deg, #efe7da 0%, #d4bfa5 55%, #a78d70 100%)';
-export const DEFAULT_DARK_BG = 'linear-gradient(155deg, #0d1526 0%, #162238 55%, #1e2d47 100%)';
+export const DEFAULT_LIGHT_BG = 'linear-gradient(155deg, #f3f6fb 0%, #e7eef8 55%, #dde7f4 100%)';
+export const DEFAULT_DARK_BG = 'linear-gradient(160deg, #090d16 0%, #0c121e 55%, #101726 100%)';
 
 export interface AirStationReading {
   id: string;

@@ -17,6 +17,11 @@ export interface OpenMeteoForecastItem {
   hourly?: {
     time?: string[];
     temperature_2m?: number[];
+    apparent_temperature?: number[];
+    relative_humidity_2m?: number[];
+    precipitation_probability?: number[];
+    wind_speed_10m?: number[];
+    wind_direction_10m?: number[];
     weather_code?: number[];
     is_day?: number[];
     pressure_msl?: number[];
@@ -46,8 +51,8 @@ export interface OpenMeteoAirItem {
 
 export function getAqiLevel(aqi: number): { mn: string; en: string; tone: 'error' | 'tertiary' | 'secondary' } {
   if (aqi <= 50) return { mn: 'Сайн', en: 'Good', tone: 'secondary' };
-  if (aqi <= 100) return { mn: 'Хэвийн', en: 'Fair', tone: 'secondary' };
-  if (aqi <= 150) return { mn: 'Дунд зэрэг', en: 'Moderate', tone: 'tertiary' };
+  if (aqi <= 100) return { mn: 'Дунд зэрэг', en: 'Fair', tone: 'secondary' };
+  if (aqi <= 150) return { mn: 'Мэдрэмтгий бүлэгт муу', en: 'Moderate', tone: 'tertiary' };
   if (aqi <= 200) return { mn: 'Муу', en: 'Unhealthy', tone: 'error' };
   if (aqi <= 300) return { mn: 'Маш муу', en: 'Very Unhealthy', tone: 'error' };
   return { mn: 'Аюултай', en: 'Hazardous', tone: 'error' };
@@ -96,7 +101,7 @@ export function mapWmoCondition(
   }
   if (code === 45 || code === 48) {
     return {
-      mn: 'Манантай',
+      mn: 'Жиндүү манан',
       en: 'Foggy',
       hourlyIcon: 'cloud',
       dailyIcon: 'partly',
@@ -126,28 +131,29 @@ export function mapWmoCondition(
   };
 }
 
-export function mapWindDir(deg: number): { mn: string; en: string } {
+export function mapWindDir(deg: number): { mn: string; en: string; shortMn: string; shortEn: string } {
   const dirs = [
-    { mn: 'Хойд (N)', en: 'North (N)' },
-    { mn: 'Зүүн хойд (NE)', en: 'Northeast (NE)' },
-    { mn: 'Зүүн (E)', en: 'East (E)' },
-    { mn: 'Зүүн өмнөд (SE)', en: 'Southeast (SE)' },
-    { mn: 'Өмнөд (S)', en: 'South (S)' },
-    { mn: 'Баруун өмнөд (SW)', en: 'Southwest (SW)' },
-    { mn: 'Баруун (W)', en: 'West (W)' },
-    { mn: 'Баруун хойд (NW)', en: 'Northwest (NW)' },
+    { mn: 'Хойд (N)', en: 'North (N)', shortMn: 'Х', shortEn: 'N' },
+    { mn: 'Зүүн хойд (NE)', en: 'Northeast (NE)', shortMn: 'ЗХ', shortEn: 'NE' },
+    { mn: 'Зүүн (E)', en: 'East (E)', shortMn: 'З', shortEn: 'E' },
+    { mn: 'Зүүн өмнөд (SE)', en: 'Southeast (SE)', shortMn: 'ЗӨ', shortEn: 'SE' },
+    { mn: 'Өмнөд (S)', en: 'South (S)', shortMn: 'Ө', shortEn: 'S' },
+    { mn: 'Баруун өмнөд (SW)', en: 'Southwest (SW)', shortMn: 'БӨ', shortEn: 'SW' },
+    { mn: 'Баруун (W)', en: 'West (W)', shortMn: 'Б', shortEn: 'W' },
+    { mn: 'Баруун хойд (NW)', en: 'Northwest (NW)', shortMn: 'БХ', shortEn: 'NW' },
   ];
   const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
   return dirs[idx];
 }
 
-export function getWeekdayLabels(isoDate: string, idx: number): { mn: string; en: string } {
-  if (idx === 0) return { mn: 'Өнөөдөр', en: 'Today' };
+export function getWeekdayLabels(isoDate: string, idx: number): { mn: string; en: string; dateStr: string } {
+  const dateStr = isoDate.length >= 10 ? `${isoDate.slice(5, 7)}/${isoDate.slice(8, 10)}` : '';
+  if (idx === 0) return { mn: 'Өнөөдөр', en: 'Today', dateStr };
   const date = new Date(`${isoDate}T12:00:00+08:00`);
   const day = date.getUTCDay();
   const mnNames = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
   const enNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  return { mn: mnNames[day] ?? isoDate, en: enNames[day] ?? isoDate };
+  return { mn: mnNames[day] ?? isoDate, en: enNames[day] ?? isoDate, dateStr };
 }
 
 export function formatCoords(lat: number, lon: number, elev?: number): string {
@@ -186,18 +192,33 @@ export function parseOpenMeteoForecast(
   let startIdx = hourlyTimes.findIndex((t) => t.startsWith(currentHourPrefix));
   if (startIdx < 0) startIdx = 0;
 
-  const hourly: HourlySlot[] = [0, 3, 6, 9, 12, 15].map((offset, slotIdx) => {
+  const hourlyCount = Math.min(24, Math.max(12, hourlyTimes.length - startIdx));
+  const hourly: HourlySlot[] = Array.from({ length: hourlyCount }, (_, offset) => {
     const hIdx = Math.min(startIdx + offset, Math.max(0, hourlyTimes.length - 1));
-    const tStr = hourlyTimes[hIdx]?.slice(11, 16) ?? base.hourly[slotIdx]?.time_en ?? '00:00';
+    const tStr = hourlyTimes[hIdx]?.slice(11, 16) ?? base.hourly[offset % base.hourly.length]?.time_en ?? '00:00';
     const tempVal = item?.hourly?.temperature_2m?.[hIdx];
+    const feelsVal = item?.hourly?.apparent_temperature?.[hIdx];
+    const humVal = item?.hourly?.relative_humidity_2m?.[hIdx];
+    const precipVal = item?.hourly?.precipitation_probability?.[hIdx];
+    const windVal = item?.hourly?.wind_speed_10m?.[hIdx];
+    const windDegVal = item?.hourly?.wind_direction_10m?.[hIdx];
     const wmo = item?.hourly?.weather_code?.[hIdx] ?? 0;
     const dayFlag = item?.hourly?.is_day?.[hIdx] ?? 1;
     const mapped = mapWmoCondition(wmo, dayFlag);
+    const wDir = mapWindDir(typeof windDegVal === 'number' ? windDegVal : cur.wind_direction_10m ?? 90);
     return {
-      time_mn: slotIdx === 0 ? 'Одоо' : tStr,
-      time_en: slotIdx === 0 ? 'Now' : tStr,
+      time_mn: tStr,
+      time_en: tStr,
       icon: mapped.hourlyIcon,
       tempC: typeof tempVal === 'number' ? Math.round(tempVal) : Math.round(cur.temperature_2m!),
+      feelsC: typeof feelsVal === 'number' ? Math.round(feelsVal) : Math.round(cur.apparent_temperature ?? cur.temperature_2m!),
+      windSpeed: typeof windVal === 'number' ? Number(windVal.toFixed(1)) : Number((cur.wind_speed_10m ?? base.windSpeed).toFixed(1)),
+      windDirShort_mn: wDir.shortMn,
+      windDirShort_en: wDir.shortEn,
+      humidity: typeof humVal === 'number' ? Math.round(humVal) : Math.round(cur.relative_humidity_2m ?? base.humidity),
+      precipProb: typeof precipVal === 'number' ? Math.round(precipVal) : 0,
+      cond_mn: mapped.mn,
+      cond_en: mapped.en,
     };
   });
 
@@ -219,7 +240,10 @@ export function parseOpenMeteoForecast(
     return {
       day_mn: labels.mn,
       day_en: labels.en,
+      dateStr: labels.dateStr,
       icon: mapped.dailyIcon,
+      cond_mn: mapped.mn,
+      cond_en: mapped.en,
       lowC: dLow,
       highC: dHigh,
       barPct,

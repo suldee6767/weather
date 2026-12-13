@@ -28,7 +28,7 @@ export async function GET() {
     const timer = setTimeout(() => controller.abort(), 7000);
 
     const res = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`,
       { signal: controller.signal, cache: 'no-store' }
     );
     clearTimeout(timer);

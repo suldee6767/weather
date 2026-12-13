@@ -60,41 +60,41 @@ export function ClothingAdviceCard({
   const extras = lang === 'mn' ? advice.extras_mn : advice.extras_en;
 
   return (
-    <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
-      <header className="flex flex-wrap items-start justify-between gap-gutter-sm">
-        <div className="flex items-center gap-gutter-sm">
+    <article className="h-full bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${badgeClass}`}>
             <Shirt className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide block">
+            <span className="font-body text-[11px] font-medium text-light-on-surface-variant dark:text-slate-400 uppercase tracking-wider block">
               {lang === 'mn' ? 'Хувцаслалтын зөвлөгөө' : 'Clothing Advice'}
             </span>
-            <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-dark-on-surface">
+            <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
               {lang === 'mn' ? advice.headline_mn : advice.headline_en}
             </h2>
           </div>
         </div>
-        <span className={`px-gutter-sm py-gutter-xs rounded-lg font-mono text-[12px] font-medium shrink-0 ${badgeClass}`}>
+        <span className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold shrink-0 ${badgeClass}`}>
           {lang === 'mn' ? advice.badge_mn : advice.badge_en}
         </span>
       </header>
 
-      <p className="font-body text-[14px] leading-5 text-light-on-surface dark:text-dark-on-surface">
+      <p className="font-body text-[13px] leading-5 text-light-on-surface dark:text-slate-300">
         {lang === 'mn' ? advice.summary_mn : advice.summary_en}
       </p>
 
       {!compact && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {advice.items.map((item) => (
             <div
               key={item.category}
-              className="bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 rounded-xl px-gutter-md py-gutter-sm flex items-center gap-gutter-sm"
+              className="bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.05] rounded-xl px-3 py-2.5 flex items-center gap-2.5"
             >
-              <span className="text-light-primary dark:text-dark-primary">
+              <span className="text-light-primary dark:text-[#38BDF8]">
                 <CategoryIcon category={item.category} />
               </span>
-              <span className="font-body text-[13px] leading-4 text-light-on-surface dark:text-dark-on-surface">
+              <span className="font-body text-[12px] leading-4 text-light-on-surface dark:text-slate-200">
                 {lang === 'mn' ? item.label_mn : item.label_en}
               </span>
             </div>
@@ -103,21 +103,21 @@ export function ClothingAdviceCard({
       )}
 
       {extras.length > 0 && (
-        <div className="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/60 dark:border-dark-outline-variant">
+        <div className="flex flex-col gap-1.5 pt-2 border-t border-light-outline-variant/60 dark:border-white/[0.06]">
           {extras.map((tip, idx) => {
             const isAqi = tip.includes('AQI') || tip.includes('маск');
             const isWind = tip.includes('м/с') || tip.includes('m/s');
             return (
               <div
                 key={idx}
-                className="flex items-center gap-gutter-xs font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                className="flex items-center gap-2 font-body text-[12px] text-light-on-surface-variant dark:text-slate-400"
               >
                 {isAqi ? (
-                  <ShieldAlert className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
                 ) : isWind ? (
-                  <Wind className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
+                  <Wind className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
                 ) : (
-                  <Umbrella className="w-3.5 h-3.5 text-precip-accent shrink-0" aria-hidden="true" />
+                  <Umbrella className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
                 )}
                 <span>{tip}</span>
               </div>
@@ -127,8 +127,8 @@ export function ClothingAdviceCard({
       )}
 
       {allowTempTest && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-gutter-xs border-t border-light-outline-variant/60 dark:border-dark-outline-variant">
-          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-light-outline-variant/60 dark:border-white/[0.06]">
+          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400 mr-1">
             {lang === 'mn' ? 'Хэмээр шалгах:' : 'Test temp:'}
           </span>
           <button
@@ -136,8 +136,8 @@ export function ClothingAdviceCard({
             onClick={() => setTestTempC(null)}
             className={
               testTempC === null
-                ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[11px] cursor-pointer'
-                : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-[11px] cursor-pointer'
+                ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-mono text-[11px] font-semibold cursor-pointer'
+                : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-400 font-mono text-[11px] cursor-pointer'
             }
           >
             {lang === 'mn' ? `Бодит (${formatTemp(tempC)})` : `Live (${formatTemp(tempC)})`}
@@ -151,8 +151,8 @@ export function ClothingAdviceCard({
                 onClick={() => setTestTempC(preset)}
                 className={
                   selected
-                    ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[11px] tabular-nums cursor-pointer'
-                    : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-[11px] tabular-nums cursor-pointer'
+                    ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-mono text-[11px] font-semibold tabular-nums cursor-pointer'
+                    : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-400 font-mono text-[11px] tabular-nums cursor-pointer'
                 }
               >
                 {formatTemp(preset)}

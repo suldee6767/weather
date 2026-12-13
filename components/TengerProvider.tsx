@@ -7,6 +7,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -16,6 +17,12 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
+import {
+  ADMIN_UID_REGEX,
+  AdminRecord,
+  PRIMARY_ADMIN_UID,
+  isBootstrappedAdmin,
+} from '@/lib/admin';
 import {
   auth,
   db,
@@ -40,6 +47,15 @@ import {
   getSoumById,
 } from '@/lib/mongolia-locations';
 import { LeftSidebarShell } from '@/components/LeftSidebarShell';
+import { WeatherLiveBackground } from '@/components/WeatherLiveBackground';
+import {
+  DayPhase,
+  getDayPhase,
+  normalizeWeatherCondition,
+  parseLiveHourMinute,
+  WeatherBgPreview,
+  WeatherSceneCondition,
+} from '@/lib/weather-scene';
 
 export type LiveCityWeather = Omit<
   CityWeather,
@@ -88,6 +104,20 @@ interface TengerContextValue {
   selectStationUid: (uid: string) => void;
   weatherData: Record<CityKey, LiveCityWeather> | null;
   effectiveBackground: string;
+  liveWeatherBg: boolean;
+  setLiveWeatherBg: (next: boolean) => void;
+  toggleLiveWeatherBg: () => void;
+  weatherBgPreview: WeatherBgPreview | null;
+  setWeatherBgPreview: (preview: WeatherBgPreview | null) => void;
+  weatherScene: {
+    hour: number;
+    minute: number;
+    timeLabel: string;
+    condition: WeatherSceneCondition;
+    phase: DayPhase;
+    windSpeed: number;
+    isPreview: boolean;
+  };
   user: User | null;
   authReady: boolean;
   firebaseConnected: boolean;
@@ -107,12 +137,19 @@ interface TengerContextValue {
     level: string
   ) => Promise<void>;
   deleteAirSnapshot: (snapshotId: string) => Promise<void>;
+  isAdmin: boolean;
+  adminRecords: AdminRecord[];
+  refreshAdmins: () => Promise<void>;
+  addAdminUid: (targetUid: string, label?: string) => Promise<void>;
+  removeAdminUid: (targetUid: string) => Promise<void>;
+  mapsApiKey: string | null;
+  mapsQuotaExceeded: boolean;
 }
 
 const TengerContext = createContext<TengerContextValue | null>(null);
 
 export function TengerProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
+  const [theme, setThemeState] = useState<'light' | 'dark'>('dark');
   const [lang, setLangState] = useState<Language>('mn');
   const [bgGradient, setBgGradientState] = useState<string | null>(null);
   const [unit, setUnit] = useState<'C' | 'F'>('C');
@@ -122,18 +159,24 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const [activeLocationId, setActiveLocationId] = useState<string>(DEFAULT_LOCATION_ID);
   const [locationDetail, setLocationDetail] = useState<LocationDetailResponse | null>(null);
   const [locationLoading, setLocationLoading] = useState<boolean>(false);
-  const [langPromptOpen, setLangPromptOpen] = useState<boolean>(true);
+  const [langPromptOpen, setLangPromptOpen] = useState<boolean>(false);
   const [airData, setAirData] = useState<AirApiResponse | null>(null);
   const [airLoading, setAirLoading] = useState<boolean>(false);
   const [airError, setAirError] = useState<string | null>(null);
   const [selectedStationUid, setSelectedStationUid] = useState<string | null>(null);
   const [weatherData, setWeatherData] = useState<Record<CityKey, LiveCityWeather> | null>(null);
   const [aimagWeatherData, setAimagWeatherData] = useState<Record<AimagId, LiveCityWeather> | null>(null);
+  const [liveWeatherBg, setLiveWeatherBgState] = useState<boolean>(false);
+  const [weatherBgPreview, setWeatherBgPreview] = useState<WeatherBgPreview | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [firebaseConnected, setFirebaseConnected] = useState<boolean>(false);
   const [savedSnapshots, setSavedSnapshots] = useState<SavedAirSnapshot[]>([]);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [adminRecords, setAdminRecords] = useState<AdminRecord[]>([]);
+  const [mapsApiKey, setMapsApiKey] = useState<string | null>(null);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -142,7 +185,7 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       try {
         const savedTheme = localStorage.getItem('tenger_theme');
-        const isDark = savedTheme === 'dark';
+        const isDark = savedTheme ? savedTheme === 'dark' : true;
         setThemeState(isDark ? 'dark' : 'light');
         document.documentElement.classList.toggle('dark', isDark);
 
@@ -154,6 +197,11 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         const savedBg = localStorage.getItem('tenger_bg_gradient');
         if (savedBg) {
           setBgGradientState(savedBg);
+        }
+
+        const savedLiveWeatherBg = localStorage.getItem('tenger_live_weather_bg');
+        if (savedLiveWeatherBg === '1') {
+          setLiveWeatherBgState(true);
         }
 
         const savedUnit = localStorage.getItem('tenger_unit');
@@ -196,6 +244,20 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       setAuthReady(true);
 
       if (nextUser) {
+        let adminFlag = isBootstrappedAdmin(nextUser);
+        if (!adminFlag) {
+          const adminPath = `admins/${nextUser.uid}`;
+          try {
+            const adminSnap = await getDoc(doc(db, 'admins', nextUser.uid));
+            if (adminSnap.exists()) {
+              adminFlag = true;
+            }
+          } catch (err) {
+            handleFirestoreError(err, OperationType.GET, adminPath);
+          }
+        }
+        if (active) setIsAdmin(adminFlag);
+
         const prefsPath = `users/${nextUser.uid}`;
         try {
           const snap = await getDoc(doc(db, 'users', nextUser.uid));
@@ -241,6 +303,8 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(err, OperationType.GET, prefsPath);
         }
       } else {
+        setIsAdmin(false);
+        setAdminRecords([]);
         setSavedSnapshots([]);
       }
     });
@@ -281,8 +345,49 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const fetchMapsConfig = async () => {
+      try {
+        const res = await fetch('/api/maps-config', { cache: 'no-store' });
+        if (!res.ok) {
+          if (active) setMapsApiKey('');
+          return;
+        }
+        const json = await res.json();
+        if (active) {
+          setMapsApiKey(typeof json?.apiKey === 'string' ? json.apiKey : '');
+        }
+      } catch {
+        if (active) setMapsApiKey('');
+      }
+    };
+
+    const gmpWin = window as unknown as {
+      __gmpQuotaHooked?: boolean;
+      gm_authFailure?: () => void;
+    };
+    if (!gmpWin.__gmpQuotaHooked) {
+      gmpWin.__gmpQuotaHooked = true;
+      gmpWin.gm_authFailure = () => {
+        window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+      };
+      const origError = console.error;
+      console.error = (...args: unknown[]) => {
+        origError.apply(console, args);
+        const msg = args.map((a) => String(a)).join(' ');
+        if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        }
+      };
+    }
+
+    const onQuotaExceeded = () => {
+      if (active) setMapsQuotaExceeded(true);
+    };
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+
     fetchLiveAir();
     fetchLiveWeather();
+    fetchMapsConfig();
     const tenMinutesMs = 10 * 60 * 1000;
     const airIntervalId = setInterval(() => {
       fetchLiveAir();
@@ -292,6 +397,7 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
       clearInterval(airIntervalId);
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
       unsubAuth();
     };
   }, []);
@@ -538,6 +644,88 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshAdmins = useCallback(async () => {
+    const currentUid = auth.currentUser?.uid;
+    if (!currentUid || !isAdmin) return;
+    const adminsPath = 'admins';
+    try {
+      const q = query(collection(db, adminsPath), limit(25));
+      const snap = await getDocs(q);
+      const rows: AdminRecord[] = snap.docs.map((d) => {
+        const data = d.data();
+        const ts = data.createdAt?.toDate ? data.createdAt.toDate() : null;
+        return {
+          uid: String(data.uid ?? d.id),
+          role: 'admin',
+          label: String(data.label ?? 'Admin'),
+          addedBy: String(data.addedBy ?? ''),
+          createdAt: ts ? ts.toISOString().slice(0, 16).replace('T', ' ') : undefined,
+          isBootstrap: d.id === PRIMARY_ADMIN_UID,
+        };
+      });
+      setAdminRecords(rows);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, adminsPath);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!authReady || !uid || !isAdmin) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        refreshAdmins();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, uid, isAdmin, refreshAdmins]);
+
+  const addAdminUid = useCallback(
+    async (targetUid: string, label?: string) => {
+      const currentUid = auth.currentUser?.uid;
+      if (!currentUid || !isAdmin) return;
+      const cleanUid = targetUid.trim();
+      if (!ADMIN_UID_REGEX.test(cleanUid)) {
+        throw new Error('Invalid Firebase UID format');
+      }
+      const cleanLabel = (label ?? '').trim().slice(0, 80) || 'Admin';
+      const adminPath = `admins/${cleanUid}`;
+      try {
+        await setDoc(doc(db, 'admins', cleanUid), {
+          uid: cleanUid,
+          role: 'admin',
+          label: cleanLabel,
+          addedBy: currentUid,
+          createdAt: serverTimestamp(),
+        });
+        await refreshAdmins();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, adminPath);
+      }
+    },
+    [isAdmin, refreshAdmins]
+  );
+
+  const removeAdminUid = useCallback(
+    async (targetUid: string) => {
+      const currentUid = auth.currentUser?.uid;
+      const cleanUid = targetUid.trim();
+      if (!currentUid || !isAdmin || !cleanUid || cleanUid === PRIMARY_ADMIN_UID) {
+        return;
+      }
+      const adminPath = `admins/${cleanUid}`;
+      try {
+        await deleteDoc(doc(db, 'admins', cleanUid));
+        await refreshAdmins();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, adminPath);
+      }
+    },
+    [isAdmin, refreshAdmins]
+  );
+
   const setTheme = useCallback((next: 'light' | 'dark') => {
     setThemeState(next);
     const isDark = next === 'dark';
@@ -579,6 +767,19 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setLiveWeatherBg = useCallback((next: boolean) => {
+    setLiveWeatherBgState(next);
+    try {
+      localStorage.setItem('tenger_live_weather_bg', next ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleLiveWeatherBg = useCallback(() => {
+    setLiveWeatherBg(!liveWeatherBg);
+  }, [liveWeatherBg, setLiveWeatherBg]);
+
   const toggleUnit = useCallback(() => {
     setUnit((prev) => {
       const next = prev === 'C' ? 'F' : 'C';
@@ -610,6 +811,31 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
 
   const effectiveBackground =
     bgGradient || (theme === 'dark' ? DEFAULT_DARK_BG : DEFAULT_LIGHT_BG);
+
+  const activeWeatherSource =
+    (locationDetail?.locationId === activeLocationId ? locationDetail.weather : null) ??
+    aimagWeatherData?.[activeAimagId] ??
+    weatherData?.[activeCity];
+
+  const liveHourMinute = parseLiveHourMinute(activeWeatherSource?.time);
+  const sceneHour = weatherBgPreview ? weatherBgPreview.hour : liveHourMinute.hour;
+  const sceneMinute = weatherBgPreview ? weatherBgPreview.minute : liveHourMinute.minute;
+  const sceneTimeLabel = weatherBgPreview
+    ? `${String(weatherBgPreview.hour).padStart(2, '0')}:${String(weatherBgPreview.minute).padStart(2, '0')}`
+    : liveHourMinute.label;
+  const sceneCondition: WeatherSceneCondition = weatherBgPreview
+    ? weatherBgPreview.cond
+    : normalizeWeatherCondition(activeWeatherSource?.cond_en, activeWeatherSource?.cond_mn);
+  const sceneWindSpeed = weatherBgPreview?.windSpeed ?? activeWeatherSource?.windSpeed ?? 3;
+  const scenePhase = getDayPhase(sceneHour);
+
+  const effectiveIsDark =
+    theme === 'dark' ||
+    (liveWeatherBg && (scenePhase === 'night' || scenePhase === 'dusk'));
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', effectiveIsDark);
+  }, [effectiveIsDark]);
 
   return (
     <TengerContext.Provider
@@ -646,6 +872,20 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         selectStationUid,
         weatherData,
         effectiveBackground,
+        liveWeatherBg,
+        setLiveWeatherBg,
+        toggleLiveWeatherBg,
+        weatherBgPreview,
+        setWeatherBgPreview,
+        weatherScene: {
+          hour: sceneHour,
+          minute: sceneMinute,
+          timeLabel: sceneTimeLabel,
+          condition: sceneCondition,
+          phase: scenePhase,
+          windSpeed: sceneWindSpeed,
+          isPreview: Boolean(weatherBgPreview),
+        },
         user,
         authReady,
         firebaseConnected,
@@ -655,13 +895,31 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         savedSnapshots,
         saveAirSnapshot,
         deleteAirSnapshot,
+        isAdmin,
+        adminRecords,
+        refreshAdmins,
+        addAdminUid,
+        removeAdminUid,
+        mapsApiKey,
+        mapsQuotaExceeded,
       }}
     >
       <div
-        className="min-h-screen text-light-on-surface dark:text-dark-on-surface transition-colors duration-150"
-        style={{ background: effectiveBackground }}
+        className="relative min-h-screen text-light-on-surface dark:text-dark-on-surface transition-colors duration-150"
+        style={liveWeatherBg ? undefined : { background: effectiveBackground }}
       >
-        <LeftSidebarShell>{children}</LeftSidebarShell>
+        {liveWeatherBg && (
+          <WeatherLiveBackground
+            hour={sceneHour}
+            minute={sceneMinute}
+            condition={sceneCondition}
+            windSpeed={sceneWindSpeed}
+            isDarkUi={effectiveIsDark}
+          />
+        )}
+        <div className="relative z-10 min-h-screen">
+          <LeftSidebarShell>{children}</LeftSidebarShell>
+        </div>
       </div>
     </TengerContext.Provider>
   );

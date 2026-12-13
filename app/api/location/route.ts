@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 7000);
 
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${soum.lat}&longitude=${soum.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${soum.lat}&longitude=${soum.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`;
     const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${soum.lat}&longitude=${soum.lon}&current=us_aqi,pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide&hourly=us_aqi&past_hours=24&forecast_hours=1`;
 
     const [weatherRes, airRes] = await Promise.allSettled([

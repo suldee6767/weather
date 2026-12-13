@@ -2,9 +2,15 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Database, LogIn, LogOut, BookmarkPlus, Trash2 } from 'lucide-react';
+import { Database, LogIn, LogOut, BookmarkPlus, Trash2, CloudRain, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
+import { ADMIN_UID_REGEX, PRIMARY_ADMIN_UID } from '@/lib/admin';
 import { RECOMMENDED_PALETTES } from '@/lib/tenger-data';
+import {
+  getConditionLabel,
+  getPhaseLabel,
+  WEATHER_SCENE_PRESETS,
+} from '@/lib/weather-scene';
 
 export function SettingsView() {
   const {
@@ -14,6 +20,11 @@ export function SettingsView() {
     setLang,
     bgGradient,
     setBgGradient,
+    liveWeatherBg,
+    setLiveWeatherBg,
+    weatherBgPreview,
+    setWeatherBgPreview,
+    weatherScene,
     refreshAirData,
     airData,
     user,
@@ -25,6 +36,10 @@ export function SettingsView() {
     savedSnapshots,
     saveAirSnapshot,
     deleteAirSnapshot,
+    isAdmin,
+    adminRecords,
+    addAdminUid,
+    removeAdminUid,
   } = useTenger();
 
   const [stopCount, setStopCount] = useState<number>(2);
@@ -44,6 +59,9 @@ export function SettingsView() {
       : 'Sign in with Google to sync your preferences and AQI snapshots to Firebase Firestore.'
   );
   const [busy, setBusy] = useState<boolean>(false);
+  const [newAdminUid, setNewAdminUid] = useState<string>('');
+  const [newAdminLabel, setNewAdminLabel] = useState<string>('');
+  const [adminStatusMsg, setAdminStatusMsg] = useState<string | null>(null);
 
   const buildGrad = (n: number, a: string, b: string, c: string, d: string) => {
     const stops = [a, b];
@@ -182,6 +200,37 @@ export function SettingsView() {
     }
   };
 
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanUid = newAdminUid.trim();
+    if (!ADMIN_UID_REGEX.test(cleanUid)) {
+      setAdminStatusMsg(
+        lang === 'mn'
+          ? 'Хүчинтэй Firebase UID оруулна уу (үсэг, тоо, _, -).'
+          : 'Enter a valid Firebase UID (alphanumeric, _, -).'
+      );
+      return;
+    }
+    setBusy(true);
+    setAdminStatusMsg(null);
+    try {
+      await addAdminUid(cleanUid, newAdminLabel);
+      setNewAdminUid('');
+      setNewAdminLabel('');
+      setAdminStatusMsg(
+        lang === 'mn'
+          ? `Админ эрх олгогдлоо: ${cleanUid}`
+          : `Admin access granted for ${cleanUid}.`
+      );
+    } catch {
+      setAdminStatusMsg(
+        lang === 'mn' ? 'Админ нэмэхэд алдаа гарлаа.' : 'Failed to add admin.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* ==================== DESKTOP VIEW (md and up) ==================== */}
@@ -204,7 +253,7 @@ export function SettingsView() {
           </header>
 
           {/* Language & Mode */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <h2 className="font-headline text-[16px] font-semibold">
               {lang === 'mn' ? 'Хэл болон харагдац' : 'Language & Appearance'}
             </h2>
@@ -269,8 +318,107 @@ export function SettingsView() {
             </div>
           </section>
 
+          {/* Live Weather & Time-of-Day Animated Background Mode */}
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div className="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <CloudRain className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
+                  <h2 className="font-headline text-[16px] font-semibold">
+                    {lang === 'mn'
+                      ? 'Амьд цаг агаарын дэвсгэр (Өдөр/Шөнө & Анимац)'
+                      : 'Live Weather & Time-of-Day Background'}
+                  </h2>
+                </div>
+                <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {lang === 'mn'
+                    ? 'Идэвхжүүлэхэд тухайн цаг (өглөө, өдөр, орой, шөнө) болон цаг агаарын нөхцөлд (бороо, цас, үүл, цэлмэг) тохирсон амьд анимац дэвсгэр дээр ажиллана.'
+                    : 'Renders an animated sky matching the live local hour (dawn, day, dusk, night) and weather (rain, snow, clouds, clear).'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLiveWeatherBg(!liveWeatherBg)}
+                aria-pressed={liveWeatherBg}
+                className={`px-gutter-md py-gutter-xs rounded-xl font-body text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-150 ${
+                  liveWeatherBg
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                    : 'bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                }`}
+              >
+                {liveWeatherBg
+                  ? lang === 'mn'
+                    ? 'Асаалттай · Унтраах'
+                    : 'Enabled · Turn Off'
+                  : lang === 'mn'
+                  ? 'Амьд горим асаах'
+                  : 'Enable Live Mode'}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60">
+              <span className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {lang === 'mn' ? 'Одоогийн төрх:' : 'Active scene:'}
+              </span>
+              <span className="font-mono text-[13px] font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                {weatherScene.timeLabel} · {getPhaseLabel(weatherScene.phase, lang)} ·{' '}
+                {getConditionLabel(weatherScene.condition, lang)}
+                {weatherScene.isPreview
+                  ? lang === 'mn'
+                    ? ' (Туршилт)'
+                    : ' (Preview)'
+                  : ''}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
+                {lang === 'mn'
+                  ? 'Цаг ба цаг агаарын жишээгээр шууд шалгах'
+                  : 'Test Scene Presets'}
+              </span>
+              <div className="flex flex-wrap gap-gutter-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLiveWeatherBg(true);
+                    setWeatherBgPreview(null);
+                  }}
+                  className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium cursor-pointer border transition-colors duration-150 ${
+                    liveWeatherBg && !weatherBgPreview
+                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
+                      : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                  }`}
+                >
+                  {lang === 'mn' ? 'Бодит цаг (Шууд)' : 'Live Time & Weather'}
+                </button>
+                {WEATHER_SCENE_PRESETS.map((preset) => {
+                  const activePreset = liveWeatherBg && weatherBgPreview?.id === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setLiveWeatherBg(true);
+                        setWeatherBgPreview(preset);
+                      }}
+                      className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium cursor-pointer border transition-colors duration-150 ${
+                        activePreset
+                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
+                          : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                      }`}
+                    >
+                      {lang === 'mn' ? preset.label_mn : preset.label_en}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
           {/* Custom 2-4 Color Background Gradient */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <div>
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn'
@@ -380,7 +528,7 @@ export function SettingsView() {
           </section>
 
           {/* Firebase Firestore Database & Cloud Sync */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
                 <div className="w-10 h-10 rounded-xl bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-center">
@@ -539,6 +687,98 @@ export function SettingsView() {
                 </button>
               </div>
             </div>
+
+            {isAdmin && (
+              <div className="mt-gutter-xs p-gutter-md rounded-xl bg-light-primary/5 dark:bg-dark-primary/10 border border-light-primary/25 dark:border-dark-primary/30 flex flex-col gap-gutter-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
+                    <span className="font-headline text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {lang === 'mn' ? 'Админ удирдлага' : 'Admin Access'}
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[11px] font-semibold">
+                    ADMIN
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1.5 text-[12px]">
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/80">
+                    <div className="min-w-0">
+                      <span className="font-mono text-light-on-surface dark:text-dark-on-surface block truncate">
+                        {PRIMARY_ADMIN_UID}
+                      </span>
+                      <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {lang === 'mn' ? 'Үндсэн админ (Firestore Rules)' : 'Primary Admin (Firestore Rules)'}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-success shrink-0">
+                      {lang === 'mn' ? 'Идэвхтэй' : 'Active'}
+                    </span>
+                  </div>
+
+                  {adminRecords
+                    .filter((rec) => rec.uid !== PRIMARY_ADMIN_UID)
+                    .map((rec) => (
+                      <div
+                        key={rec.uid}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/80"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-light-on-surface dark:text-dark-on-surface block truncate">
+                            {rec.uid}
+                          </span>
+                          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            {rec.label}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => removeAdminUid(rec.uid)}
+                          aria-label={lang === 'mn' ? 'Админ хасах' : 'Remove admin'}
+                          className="p-1 text-light-on-surface-variant hover:text-light-error cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+                </div>
+
+                <form onSubmit={handleAddAdmin} className="flex flex-wrap items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={newAdminUid}
+                    onChange={(e) => setNewAdminUid(e.target.value)}
+                    placeholder={lang === 'mn' ? 'Шинэ админ UID...' : 'New admin UID...'}
+                    aria-label={lang === 'mn' ? 'Шинэ админ UID' : 'New admin UID'}
+                    className="flex-1 min-w-44 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-2.5 py-1.5 font-mono text-[12px]"
+                  />
+                  <input
+                    type="text"
+                    value={newAdminLabel}
+                    onChange={(e) => setNewAdminLabel(e.target.value)}
+                    placeholder={lang === 'mn' ? 'Тэмдэглэл' : 'Label'}
+                    aria-label={lang === 'mn' ? 'Админ тэмдэглэл' : 'Admin label'}
+                    className="w-36 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-2.5 py-1.5 font-body text-[12px]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy || !newAdminUid.trim()}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'mn' ? 'Админ нэмэх' : 'Add Admin'}</span>
+                  </button>
+                </form>
+
+                {adminStatusMsg && (
+                  <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {adminStatusMsg}
+                  </p>
+                )}
+              </div>
+            )}
           </section>
         </motion.main>
       </div>
@@ -546,7 +786,7 @@ export function SettingsView() {
       {/* ==================== MOBILE VIEW (< md) ==================== */}
       <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
         <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex items-center justify-between">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex items-center justify-between">
             <span className="font-body text-[14px]">
               {lang === 'mn' ? 'Гэрэл / Харанхуй' : 'Light / Dark'}
             </span>
@@ -576,7 +816,7 @@ export function SettingsView() {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex items-center justify-between">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex items-center justify-between">
             <span className="font-body text-[14px]">Хэл / Language</span>
             <div className="flex gap-gutter-xs">
               <button
@@ -604,7 +844,69 @@ export function SettingsView() {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <CloudRain className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
+                <span className="font-body text-[14px] font-medium truncate">
+                  {lang === 'mn' ? 'Амьд цаг агаар' : 'Live Weather Bg'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLiveWeatherBg(!liveWeatherBg)}
+                aria-pressed={liveWeatherBg}
+                className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium shrink-0 cursor-pointer ${
+                  liveWeatherBg
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                    : 'border border-light-outline-variant dark:border-dark-outline-variant'
+                }`}
+              >
+                {liveWeatherBg
+                  ? lang === 'mn'
+                    ? 'Асаалттай'
+                    : 'On'
+                  : lang === 'mn'
+                  ? 'Асаах'
+                  : 'Off'}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setLiveWeatherBg(true);
+                  setWeatherBgPreview(null);
+                }}
+                className={`px-2 py-1 rounded-lg font-body text-[11px] border cursor-pointer ${
+                  liveWeatherBg && !weatherBgPreview
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
+                    : 'border-light-outline-variant dark:border-dark-outline-variant'
+                }`}
+              >
+                {lang === 'mn' ? 'Бодит (Шууд)' : 'Live'}
+              </button>
+              {WEATHER_SCENE_PRESETS.slice(0, 4).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setLiveWeatherBg(true);
+                    setWeatherBgPreview(preset);
+                  }}
+                  className={`px-2 py-1 rounded-lg font-body text-[11px] border cursor-pointer ${
+                    liveWeatherBg && weatherBgPreview?.id === preset.id
+                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
+                      : 'border-light-outline-variant dark:border-dark-outline-variant'
+                  }`}
+                >
+                  {lang === 'mn' ? preset.label_mn : preset.label_en}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
             <h2 className="font-headline text-[16px] font-semibold">
               {lang === 'mn' ? 'Дэвсгэр өнгө холих (2–4 өнгө)' : 'Mix Background Gradient (2–4)'}
             </h2>
@@ -707,14 +1009,27 @@ export function SettingsView() {
           </section>
 
           {/* Mobile Firebase Auth & Sync */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between">
-              <span className="font-headline text-[14px] font-semibold">Firebase Firestore</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-headline text-[14px] font-semibold">Firebase Firestore</span>
+                {isAdmin && (
+                  <span className="px-1.5 py-0.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] font-semibold">
+                    ADMIN
+                  </span>
+                )}
+              </div>
               <span className="font-mono text-[11px] text-light-primary dark:text-dark-primary">{fbBadge}</span>
             </div>
             <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {user ? user.email : fbSyncMsg}
+              {user ? user.email || user.uid : fbSyncMsg}
             </p>
+            {isAdmin && (
+              <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                {lang === 'mn' ? 'Үндсэн админ: ' : 'Primary admin: '}
+                {PRIMARY_ADMIN_UID}
+              </p>
+            )}
             <div className="flex gap-gutter-xs">
               {authReady &&
                 (user ? (

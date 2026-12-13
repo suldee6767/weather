@@ -109,4 +109,21 @@ export const DIRTY_DOZEN_CASES: DirtyPayloadCase[] = [
     expected: 'PERMISSION_DENIED',
     reason: "cache/{docId} restricts access strictly to docId == 'latest'",
   },
+  {
+    id: 13,
+    name: 'Non-admin self-promotion in admins collection',
+    path: '/admins/userA',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'admins/{adminId} create requires isAdmin() and addedBy == request.auth.uid',
+  },
+  {
+    id: 14,
+    name: 'Unverified admin email spoofing',
+    path: '/admins',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    reason: 'isAdmin() email check requires request.auth.token.email_verified == true',
+  },
 ];
+

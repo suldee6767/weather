@@ -2,80 +2,80 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-solar-accent: #D97706;
-  --color-precip-accent: #0284C7;
-  --color-success: #15803D;
-  --color-warning: #B45309;
+  --color-solar-accent: #F59E0B;
+  --color-precip-accent: #38BDF8;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
 
-  --color-light-primary: #00355F;
+  --color-light-primary: #0369A1;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #0F4C81;
-  --color-light-on-primary-container: #D2E4FF;
-  --color-light-secondary: #4F6076;
+  --color-light-primary-container: #E0F2FE;
+  --color-light-on-primary-container: #0C4A6E;
+  --color-light-secondary: #475569;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #D2E4FF;
-  --color-light-on-secondary-container: #203146;
-  --color-light-tertiary: #532800;
+  --color-light-secondary-container: #E2E8F0;
+  --color-light-on-secondary-container: #1E293B;
+  --color-light-tertiary: #B45309;
   --color-light-on-tertiary: #FFFFFF;
-  --color-light-tertiary-container: #FFDCC4;
-  --color-light-on-tertiary-container: #4E2600;
-  --color-light-error: #BA1A1A;
+  --color-light-tertiary-container: #FEF3C7;
+  --color-light-on-tertiary-container: #78350F;
+  --color-light-error: #DC2626;
   --color-light-on-error: #FFFFFF;
-  --color-light-error-container: #FFDAD6;
-  --color-light-on-error-container: #93000A;
-  --color-light-background: #F9F9FE;
-  --color-light-on-background: #191C1F;
-  --color-light-surface: #F9F9FE;
-  --color-light-surface-dim: #D9DADF;
+  --color-light-error-container: #FEE2E2;
+  --color-light-on-error-container: #7F1D1D;
+  --color-light-background: #F4F7FB;
+  --color-light-on-background: #0F172A;
+  --color-light-surface: #F4F7FB;
+  --color-light-surface-dim: #E2E8F0;
   --color-light-surface-bright: #FFFFFF;
   --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F3F3F8;
-  --color-light-surface-container: #EDEDF3;
-  --color-light-surface-container-high: #E7E8ED;
-  --color-light-surface-container-highest: #E2E2E7;
-  --color-light-on-surface: #191C1F;
-  --color-light-surface-variant: #DEE2ED;
-  --color-light-on-surface-variant: #42474F;
-  --color-light-outline: #727780;
-  --color-light-outline-variant: #C2C7D1;
-  --color-light-inverse-surface: #2E3034;
-  --color-light-inverse-on-surface: #F0F0F5;
-  --color-light-inverse-primary: #A0C9FF;
+  --color-light-surface-container-low: #F8FAFC;
+  --color-light-surface-container: #F1F5F9;
+  --color-light-surface-container-high: #E2E8F0;
+  --color-light-surface-container-highest: #CBD5E1;
+  --color-light-on-surface: #0F172A;
+  --color-light-surface-variant: #E2E8F0;
+  --color-light-on-surface-variant: #475569;
+  --color-light-outline: #64748B;
+  --color-light-outline-variant: #CBD5E1;
+  --color-light-inverse-surface: #1E293B;
+  --color-light-inverse-on-surface: #F8FAFC;
+  --color-light-inverse-primary: #38BDF8;
 
-  --color-dark-primary: #A0C9FF;
-  --color-dark-on-primary: #00325A;
-  --color-dark-primary-container: #0F4C81;
-  --color-dark-on-primary-container: #D2E4FF;
-  --color-dark-secondary: #B6C8E2;
-  --color-dark-on-secondary: #203146;
-  --color-dark-secondary-container: #37485E;
-  --color-dark-on-secondary-container: #D2E4FF;
-  --color-dark-tertiary: #FFB780;
-  --color-dark-on-tertiary: #4E2600;
-  --color-dark-tertiary-container: #743B00;
-  --color-dark-on-tertiary-container: #FFDCC4;
-  --color-dark-error: #FFB4AB;
-  --color-dark-on-error: #690005;
-  --color-dark-error-container: #93000A;
-  --color-dark-on-error-container: #FFDAD6;
-  --color-dark-background: #111317;
-  --color-dark-on-background: #E2E2E7;
-  --color-dark-surface: #111317;
-  --color-dark-surface-dim: #111317;
-  --color-dark-surface-bright: #37393D;
-  --color-dark-surface-container-lowest: #0C0E12;
-  --color-dark-surface-container-low: #191C1F;
-  --color-dark-surface-container: #1D2023;
-  --color-dark-surface-container-high: #282A2E;
-  --color-dark-surface-container-highest: #333539;
-  --color-dark-on-surface: #E2E2E7;
-  --color-dark-surface-variant: #42474F;
-  --color-dark-on-surface-variant: #C2C7D1;
-  --color-dark-outline: #8C919A;
-  --color-dark-outline-variant: #42474F;
-  --color-dark-inverse-surface: #E2E2E7;
-  --color-dark-inverse-on-surface: #2E3034;
-  --color-dark-inverse-primary: #2D6197;
+  --color-dark-primary: #38BDF8;
+  --color-dark-on-primary: #062134;
+  --color-dark-primary-container: #152D47;
+  --color-dark-on-primary-container: #BAE6FD;
+  --color-dark-secondary: #94A3B8;
+  --color-dark-on-secondary: #0F172A;
+  --color-dark-secondary-container: #1E293B;
+  --color-dark-on-secondary-container: #E2E8F0;
+  --color-dark-tertiary: #FBBF24;
+  --color-dark-on-tertiary: #422006;
+  --color-dark-tertiary-container: #78350F;
+  --color-dark-on-tertiary-container: #FDE68A;
+  --color-dark-error: #F87171;
+  --color-dark-on-error: #450A0A;
+  --color-dark-error-container: #7F1D1D;
+  --color-dark-on-error-container: #FECACA;
+  --color-dark-background: #0B0F17;
+  --color-dark-on-background: #F1F5F9;
+  --color-dark-surface: #0B0F17;
+  --color-dark-surface-dim: #080B12;
+  --color-dark-surface-bright: #1E293B;
+  --color-dark-surface-container-lowest: #0E1420;
+  --color-dark-surface-container-low: #131A26;
+  --color-dark-surface-container: #17202F;
+  --color-dark-surface-container-high: #1E293B;
+  --color-dark-surface-container-highest: #273549;
+  --color-dark-on-surface: #F1F5F9;
+  --color-dark-surface-variant: #243044;
+  --color-dark-on-surface-variant: #94A3B8;
+  --color-dark-outline: #64748B;
+  --color-dark-outline-variant: #232E40;
+  --color-dark-inverse-surface: #F1F5F9;
+  --color-dark-inverse-on-surface: #0F172A;
+  --color-dark-inverse-primary: #0369A1;
 
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
@@ -85,16 +85,114 @@
   --spacing-section: 40px;
   --spacing-page-margin: 24px;
 
-  --font-display: var(--font-archivo), sans-serif;
-  --font-headline: var(--font-archivo), sans-serif;
-  --font-title: var(--font-commissioner), sans-serif;
-  --font-body: var(--font-commissioner), sans-serif;
-  --font-label: var(--font-commissioner), sans-serif;
-  --font-mono: var(--font-source-code-pro), monospace;
+  --font-display: 'Manrope', 'Commissioner', sans-serif;
+  --font-headline: 'Manrope', 'Commissioner', sans-serif;
+  --font-title: 'Manrope', 'Commissioner', sans-serif;
+  --font-body: 'Manrope', 'Commissioner', sans-serif;
+  --font-label: 'Manrope', 'Commissioner', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Source Code Pro', monospace;
 }
 
 .aqi-spectrum {
   background: linear-gradient(90deg, #4ade80 0%, #facc15 35%, #f97316 55%, #ef4444 75%, #9333ea 100%);
+}
+
+@keyframes weather-rain-fall {
+  0% {
+    transform: translate3d(0, -14vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--rain-dx, -32px), 115vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes weather-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(var(--snow-sway, 24px), 52vh, 0);
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-sway, 24px) * -0.5), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes weather-cloud-drift {
+  0% {
+    transform: translate3d(-12%, 0, 0);
+  }
+  50% {
+    transform: translate3d(10%, 8px, 0);
+  }
+  100% {
+    transform: translate3d(-12%, 0, 0);
+  }
+}
+
+@keyframes weather-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes weather-celestial-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.weather-rain-drop {
+  animation: weather-rain-fall var(--dur, 1.1s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.weather-snow-flake {
+  animation: weather-snow-fall var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.weather-cloud {
+  animation: weather-cloud-drift var(--dur, 42s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform;
+}
+
+.weather-star {
+  animation: weather-star-twinkle var(--dur, 3.6s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.weather-celestial {
+  animation: weather-celestial-pulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

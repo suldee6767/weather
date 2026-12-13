@@ -19,6 +19,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn()
+        && (
+          request.auth.uid == 'LhAXQ1Bj1BXYXajzH8dAx7NnhsY2'
+          || (isVerifiedUser() && request.auth.token.email == 'suldee.TA@gmail.com')
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -112,8 +121,39 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'role', 'label', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'label', 'addedBy', 'createdAt'])
+        && data.uid is string
+        && data.uid == adminId
+        && isValidId(data.uid)
+        && data.role in ['admin']
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 80
+        && data.addedBy is string
+        && data.addedBy == request.auth.uid
+        && isValidId(data.addedBy)
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isSignedIn() && resource.data.uid is string && isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn()
+        && isValidId(adminId)
+        && adminId != 'LhAXQ1Bj1BXYXajzH8dAx7NnhsY2'
+        && isAdmin();
+    }
+
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if false;
       allow create: if isVerifiedUser()
         && isValidId(userId)
@@ -174,7 +214,8 @@ service cloud.firestore {
       allow create: if isValidInsightId(insightId)
         && isValidInsight(incoming())
         && incoming().createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidInsightId(insightId) && isAdmin();
     }
   }
 }

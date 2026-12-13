@@ -112,7 +112,7 @@ export function AirPollutionView() {
           className="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg"
         >
           {/* Hero AQI + Weather Card for Active Aimag/Soum */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
             <div className="flex flex-col gap-gutter-sm">
               <span className="font-body text-[12px] font-medium text-light-primary dark:text-dark-primary uppercase tracking-wide">
                 {lang === 'mn'
@@ -173,7 +173,7 @@ export function AirPollutionView() {
             ].map((item) => (
               <article
                 key={item.name}
-                className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs"
+                className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs"
               >
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {item.name}
@@ -190,7 +190,7 @@ export function AirPollutionView() {
 
           {/* 24h Average AQI History & Cleanest/Polluted Top 3 */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
-            <article className="lg:col-span-6 bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <article className="lg:col-span-6 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-headline text-[16px] font-semibold">
@@ -234,7 +234,7 @@ export function AirPollutionView() {
               </div>
             </article>
 
-            <article className="lg:col-span-3 bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <article className="lg:col-span-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn' ? 'УБ — Хамгийн цэвэр 3' : 'UB — Cleanest Top 3'}
               </h2>
@@ -248,7 +248,7 @@ export function AirPollutionView() {
               </ul>
             </article>
 
-            <article className="lg:col-span-3 bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <article className="lg:col-span-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn' ? 'УБ — Хамгийн бохир 3' : 'UB — Most Polluted 3'}
               </h2>
@@ -264,7 +264,7 @@ export function AirPollutionView() {
           </section>
 
           {/* All 21 Aimags + Ulaanbaatar & Soums Live Air Pollution + Weather Explorer */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <header className="flex flex-wrap items-center justify-between gap-gutter-md">
               <div>
                 <h2 className="font-headline text-[20px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
@@ -424,7 +424,7 @@ export function AirPollutionView() {
       {/* ==================== MOBILE VIEW (< md) ==================== */}
       <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
         <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-lg flex items-center justify-between gap-gutter-sm">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex items-center justify-between gap-gutter-sm">
             <div>
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 {activeLocationTitle} {activeTempC !== null ? `· ${formatTemp(activeTempC, true)}` : ''}
@@ -451,15 +451,15 @@ export function AirPollutionView() {
           <AiInsightCard />
 
           <section className="grid grid-cols-2 gap-gutter-sm">
-            <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md">
+            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">PM2.5</span>
               <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">{pollutants.pm25} мкг/м³</p>
             </article>
-            <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md">
+            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">PM10</span>
               <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">{pollutants.pm10} мкг/м³</p>
             </article>
-            <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md">
+            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
                 {polluted3[0] ? (lang === 'mn' ? polluted3[0].name : polluted3[0].name_en) : '—'}
               </span>
@@ -467,7 +467,7 @@ export function AirPollutionView() {
                 {polluted3[0] ? `${polluted3[0].aqi} AQI` : '—'}
               </p>
             </article>
-            <article className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md">
+            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
                 {cleanest3[0] ? (lang === 'mn' ? cleanest3[0].name : cleanest3[0].name_en) : '—'}
               </span>
@@ -477,7 +477,7 @@ export function AirPollutionView() {
             </article>
           </section>
 
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                 {lang === 'mn' ? 'Сүүлийн 24 цагийн AQI' : '24h Average AQI'}
@@ -506,7 +506,7 @@ export function AirPollutionView() {
           </section>
 
           {/* Mobile 21 Aimags Compact List */}
-          <section className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
             <h2 className="font-headline text-[15px] font-semibold">
               {lang === 'mn' ? 'Бүх 21 аймаг & Улаанбаатар' : 'All 21 Aimags & UB'}
             </h2>
