@@ -173,10 +173,10 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
       : 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container';
 
   return (
-    <article className="h-full bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-4">
+    <article className="h-full bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/25 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-light-primary/15 dark:bg-[#38BDF8]/15 border border-light-primary/25 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -195,13 +195,13 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
           {stations.length > 0 && (
             <select
               aria-label={lang === 'mn' ? 'Станц сонгох' : 'Select station'}
               value={activeUid ?? ''}
               onChange={(e) => selectStationUid(e.target.value)}
-              className="rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-2.5 py-1.5 font-body text-[12px] text-light-on-surface dark:text-slate-100 cursor-pointer max-w-44 truncate"
+              className="rounded-xl bg-white/30 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.1] px-2.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 font-body text-[12px] text-light-on-surface dark:text-slate-100 cursor-pointer min-w-0 flex-1 sm:flex-none w-full sm:w-auto sm:max-w-44 truncate"
             >
               {stations.map((s) => {
                 const uid = String(s.uid ?? s.id);
@@ -218,10 +218,10 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={handleMyLocation}
             disabled={locating || stations.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-opacity duration-150"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-opacity duration-150 whitespace-nowrap shrink-0"
           >
             <LocateFixed
-              className={`w-3.5 h-3.5 ${locating ? 'animate-spin' : ''}`}
+              className={`w-3.5 h-3.5 shrink-0 ${locating ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
             <span>{locating ? (lang === 'mn' ? 'Тодорхойлж байна...' : 'Locating...') : (lang === 'mn' ? 'Миний байршил' : 'My Location')}</span>
@@ -262,8 +262,8 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
           </p>
 
           {!compact && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-light-outline-variant/60 dark:border-white/[0.06]">
-              <div className="bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.05] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-light-outline-variant/40 dark:border-white/[0.08]">
+              <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                 <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400">
                   {lang === 'mn' ? 'Түвшин' : 'Level'}
                 </span>
@@ -271,7 +271,7 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
                   {insight.level}
                 </span>
               </div>
-              <div className="bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.05] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                 <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400">
                   {lang === 'mn' ? 'Маск' : 'Mask'}
                 </span>
@@ -279,7 +279,7 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
                   {insight.mask}
                 </span>
               </div>
-              <div className="bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.05] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                 <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400">
                   {lang === 'mn' ? 'Хотын дундаж' : 'City Avg'}
                 </span>

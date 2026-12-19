@@ -253,12 +253,12 @@ export function SettingsView() {
           </header>
 
           {/* Language & Mode */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <h2 className="font-headline text-[16px] font-semibold">
               {lang === 'mn' ? 'Хэл болон харагдац' : 'Language & Appearance'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <div className="flex items-center justify-between p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60">
+              <div className="flex items-center justify-between p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08]">
                 <span className="font-body text-[14px]">Хэл / Language</span>
                 <div className="flex gap-gutter-xs">
                   <button
@@ -286,7 +286,7 @@ export function SettingsView() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60">
+              <div className="flex items-center justify-between p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08]">
                 <span className="font-body text-[14px]">
                   {lang === 'mn' ? 'Гэрэл / Харанхуй' : 'Light / Dark'}
                 </span>
@@ -319,7 +319,7 @@ export function SettingsView() {
           </section>
 
           {/* Live Weather & Time-of-Day Animated Background Mode */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-wrap items-start justify-between gap-gutter-md">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export function SettingsView() {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08]">
               <span className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 {lang === 'mn' ? 'Одоогийн төрх:' : 'Active scene:'}
               </span>
@@ -388,7 +388,7 @@ export function SettingsView() {
                   className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium cursor-pointer border transition-colors duration-150 ${
                     liveWeatherBg && !weatherBgPreview
                       ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
-                      : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                      : 'bg-white/20 dark:bg-white/[0.05] border-white/30 dark:border-white/[0.1] text-light-on-surface dark:text-dark-on-surface'
                   }`}
                 >
                   {lang === 'mn' ? 'Бодит цаг (Шууд)' : 'Live Time & Weather'}
@@ -406,7 +406,7 @@ export function SettingsView() {
                       className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium cursor-pointer border transition-colors duration-150 ${
                         activePreset
                           ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
-                          : 'bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+                          : 'bg-white/20 dark:bg-white/[0.05] border-white/30 dark:border-white/[0.1] text-light-on-surface dark:text-dark-on-surface'
                       }`}
                     >
                       {lang === 'mn' ? preset.label_mn : preset.label_en}
@@ -418,7 +418,7 @@ export function SettingsView() {
           </section>
 
           {/* Custom 2-4 Color Background Gradient */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <div>
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn'
@@ -448,7 +448,7 @@ export function SettingsView() {
                     key={p.id}
                     type="button"
                     onClick={() => handleApplyPalette(p.colors)}
-                    className="p-gutter-xs rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex flex-col gap-gutter-xs text-left hover:border-light-primary transition-colors duration-150 cursor-pointer"
+                    className="p-gutter-xs rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.1] flex flex-col gap-gutter-xs text-left hover:border-light-primary transition-colors duration-150 cursor-pointer"
                   >
                     <span
                       className="h-5 w-full rounded-sm block"
@@ -528,7 +528,7 @@ export function SettingsView() {
           </section>
 
           {/* Firebase Firestore Database & Cloud Sync */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
                 <div className="w-10 h-10 rounded-xl bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-center">
@@ -553,7 +553,7 @@ export function SettingsView() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
-              <div className="p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex flex-col gap-gutter-xs">
+              <div className="p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08] flex flex-col gap-gutter-xs">
                 <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {lang === 'mn' ? 'API & Кэш' : 'API & Cache'}
                 </span>
@@ -561,7 +561,7 @@ export function SettingsView() {
                   {fbCacheInfo}
                 </span>
               </div>
-              <div className="p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex flex-col gap-gutter-xs">
+              <div className="p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08] flex flex-col gap-gutter-xs">
                 <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {lang === 'mn' ? 'Түүхийн бичлэг' : 'History Records'}
                 </span>
@@ -569,7 +569,7 @@ export function SettingsView() {
                   {fbHistoryInfo}
                 </span>
               </div>
-              <div className="p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex flex-col gap-gutter-xs">
+              <div className="p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08] flex flex-col gap-gutter-xs">
                 <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {lang === 'mn' ? 'Хэрэглэгчийн зам' : 'Firestore Path'}
                 </span>
@@ -581,7 +581,7 @@ export function SettingsView() {
 
             {/* Saved AQI Snapshots when Signed In */}
             {user && (
-              <div className="p-gutter-md rounded-xl bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex flex-col gap-gutter-sm">
+              <div className="p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/25 dark:border-white/[0.08] flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between gap-gutter-sm">
                   <span className="font-body text-[13px] font-semibold">
                     {lang === 'mn' ? 'Хадгалсан AQI хэмжилтүүд' : 'Saved AQI Snapshots'}
@@ -784,20 +784,20 @@ export function SettingsView() {
       </div>
 
       {/* ==================== MOBILE VIEW (< md) ==================== */}
-      <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
-        <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex items-center justify-between">
+      <div className="flex md:hidden flex-col flex-1 w-full">
+        <main className="flex-1 py-2 sm:py-gutter-md flex flex-col gap-3 sm:gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2.5">
             <span className="font-body text-[14px]">
               {lang === 'mn' ? 'Гэрэл / Харанхуй' : 'Light / Dark'}
             </span>
-            <div className="inline-flex items-center p-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+            <div className="inline-flex items-center p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
                 className={
                   theme === 'light'
-                    ? 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-[12px] font-medium'
-                    : 'px-gutter-sm py-gutter-xs rounded-full bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-[12px]'
+                    ? 'px-3 py-1.5 min-h-[36px] rounded-full bg-light-primary text-light-on-primary font-body text-[12px] font-medium cursor-pointer'
+                    : 'px-3 py-1.5 min-h-[36px] rounded-full bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-[12px] cursor-pointer'
                 }
               >
                 {lang === 'mn' ? 'Гэрэл' : 'Light'}
@@ -807,8 +807,8 @@ export function SettingsView() {
                 onClick={() => setTheme('dark')}
                 className={
                   theme === 'dark'
-                    ? 'px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-body text-[12px] font-medium'
-                    : 'px-gutter-sm py-gutter-xs rounded-full bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-[12px]'
+                    ? 'px-3 py-1.5 min-h-[36px] rounded-full bg-dark-primary text-dark-on-primary font-body text-[12px] font-medium cursor-pointer'
+                    : 'px-3 py-1.5 min-h-[36px] rounded-full bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-[12px] cursor-pointer'
                 }
               >
                 {lang === 'mn' ? 'Харанхуй' : 'Dark'}
@@ -816,16 +816,16 @@ export function SettingsView() {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex items-center justify-between">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2.5">
             <span className="font-body text-[14px]">Хэл / Language</span>
-            <div className="flex gap-gutter-xs">
+            <div className="flex gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setLang('mn')}
                 className={
                   lang === 'mn'
-                    ? 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px]'
-                    : 'px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px]'
+                    ? 'px-3.5 py-1.5 min-h-[36px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium cursor-pointer'
+                    : 'px-3.5 py-1.5 min-h-[36px] rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] cursor-pointer'
                 }
               >
                 MN
@@ -835,8 +835,8 @@ export function SettingsView() {
                 onClick={() => setLang('en')}
                 className={
                   lang === 'en'
-                    ? 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px]'
-                    : 'px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px]'
+                    ? 'px-3.5 py-1.5 min-h-[36px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium cursor-pointer'
+                    : 'px-3.5 py-1.5 min-h-[36px] rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] cursor-pointer'
                 }
               >
                 EN
@@ -844,8 +844,8 @@ export function SettingsView() {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-gutter-sm">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <CloudRain className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true" />
                 <span className="font-body text-[14px] font-medium truncate">
@@ -856,7 +856,7 @@ export function SettingsView() {
                 type="button"
                 onClick={() => setLiveWeatherBg(!liveWeatherBg)}
                 aria-pressed={liveWeatherBg}
-                className={`px-gutter-sm py-gutter-xs rounded-xl font-body text-[12px] font-medium shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 min-h-[36px] rounded-xl font-body text-[12px] font-medium shrink-0 cursor-pointer ${
                   liveWeatherBg
                     ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                     : 'border border-light-outline-variant dark:border-dark-outline-variant'
@@ -878,7 +878,7 @@ export function SettingsView() {
                   setLiveWeatherBg(true);
                   setWeatherBgPreview(null);
                 }}
-                className={`px-2 py-1 rounded-lg font-body text-[11px] border cursor-pointer ${
+                className={`px-2.5 py-1.5 min-h-[36px] rounded-lg font-body text-[11px] border cursor-pointer ${
                   liveWeatherBg && !weatherBgPreview
                     ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
                     : 'border-light-outline-variant dark:border-dark-outline-variant'
@@ -894,7 +894,7 @@ export function SettingsView() {
                     setLiveWeatherBg(true);
                     setWeatherBgPreview(preset);
                   }}
-                  className={`px-2 py-1 rounded-lg font-body text-[11px] border cursor-pointer ${
+                  className={`px-2.5 py-1.5 min-h-[36px] rounded-lg font-body text-[11px] border cursor-pointer ${
                     liveWeatherBg && weatherBgPreview?.id === preset.id
                       ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-transparent'
                       : 'border-light-outline-variant dark:border-dark-outline-variant'
@@ -906,7 +906,7 @@ export function SettingsView() {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
             <h2 className="font-headline text-[16px] font-semibold">
               {lang === 'mn' ? 'Дэвсгэр өнгө холих (2–4 өнгө)' : 'Mix Background Gradient (2–4)'}
             </h2>
@@ -925,7 +925,7 @@ export function SettingsView() {
                     key={p.id}
                     type="button"
                     onClick={() => handleApplyPalette(p.colors)}
-                    className="p-gutter-xs rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 flex items-center gap-gutter-xs"
+                    className="p-gutter-xs rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.1] flex items-center gap-gutter-xs"
                   >
                     <span
                       className="w-6 h-4 rounded-sm shrink-0"
@@ -990,18 +990,18 @@ export function SettingsView() {
               )}
             </div>
 
-            <div className="flex gap-gutter-sm pt-gutter-xs">
+            <div className="flex flex-wrap gap-2 pt-gutter-xs">
               <button
                 type="button"
                 onClick={() => setBgGradient(previewGrad)}
-                className="flex-1 py-gutter-xs rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium"
+                className="flex-1 min-w-[110px] min-h-[42px] py-2 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] font-medium cursor-pointer"
               >
                 {lang === 'mn' ? 'Хадгалах' : 'Save'}
               </button>
               <button
                 type="button"
                 onClick={() => setBgGradient(null)}
-                className="flex-1 py-gutter-xs rounded-xl bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium"
+                className="flex-1 min-w-[110px] min-h-[42px] py-2 rounded-xl bg-transparent border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] font-medium cursor-pointer"
               >
                 {lang === 'mn' ? 'Буцаах' : 'Reset'}
               </button>
@@ -1009,19 +1009,19 @@ export function SettingsView() {
           </section>
 
           {/* Mobile Firebase Auth & Sync */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span className="font-headline text-[14px] font-semibold">Firebase Firestore</span>
                 {isAdmin && (
-                  <span className="px-1.5 py-0.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] font-semibold">
+                  <span className="px-1.5 py-0.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] font-semibold shrink-0">
                     ADMIN
                   </span>
                 )}
               </div>
               <span className="font-mono text-[11px] text-light-primary dark:text-dark-primary">{fbBadge}</span>
             </div>
-            <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant break-words">
               {user ? user.email || user.uid : fbSyncMsg}
             </p>
             {isAdmin && (
@@ -1030,14 +1030,14 @@ export function SettingsView() {
                 {PRIMARY_ADMIN_UID}
               </p>
             )}
-            <div className="flex gap-gutter-xs">
+            <div className="flex flex-wrap gap-2">
               {authReady &&
                 (user ? (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleSignOut}
-                    className="flex-1 py-gutter-xs rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px]"
+                    className="flex-1 min-w-[120px] min-h-[42px] py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-body text-[12px] cursor-pointer"
                   >
                     {lang === 'mn' ? 'Гарах' : 'Sign out'}
                   </button>
@@ -1046,7 +1046,7 @@ export function SettingsView() {
                     type="button"
                     disabled={busy}
                     onClick={handleSignIn}
-                    className="flex-1 py-gutter-xs rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-body text-[12px]"
+                    className="flex-1 min-w-[120px] min-h-[42px] py-2 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-body text-[12px] cursor-pointer"
                   >
                     {lang === 'mn' ? 'Google нэвтрэх' : 'Google Sign In'}
                   </button>
@@ -1055,7 +1055,7 @@ export function SettingsView() {
                 type="button"
                 disabled={busy}
                 onClick={handleSaveCloud}
-                className="flex-1 py-gutter-xs rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px]"
+                className="flex-1 min-w-[120px] min-h-[42px] py-2 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-[12px] cursor-pointer"
               >
                 {lang === 'mn' ? 'Синк хийх' : 'Sync'}
               </button>

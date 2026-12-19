@@ -70,12 +70,12 @@ export function WeatherPortalView() {
         transition={{ duration: 0.2 }}
         className="flex-1"
       >
-        <section className="bg-light-surface-container-low/90 dark:bg-[#131A26]/85 border border-light-outline-variant dark:border-white/[0.08] rounded-2xl py-gutter-xl mb-6">
-          <div className="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <div className="lg:col-span-7 flex flex-col gap-gutter-md">
-              <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container dark:bg-[#182942] border border-transparent dark:border-[#38BDF8]/30 text-light-on-secondary-container dark:text-[#38BDF8]">
-                  <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+        <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl py-6 sm:py-10 lg:py-gutter-xl mb-4 sm:mb-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-gutter-xl items-center">
+            <div className="lg:col-span-7 flex flex-col gap-gutter-md min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-sm">
+                <span className="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-light-secondary-container dark:bg-[#182942] border border-transparent dark:border-[#38BDF8]/30 text-light-on-secondary-container dark:text-[#38BDF8]">
+                  <Radio className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="font-body text-[12px] font-medium">
                     {lang === 'mn'
                       ? `21 аймаг, 330+ сумын шууд мэдээ`
@@ -85,7 +85,7 @@ export function WeatherPortalView() {
                 <button
                   type="button"
                   onClick={() => setViewMode(isSimple ? 'full' : 'simple')}
-                  className="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-200 font-body text-[12px] font-medium cursor-pointer"
+                  className="px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-full bg-light-surface-container-lowest dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-200 font-body text-[12px] font-medium cursor-pointer whitespace-nowrap"
                 >
                   {lang === 'mn'
                     ? isSimple
@@ -96,26 +96,26 @@ export function WeatherPortalView() {
                     : 'Mode: Full'}
                 </button>
               </div>
-              <h1 className="font-headline text-[32px] leading-9 lg:text-[48px] lg:leading-[54px] font-bold tracking-tight text-light-on-surface dark:text-white text-balance">
+              <h1 className="font-headline text-[26px] sm:text-[32px] leading-tight lg:text-[48px] lg:leading-[54px] font-bold tracking-tight text-light-on-surface dark:text-white text-balance">
                 {lang === 'mn'
                   ? 'Цаг агаар ба агаарын чанарын нэгдсэн платформ'
                   : 'Unified Weather & Air Quality Platform'}
               </h1>
-              <p className="font-body text-[15px] leading-6 text-light-on-surface-variant dark:text-slate-300 max-w-prose">
+              <p className="font-body text-[14px] sm:text-[15px] leading-6 text-light-on-surface-variant dark:text-slate-300 max-w-prose">
                 {lang === 'mn'
                   ? 'Бодит цагийн нарийн тоосонцор (PM2.5, PM10), хур тунадасны радар болон 7 хоногийн урьдчилсан мэдээг нэг дороос хянаарай.'
                   : 'Track real-time particulate matter (PM2.5, PM10), live precipitation radar, and 7-day forecasts in one place.'}
               </p>
             </div>
 
-            <div className="lg:col-span-5">
-              <article className="bg-light-surface-container-lowest dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
-                <header className="flex items-center justify-between">
-                  <div>
-                    <h2 className="font-headline text-[22px] leading-7 font-semibold text-light-on-surface dark:text-white">
+            <div className="lg:col-span-5 min-w-0">
+              <article className="bg-white/20 dark:bg-white/[0.05] backdrop-blur-sm border border-white/30 dark:border-white/[0.1] rounded-2xl p-4 sm:p-gutter-lg flex flex-col gap-gutter-md">
+                <header className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-headline text-[20px] sm:text-[22px] leading-7 font-semibold text-light-on-surface dark:text-white break-words">
                       {activeTitle}
                     </h2>
-                    <p className="font-body text-[14px] text-light-on-surface-variant dark:text-slate-400">
+                    <p className="font-body text-[13px] sm:text-[14px] text-light-on-surface-variant dark:text-slate-400">
                       {activeWeather
                         ? lang === 'mn'
                           ? `${activeWeather.cond_mn} • Салхи ${activeWeather.windSpeed} м/с`
@@ -125,24 +125,24 @@ export function WeatherPortalView() {
                         : 'Loading • Auto-refresh every 10 min'}
                     </p>
                   </div>
-                  <span className="font-headline text-[32px] leading-9 font-bold text-light-on-surface dark:text-white tabular-nums">
+                  <span className="font-headline text-[28px] sm:text-[32px] leading-9 font-bold text-light-on-surface dark:text-white tabular-nums shrink-0">
                     {activeWeather ? formatTemp(activeWeather.tempC, true) : '—'}
                   </span>
                 </header>
 
-                <div className="bg-light-tertiary-container dark:bg-amber-500/15 border border-transparent dark:border-amber-500/30 text-light-on-tertiary-container dark:text-amber-300 rounded-xl p-gutter-md flex items-center justify-between">
-                  <div className="flex items-center gap-gutter-sm">
+                <div className="bg-light-tertiary-container dark:bg-amber-500/15 border border-transparent dark:border-amber-500/30 text-light-on-tertiary-container dark:text-amber-300 rounded-xl p-3 sm:p-gutter-md flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-gutter-sm min-w-0">
                     <ShieldAlert className="w-6 h-6 shrink-0" aria-hidden="true" />
-                    <div>
-                      <span className="font-body text-[15px] font-semibold block">
+                    <div className="min-w-0">
+                      <span className="font-body text-[14px] sm:text-[15px] font-semibold block break-words">
                         {lang === 'mn' ? `Агаарын чанар: ${liveLevel}` : `Air Quality: ${liveLevel}`}
                       </span>
-                      <span className="font-mono text-[13px] block tabular-nums">
+                      <span className="font-mono text-[12px] sm:text-[13px] block tabular-nums">
                         PM2.5: {livePm25 !== undefined ? `${livePm25} мкг/м³` : '—'}
                       </span>
                     </div>
                   </div>
-                  <span className="font-headline text-[24px] font-bold tabular-nums">
+                  <span className="font-headline text-[22px] sm:text-[24px] font-bold tabular-nums shrink-0">
                     {liveAqi ?? '—'}
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export function WeatherPortalView() {
         {/* District Air Pollution Stations Grid */}
         {!isSimple && (
           <>
-            <section className="max-w-7xl mx-auto px-page-margin pt-gutter-xl flex flex-col gap-gutter-lg">
+            <section className="max-w-7xl mx-auto px-0 sm:px-2 lg:px-page-margin pt-2 sm:pt-gutter-xl flex flex-col gap-4 sm:gap-gutter-lg">
               <AiInsightCard />
               <ClothingAdviceCard
                 tempC={activeWeather?.tempC ?? cityBase.tempC}
@@ -165,10 +165,10 @@ export function WeatherPortalView() {
               />
             </section>
 
-            <section className="max-w-7xl mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+            <section className="max-w-7xl mx-auto px-0 sm:px-2 lg:px-page-margin py-6 sm:py-gutter-xl flex flex-col gap-4 sm:gap-gutter-lg">
               <header className="flex flex-wrap items-end justify-between gap-gutter-md">
-                <div>
-                  <h2 className="font-headline text-[28px] leading-[34px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                <div className="min-w-0">
+                  <h2 className="font-headline text-[22px] sm:text-[28px] leading-tight sm:leading-[34px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                     {lang === 'mn'
                       ? 'Дүүрэг болон станцуудын агаарын бохирдол'
                       : 'District & Station Air Pollution'}
@@ -197,10 +197,10 @@ export function WeatherPortalView() {
                       key={station.id}
                       type="button"
                       onClick={() => selectStationUid(stUid)}
-                      className={`text-left backdrop-blur-md border rounded-2xl p-gutter-lg h-full flex flex-col justify-between gap-gutter-md cursor-pointer transition-colors duration-150 ${
+                      className={`text-left backdrop-blur-md border rounded-2xl p-4 sm:p-gutter-lg h-full flex flex-col justify-between gap-gutter-md cursor-pointer transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-light-primary/15 dark:bg-dark-primary/20 border-light-primary dark:border-dark-primary'
-                          : 'bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60'
+                          ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
+                          : 'bg-white/22 dark:bg-[#0D1524]/25 border-white/35 dark:border-white/[0.1] hover:bg-white/30 dark:hover:bg-white/[0.08]'
                       }`}
                     >
                       <header className="flex items-center justify-between gap-gutter-xs w-full">
@@ -226,10 +226,10 @@ export function WeatherPortalView() {
             </section>
 
             {/* Radar Preview Banner */}
-            <section className="max-w-7xl mx-auto px-page-margin pb-gutter-xl">
-              <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
-                <div className="lg:col-span-5 flex flex-col gap-gutter-sm">
-                  <h2 className="font-headline text-[22px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
+            <section className="max-w-7xl mx-auto px-0 sm:px-2 lg:px-page-margin pb-6 sm:pb-gutter-xl">
+              <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-gutter-lg items-center">
+                <div className="lg:col-span-5 flex flex-col gap-gutter-sm min-w-0">
+                  <h2 className="font-headline text-[20px] sm:text-[22px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
                     {lang === 'mn' ? 'Агаарын урсгал ба утааны тархалт' : 'Airflow & Smoke Dispersion'}
                   </h2>
                   <p className="font-body text-[14px] leading-5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -256,14 +256,14 @@ export function WeatherPortalView() {
       </motion.main>
 
       {/* Website Footer */}
-      <footer className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant py-gutter-lg">
-        <div className="max-w-7xl mx-auto px-page-margin flex flex-wrap items-center justify-between gap-gutter-md">
-          <span className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <footer className="bg-white/22 dark:bg-[#0D1524]/28 backdrop-blur-md border-t border-white/35 dark:border-white/[0.1] py-4 sm:py-gutter-lg rounded-2xl mt-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-page-margin flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md">
+          <span className="font-body text-[13px] sm:text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {lang === 'mn'
               ? '© 2026 Тэнгэр.мн — Цаг агаар ба агаарын чанарын хяналт'
               : '© 2026 Tenger.mn — Weather & Air Quality Monitoring'}
           </span>
-          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span className="font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {lang === 'mn'
               ? 'Өгөгдлийн эх сурвалж: Ус цаг уурын хүрээлэн'
               : 'Source: National Agency for Meteorology & Environmental Monitoring'}

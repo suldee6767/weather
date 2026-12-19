@@ -354,8 +354,8 @@ export const RECOMMENDED_PALETTES = [
   { id: 'peach', name_mn: 'Дулаан тоор', name_en: 'Warm Peach', colors: ['#FFEDD5', '#FDBA74', '#FB7185'] },
 ];
 
-export const DEFAULT_LIGHT_BG = 'linear-gradient(155deg, #f3f6fb 0%, #e7eef8 55%, #dde7f4 100%)';
-export const DEFAULT_DARK_BG = 'linear-gradient(160deg, #090d16 0%, #0c121e 55%, #101726 100%)';
+export const DEFAULT_LIGHT_BG = 'radial-gradient(ellipse 80% 55% at 15% 10%, rgba(125, 211, 252, 0.42) 0%, transparent 65%), radial-gradient(ellipse 70% 50% at 85% 90%, rgba(251, 191, 36, 0.22) 0%, transparent 65%), linear-gradient(155deg, #eef5fc 0%, #dce8f6 55%, #cfdfef 100%)';
+export const DEFAULT_DARK_BG = 'radial-gradient(ellipse 75% 55% at 18% 8%, rgba(56, 189, 248, 0.16) 0%, transparent 62%), radial-gradient(ellipse 65% 50% at 85% 88%, rgba(245, 158, 11, 0.10) 0%, transparent 65%), linear-gradient(160deg, #070b14 0%, #0d1628 55%, #121d33 100%)';
 
 export interface AirStationReading {
   id: string;

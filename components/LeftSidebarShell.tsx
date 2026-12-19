@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
+import { PWAInstallButton } from '@/components/PWAInstallButton';
 import { getConditionLabel } from '@/lib/weather-scene';
 import {
   AIMAGS,
@@ -215,21 +216,21 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-[1460px] mx-auto md:px-4 md:py-4 flex flex-col md:flex-row md:gap-4">
+    <div className="min-h-screen w-full max-w-[1460px] mx-auto md:px-4 md:py-4 flex flex-col md:flex-row md:gap-4 overflow-x-clip">
       {/* ==================== DESKTOP SLIM ICON RAIL (md and up) ==================== */}
       <div className="hidden md:block relative shrink-0 z-30" ref={drawerRef}>
         <aside
           aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Primary navigation rail'}
-          className="sticky top-4 h-[calc(100vh-2rem)] w-[84px] rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/80 dark:border-white/[0.08] py-3.5 px-2 flex flex-col items-center justify-between gap-3"
+          className="sticky top-4 h-[calc(100vh-2rem)] w-[84px] rounded-2xl bg-white/30 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] py-3.5 px-2 flex flex-col items-center justify-between gap-3 shadow-lg shadow-black/5 dark:shadow-black/25"
         >
           {/* Top Brand + Vertical Icon-Over-Label Nav */}
           <div className="w-full flex flex-col items-center gap-3 min-h-0 overflow-y-auto no-scrollbar">
             <Link
               href="/"
               onClick={() => setAimagDrawerOpen(false)}
-              className="flex flex-col items-center gap-1 group pb-2 border-b border-light-outline-variant/40 dark:border-white/[0.06] w-full"
+              className="flex flex-col items-center gap-1 group pb-2 border-b border-light-outline-variant/40 dark:border-white/[0.08] w-full"
             >
-              <div className="w-9 h-9 rounded-full bg-light-primary/12 dark:bg-[#1A2436] border border-light-primary/25 dark:border-white/[0.1] text-light-primary dark:text-[#38BDF8] flex items-center justify-center transition-colors group-hover:border-[#38BDF8]/60">
+              <div className="w-9 h-9 rounded-full bg-light-primary/15 dark:bg-white/[0.08] backdrop-blur-sm border border-light-primary/25 dark:border-white/[0.14] text-light-primary dark:text-[#38BDF8] flex items-center justify-center transition-colors group-hover:border-[#38BDF8]/60">
                 <CloudSun className="w-4 h-4" aria-hidden="true" />
               </div>
               <span className="font-headline text-[11px] font-semibold text-light-on-surface dark:text-slate-200 tracking-tight">
@@ -257,8 +258,8 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                     aria-expanded={item.id === 'aimag' ? aimagDrawerOpen : undefined}
                     className={`w-full flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors duration-150 cursor-pointer ${
                       isActive
-                        ? 'bg-light-primary/15 dark:bg-[#182942] text-light-primary dark:text-[#38BDF8] border border-light-primary/30 dark:border-[#38BDF8]/30'
-                        : 'text-light-on-surface-variant dark:text-slate-400 hover:bg-light-surface-container dark:hover:bg-white/[0.04] hover:text-light-on-surface dark:hover:text-slate-100 border border-transparent'
+                        ? 'bg-sky-500/20 dark:bg-[#38BDF8]/20 backdrop-blur-sm text-light-primary dark:text-[#38BDF8] border border-sky-500/35 dark:border-[#38BDF8]/40'
+                        : 'text-light-on-surface-variant dark:text-slate-300/85 hover:bg-white/25 dark:hover:bg-white/[0.07] hover:text-light-on-surface dark:hover:text-white border border-transparent'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -271,15 +272,16 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          {/* Bottom Controls: Theme, Live Weather Bg, Language, °C / °F Pill */}
+          {/* Bottom Controls: Install PWA, Theme, Live Weather Bg, Language, °C / °F Pill */}
           <div className="w-full flex flex-col items-center gap-2 pt-2 border-t border-light-outline-variant/40 dark:border-white/[0.06]">
+            <PWAInstallButton variant="sidebar-rail" />
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 aria-label={lang === 'mn' ? 'Гэрэлтэй / Шөнийн горим' : 'Toggle theme'}
                 title={theme === 'dark' ? (lang === 'mn' ? 'Өдрийн горим' : 'Light Mode') : (lang === 'mn' ? 'Шөнийн горим' : 'Night Mode')}
-                className="w-8 h-8 rounded-full bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant/70 dark:border-white/[0.08] flex items-center justify-center text-light-on-surface dark:text-slate-300 hover:border-[#38BDF8]/50 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/25 dark:bg-white/[0.07] border border-white/40 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/50 transition-colors cursor-pointer"
               >
                 {theme === 'dark' ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
               </button>
@@ -297,8 +299,8 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                 }
                 className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                   liveWeatherBg
-                    ? 'bg-[#38BDF8] text-[#062134] border-transparent'
-                    : 'bg-light-surface-container dark:bg-[#1A2332] border-light-outline-variant/70 dark:border-white/[0.08] text-light-on-surface-variant dark:text-slate-400 hover:text-slate-100'
+                    ? 'bg-[#38BDF8]/90 text-[#062134] border-transparent'
+                    : 'bg-white/25 dark:bg-white/[0.07] border-white/40 dark:border-white/[0.12] text-light-on-surface-variant dark:text-slate-300 hover:text-slate-100'
                 }`}
               >
                 <CloudRain className="w-3.5 h-3.5" aria-hidden="true" />
@@ -317,7 +319,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
             <div
               role="group"
               aria-label={lang === 'mn' ? 'Температурын нэгж' : 'Temperature unit'}
-              className="flex flex-col items-center p-1 rounded-full bg-light-surface-container dark:bg-[#0B0F17] border border-light-outline-variant/70 dark:border-white/[0.08] gap-1"
+              className="flex flex-col items-center p-1 rounded-full bg-white/20 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.12] gap-1"
             >
               <button
                 type="button"
@@ -355,7 +357,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.15 }}
               role="dialog"
               aria-label={lang === 'mn' ? 'Аймаг, сум сонгогч' : 'Aimag & Soum selector'}
-              className="fixed left-[104px] top-4 w-[360px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-light-surface-container-lowest/95 dark:bg-[#131A26]/95 backdrop-blur-xl border border-light-outline-variant dark:border-white/[0.1] shadow-2xl p-4 z-50 flex flex-col gap-3"
+              className="fixed left-[104px] top-4 w-[360px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-white/70 dark:bg-[#0E1626]/65 backdrop-blur-xl border border-white/50 dark:border-white/[0.14] shadow-2xl p-4 z-50 flex flex-col gap-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
@@ -376,7 +378,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] rounded-xl px-3 py-2 focus-within:border-[#38BDF8]">
+              <div className="flex items-center gap-2 bg-white/40 dark:bg-white/[0.06] border border-white/40 dark:border-white/[0.1] rounded-xl px-3 py-2 focus-within:border-[#38BDF8]">
                 <Search className="w-4 h-4 text-light-on-surface-variant dark:text-slate-400 shrink-0" aria-hidden="true" />
                 <input
                   type="search"
@@ -434,8 +436,8 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                       onClick={() => handleChooseLocation(fav.id)}
                       className={`px-2 py-2 rounded-xl font-body text-[12px] font-medium truncate border transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#38BDF8]/15 border-[#38BDF8]/40 text-light-primary dark:text-[#38BDF8]'
-                          : 'bg-light-surface-container-low dark:bg-[#0E1420] border-light-outline-variant/60 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-300'
+                          ? 'bg-[#38BDF8]/20 border-[#38BDF8]/50 text-light-primary dark:text-[#38BDF8]'
+                          : 'bg-white/25 dark:bg-white/[0.05] border-white/35 dark:border-white/[0.08] text-light-on-surface-variant dark:text-slate-200'
                       }`}
                     >
                       {lang === 'mn' ? fav.mn : fav.en}
@@ -452,7 +454,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                 <select
                   value={activeAimagId}
                   onChange={(e) => handleChooseAimag(e.target.value as AimagId)}
-                  className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[13px] text-light-on-surface dark:text-slate-100 cursor-pointer"
+                  className="w-full rounded-xl bg-white/40 dark:bg-[#0E1626]/70 border border-white/40 dark:border-white/[0.1] px-3 py-2 font-body text-[13px] text-light-on-surface dark:text-slate-100 cursor-pointer"
                 >
                   {AIMAGS.map((aimag) => {
                     const t = aimagWeatherData?.[aimag.id]?.tempC;
@@ -482,7 +484,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                         className={`px-2.5 py-1.5 rounded-lg font-body text-[12px] font-medium border transition-colors cursor-pointer ${
                           selected
                             ? 'bg-[#38BDF8] text-[#062134] border-transparent font-semibold'
-                            : 'bg-light-surface-container-low dark:bg-[#0E1420] border-light-outline-variant/60 dark:border-white/[0.06] text-light-on-surface dark:text-slate-300 hover:border-[#38BDF8]/40'
+                            : 'bg-white/25 dark:bg-white/[0.05] border-white/35 dark:border-white/[0.08] text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/40'
                         }`}
                       >
                         {lang === 'mn' ? soum.name_mn : soum.name_en}
@@ -497,8 +499,8 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* ==================== MOBILE TOP BAR (< md) ==================== */}
-      <header className="flex md:hidden items-center justify-between gap-2 sticky top-0 z-30 h-14 px-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border-b border-light-outline-variant dark:border-white/[0.08]">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="flex md:hidden items-center justify-between gap-2 sticky top-0 z-30 h-14 px-2.5 sm:px-3 bg-white/30 dark:bg-[#0D1524]/35 backdrop-blur-md border-b border-white/35 dark:border-white/[0.12]">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -507,7 +509,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="w-4 h-4" aria-hidden="true" />
           </button>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <span className="font-headline text-[14px] leading-5 font-semibold text-light-on-surface dark:text-slate-100 block truncate">
               {activeRouteTitle}
             </span>
@@ -518,15 +520,16 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <PWAInstallButton variant="mobile-header" />
           <button
             type="button"
             onClick={toggleLiveWeatherBg}
             aria-pressed={liveWeatherBg}
             aria-label={lang === 'mn' ? 'Амьд цаг агаарын дэвсгэр' : 'Toggle live weather background'}
-            className={`inline-flex items-center justify-center w-8 h-8 rounded-xl border cursor-pointer transition-colors ${
+            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border cursor-pointer transition-colors ${
               liveWeatherBg
                 ? 'bg-[#38BDF8] text-[#062134] border-transparent'
-                : 'bg-light-surface-container dark:bg-[#1A2332] border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-300'
+                : 'bg-white/25 dark:bg-white/[0.08] border-white/35 dark:border-white/[0.12] text-light-on-surface dark:text-slate-200'
             }`}
           >
             <CloudRain className="w-4 h-4" aria-hidden="true" />
@@ -535,14 +538,14 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={lang === 'mn' ? 'Өдөр / Шөнө солих' : 'Toggle light or night mode'}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] text-light-on-surface dark:text-slate-300 cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/25 dark:bg-white/[0.08] border border-white/35 dark:border-white/[0.12] text-light-on-surface dark:text-slate-200 cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
           </button>
           <button
             type="button"
             onClick={toggleUnit}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[11px] font-semibold text-light-primary dark:text-[#38BDF8] cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/25 dark:bg-white/[0.08] border border-white/35 dark:border-white/[0.12] font-mono text-[11px] font-semibold text-light-primary dark:text-[#38BDF8] cursor-pointer"
           >
             °{unit}
           </button>
@@ -568,7 +571,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               aria-label={lang === 'mn' ? 'Гар утасны цэс' : 'Mobile navigation'}
-              className="relative w-72 max-w-[85vw] h-full bg-light-surface-container-lowest/95 dark:bg-[#131A26]/95 backdrop-blur-xl border-r border-light-outline-variant dark:border-white/[0.08] p-4 shadow-2xl z-10 flex flex-col justify-between gap-4 overflow-y-auto"
+              className="relative w-72 max-w-[85vw] h-full bg-white/70 dark:bg-[#0D1524]/70 backdrop-blur-xl border-r border-white/40 dark:border-white/[0.12] p-4 shadow-2xl z-10 flex flex-col justify-between gap-4 overflow-y-auto"
             >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant/50 dark:border-white/[0.06]">
@@ -691,7 +694,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {langPromptOpen && (
-          <div className="bg-[#131A26] border border-white/[0.08] text-slate-100 rounded-xl px-4 py-2 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-white/35 dark:bg-[#0D1524]/45 backdrop-blur-md border border-white/40 dark:border-white/[0.12] text-light-on-surface dark:text-slate-100 rounded-xl px-4 py-2 mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-body text-[12px]">
               Хэлээ сонгоно уу / Choose your language:
             </span>

@@ -4,7 +4,7 @@ import { CloudOff, ArrowLeft } from 'lucide-react';
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-[#0B0F17] text-slate-100 flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-[20px] bg-[#131A26]/90 border border-white/[0.08] p-8 text-center shadow-2xl">
+      <div className="max-w-md w-full rounded-[20px] bg-[#0D1524]/35 backdrop-blur-md border border-white/[0.12] p-8 text-center shadow-2xl">
         <div className="mx-auto mb-5 w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
           <CloudOff className="w-7 h-7" />
         </div>

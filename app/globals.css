@@ -93,6 +93,21 @@
   --font-mono: 'JetBrains Mono', 'Source Code Pro', monospace;
 }
 
+html,
+body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .aqi-spectrum {
   background: linear-gradient(90deg, #4ade80 0%, #facc15 35%, #f97316 55%, #ef4444 75%, #9333ea 100%);
 }

@@ -444,13 +444,13 @@ export function WeatherRadarDashboard() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ==================== TOP COMPACT SEARCH & METADATA HEADER ==================== */}
-      <header className="px-3 md:px-0 pb-3 pt-2 md:pt-0 flex flex-wrap items-center justify-between gap-3">
+      <header className="px-3 md:px-0 pb-3 pt-2.5 md:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
         {/* Search Bar across 21 aimags & 330+ soums */}
-        <div className="relative flex-1 min-w-[240px] max-w-md">
+        <div className="relative flex-1 min-w-0 w-full sm:max-w-md">
           <form
             onSubmit={handleSearch}
             role="search"
-            className="flex items-center gap-2 rounded-xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 focus-within:border-[#38BDF8] transition-colors"
+            className="flex items-center gap-2 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] px-3 py-2 focus-within:border-[#38BDF8] transition-colors"
           >
             <Search className="w-4 h-4 text-light-on-surface-variant dark:text-slate-400 shrink-0" aria-hidden="true" />
             <input
@@ -482,7 +482,7 @@ export function WeatherRadarDashboard() {
             <div
               role="listbox"
               aria-label={lang === 'mn' ? 'Аймаг сумын илэрц' : 'Location suggestions'}
-              className="absolute left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-2xl bg-light-surface-container-lowest dark:bg-[#131A26] border border-light-outline-variant dark:border-white/[0.1] shadow-2xl p-1.5 z-40 flex flex-col gap-0.5"
+              className="absolute left-0 right-0 mt-1.5 max-h-72 overflow-y-auto rounded-2xl bg-white/75 dark:bg-[#0E1626]/75 backdrop-blur-xl border border-white/50 dark:border-white/[0.14] shadow-2xl p-1.5 z-40 flex flex-col gap-0.5"
             >
               {searchSuggestions.map(({ soum, aimag }) => {
                 const temp = aimagWeatherData?.[aimag.id]?.tempC;
@@ -521,8 +521,8 @@ export function WeatherRadarDashboard() {
         </div>
 
         {/* Right Unboxed Live Metadata & Refresh */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="hidden sm:flex items-center gap-2 font-mono text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
+        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums min-w-0">
             <span className="text-light-on-surface dark:text-slate-200 font-medium">
               {lang === 'mn' ? 'Шууд мэдээ' : 'Live'}
             </span>
@@ -536,10 +536,11 @@ export function WeatherRadarDashboard() {
             <span>{todayMonthDay}</span>
           </div>
 
+          <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setViewMode(viewMode === 'full' ? 'simple' : 'full')}
-            className="px-2.5 py-1.5 rounded-xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 border border-light-outline-variant dark:border-white/[0.08] font-body text-[12px] font-medium text-light-on-surface-variant dark:text-slate-300 hover:border-[#38BDF8]/40 transition-colors cursor-pointer"
+            className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] font-body text-[12px] font-medium text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40 transition-colors cursor-pointer whitespace-nowrap"
           >
             {viewMode === 'simple'
               ? lang === 'mn'
@@ -555,13 +556,14 @@ export function WeatherRadarDashboard() {
             disabled={airLoading || locationLoading}
             onClick={() => refreshAirData()}
             aria-label={lang === 'mn' ? 'Мэдээ шинэчлэх' : 'Refresh data'}
-            className="w-9 h-9 rounded-xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 border border-light-outline-variant dark:border-white/[0.08] flex items-center justify-center text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/50 transition-colors cursor-pointer disabled:opacity-50"
+            className="w-9 h-9 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/50 transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw
               className={`w-4 h-4 ${airLoading || locationLoading ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
           </button>
+          </div>
         </div>
       </header>
 
@@ -573,17 +575,17 @@ export function WeatherRadarDashboard() {
           transition={{ duration: 0.2 }}
           className="flex-1 px-3 md:px-0 py-2 max-w-3xl mx-auto w-full flex flex-col gap-4"
         >
-          <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-6 flex flex-col gap-5">
-            <header className="flex items-center justify-between gap-4">
-              <div>
-                <span className="font-body text-[12px] font-medium text-light-primary dark:text-[#38BDF8] uppercase tracking-wide">
+          <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-5">
+            <header className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="font-body text-[11px] sm:text-[12px] font-medium text-light-primary dark:text-[#38BDF8] uppercase tracking-wide block">
                   {lang === 'mn' ? 'Энгийн горим · Шуурхай зөвлөмж' : 'Simple Mode · Quick Advice'}
                 </span>
-                <h1 className="font-headline text-[28px] font-bold text-light-on-surface dark:text-slate-100">
+                <h1 className="font-headline text-[22px] sm:text-[28px] font-bold text-light-on-surface dark:text-slate-100 break-words">
                   {lang === 'mn' ? city.name_mn : city.name_en}
                 </h1>
               </div>
-              <span className="font-headline text-[56px] leading-none font-bold tracking-tight text-light-on-surface dark:text-slate-100 tabular-nums">
+              <span className="font-headline text-[42px] sm:text-[56px] leading-none font-bold tracking-tight text-light-on-surface dark:text-slate-100 tabular-nums shrink-0">
                 {formatTemp(city.tempC)}
               </span>
             </header>
@@ -614,13 +616,13 @@ export function WeatherRadarDashboard() {
               {/* 1. HERO ATMOSPHERIC MOUNTAIN CARD */}
               <section
                 aria-label={lang === 'mn' ? 'Одоогийн цаг агаар' : 'Current weather hero'}
-                className="relative overflow-hidden rounded-2xl border border-light-outline-variant dark:border-white/[0.08] bg-gradient-to-br from-[#182942] via-[#131D2D] to-[#0D131D] text-slate-100 p-6 min-h-[212px] flex flex-col justify-between gap-6"
+                className="relative overflow-hidden rounded-2xl border border-white/40 dark:border-white/[0.12] bg-gradient-to-br from-[#182942]/45 via-[#131D2D]/32 to-[#0D131D]/45 backdrop-blur-md text-slate-100 p-4 sm:p-6 min-h-[188px] sm:min-h-[212px] flex flex-col justify-between gap-5 sm:gap-6"
               >
                 {/* Layered Dark Atmospheric Mountain Ridge Silhouette */}
                 <svg
                   viewBox="0 0 900 320"
                   preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
+                  className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
                   aria-hidden="true"
                 >
                   <defs>
@@ -650,17 +652,17 @@ export function WeatherRadarDashboard() {
                 </svg>
 
                 {/* Top Row: Location + Summary | Weather Icon */}
-                <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-2.5">
-                      <h1 className="font-headline text-[28px] md:text-[34px] leading-tight font-bold tracking-tight text-white">
+                <div className="relative z-10 flex items-start justify-between gap-3 sm:gap-4">
+                  <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h1 className="font-headline text-[24px] sm:text-[28px] md:text-[34px] leading-tight font-bold tracking-tight text-white break-words">
                         {lang === 'mn' ? city.name_mn : city.name_en}
                       </h1>
                       <span className="font-body text-[12px] text-slate-300/80">
                         {subtitleLabel}
                       </span>
                     </div>
-                    <p className="font-body text-[13px] text-slate-300/90 tabular-nums">
+                    <p className="font-body text-[12px] sm:text-[13px] text-slate-300/90 tabular-nums leading-snug">
                       {lang === 'mn' ? city.cond_mn : city.cond_en} ·{' '}
                       {lang === 'mn' ? 'Хур тунадас' : 'Precip'}:{' '}
                       {selectedHourSlot?.precipProb ?? 0}% ·{' '}
@@ -675,23 +677,23 @@ export function WeatherRadarDashboard() {
                 </div>
 
                 {/* Bottom Row: Big Temp + High/Low/Feels | Valley & Coords */}
-                <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-                  <div className="flex items-end gap-5">
-                    <span className="font-headline text-[54px] md:text-[64px] leading-none font-bold tracking-tight text-white tabular-nums">
+                <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 sm:gap-4">
+                  <div className="flex flex-wrap items-end gap-x-4 gap-y-1.5 sm:gap-5">
+                    <span className="font-headline text-[46px] sm:text-[54px] md:text-[64px] leading-none font-bold tracking-tight text-white tabular-nums">
                       {formatTemp(city.tempC)}
                     </span>
-                    <div className="flex flex-col gap-1 pb-1">
-                      <span className="font-mono text-[13px] text-slate-200 tabular-nums">
+                    <div className="flex flex-col gap-0.5 sm:gap-1 pb-0.5 sm:pb-1">
+                      <span className="font-mono text-[12px] sm:text-[13px] text-slate-200 tabular-nums">
                         {lang === 'mn' ? 'Их' : 'High'}: {formatTemp(city.highC)} ·{' '}
                         {lang === 'mn' ? 'Бага' : 'Low'}: {formatTemp(city.lowC)}
                       </span>
-                      <span className="font-body text-[13px] font-medium text-amber-400 tabular-nums">
+                      <span className="font-body text-[12px] sm:text-[13px] font-medium text-amber-400 tabular-nums">
                         {lang === 'mn' ? 'Мэдрэгдэх нь' : 'Feels like'} {formatTemp(city.feelsC)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-right flex flex-col gap-0.5 ml-auto">
+                  <div className="text-left sm:text-right flex flex-col gap-0.5 sm:ml-auto">
                     <span className="font-body text-[12px] font-medium text-slate-200">
                       {valleyFeatureLabel}
                     </span>
@@ -705,7 +707,7 @@ export function WeatherRadarDashboard() {
               {/* 2. INTERACTIVE HOURLY FORECAST + CURVED SPARKLINE */}
               <section
                 aria-label={lang === 'mn' ? 'Цаг тутмын мэдээ' : 'Hourly forecast'}
-                className="rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex flex-col gap-3"
+                className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex flex-col gap-3"
               >
                 {/* Header */}
                 <header className="flex items-center justify-between gap-3">
@@ -725,7 +727,7 @@ export function WeatherRadarDashboard() {
                       disabled={clampedStart <= 0}
                       onClick={() => handleShiftHourly(-1)}
                       aria-label={lang === 'mn' ? 'Өмнөх цагууд' : 'Previous hours'}
-                      className="w-7 h-7 rounded-full bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant/60 dark:border-white/[0.08] flex items-center justify-center text-light-on-surface dark:text-slate-300 disabled:opacity-40 cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-white/25 dark:bg-white/[0.07] border border-white/35 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -734,7 +736,7 @@ export function WeatherRadarDashboard() {
                       disabled={clampedStart >= maxStart}
                       onClick={() => handleShiftHourly(1)}
                       aria-label={lang === 'mn' ? 'Дараагийн цагууд' : 'Next hours'}
-                      className="w-7 h-7 rounded-full bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant/60 dark:border-white/[0.08] flex items-center justify-center text-light-on-surface dark:text-slate-300 disabled:opacity-40 cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-white/25 dark:bg-white/[0.07] border border-white/35 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -744,8 +746,8 @@ export function WeatherRadarDashboard() {
                 {/* Curved SVG Temperature Line */}
                 <HourlySparkline slots={visibleHourly} selectedIdx={selectedLocalIdx} />
 
-                {/* Clickable Hourly Cards */}
-                <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                {/* Clickable Hourly Cards (smooth horizontal swipe on mobile, 7-col grid on sm+) */}
+                <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-1 sm:pb-0 sm:grid sm:grid-cols-7 sm:overflow-visible">
                   {visibleHourly.map((slot, localIdx) => {
                     const globalIdx = clampedStart + localIdx;
                     const isSelected = globalIdx === safeSelectedGlobal;
@@ -755,10 +757,10 @@ export function WeatherRadarDashboard() {
                         key={`${slot.time_en}-${globalIdx}`}
                         type="button"
                         onClick={() => setSelectedHourGlobal(globalIdx)}
-                        className={`rounded-xl py-2.5 px-1.5 flex flex-col items-center justify-between gap-2 border transition-colors cursor-pointer ${
+                        className={`min-w-[74px] shrink-0 snap-start sm:min-w-0 rounded-xl py-2.5 px-1.5 flex flex-col items-center justify-between gap-2 border transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-light-primary/10 dark:bg-[#182942]/90 border-light-primary dark:border-[#38BDF8]'
-                            : 'bg-light-surface-container-low/80 dark:bg-[#0E1420]/80 border-light-outline-variant/60 dark:border-white/[0.06] hover:border-[#38BDF8]/40'
+                            ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 backdrop-blur-sm border-sky-500/60 dark:border-[#38BDF8]/70'
+                            : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.09] hover:bg-white/28 dark:hover:bg-white/[0.09] hover:border-[#38BDF8]/45'
                         }`}
                       >
                         <span
@@ -838,7 +840,7 @@ export function WeatherRadarDashboard() {
               {/* 3. AIR & VALLEY CONDITIONS SECTION */}
               <section
                 aria-label={lang === 'mn' ? 'Агаар ба тал нутгийн нөхцөл' : 'Air & valley conditions'}
-                className="rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex flex-col gap-4"
+                className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex flex-col gap-4"
               >
                 <header className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
@@ -869,7 +871,7 @@ export function WeatherRadarDashboard() {
                 {/* 3 Summary Condition Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Feels Like Card */}
-                  <div className="rounded-xl bg-light-surface-container-low/90 dark:bg-[#0E1420]/90 border border-light-outline-variant/60 dark:border-white/[0.06] p-4 flex flex-col justify-between gap-2">
+                  <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-light-on-surface-variant dark:text-slate-400">
                       <Thermometer className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="font-body text-[12px]">
@@ -891,7 +893,7 @@ export function WeatherRadarDashboard() {
                   </div>
 
                   {/* Wind Card */}
-                  <div className="rounded-xl bg-light-surface-container-low/90 dark:bg-[#0E1420]/90 border border-light-outline-variant/60 dark:border-white/[0.06] p-4 flex flex-col justify-between gap-2">
+                  <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-light-on-surface-variant dark:text-slate-400">
                       <Wind className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="font-body text-[12px]">
@@ -913,7 +915,7 @@ export function WeatherRadarDashboard() {
                   </div>
 
                   {/* Air Quality Mini 24h Card */}
-                  <div className="rounded-xl bg-light-surface-container-low/90 dark:bg-[#0E1420]/90 border border-light-outline-variant/60 dark:border-white/[0.06] p-4 flex flex-col justify-between gap-2">
+                  <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-light-on-surface-variant dark:text-slate-400">
                         <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
@@ -987,7 +989,7 @@ export function WeatherRadarDashboard() {
                     ].map((m) => (
                       <div
                         key={m.label}
-                        className="rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/50 dark:border-white/[0.05] px-3 py-2.5 flex flex-col gap-0.5"
+                        className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] px-3 py-2.5 flex flex-col gap-0.5"
                       >
                         <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400">
                           {m.label}
@@ -1006,7 +1008,7 @@ export function WeatherRadarDashboard() {
             </div>
 
             {/* RIGHT RAIL COLUMN (7-Day Outlook + Bottom Weather/AI Alert Card) */}
-            <aside className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5">
+            <aside className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5">
               {/* 7-Day Outlook */}
               <div className="flex flex-col gap-4">
                 <header className="flex items-center justify-between gap-2">
@@ -1033,9 +1035,9 @@ export function WeatherRadarDashboard() {
                     return (
                       <div
                         key={`${day.day_en}-${idx}`}
-                        className="py-3 first:pt-1 last:pb-1 grid grid-cols-12 items-center gap-2"
+                        className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-2 sm:grid sm:grid-cols-12"
                       >
-                        <div className="col-span-4 min-w-0">
+                        <div className="w-[78px] shrink-0 sm:w-auto sm:col-span-4 min-w-0">
                           <span className="font-body text-[13px] font-semibold text-light-on-surface dark:text-slate-100 block truncate">
                             {lang === 'mn' ? day.day_mn : day.day_en}
                           </span>
@@ -1044,7 +1046,7 @@ export function WeatherRadarDashboard() {
                           </span>
                         </div>
 
-                        <div className="col-span-4 flex items-center gap-1.5 min-w-0">
+                        <div className="shrink-0 sm:col-span-4 flex items-center gap-1.5 min-w-0">
                           <ForecastIcon
                             type={day.icon}
                             className={`w-4 h-4 shrink-0 ${
@@ -1055,18 +1057,18 @@ export function WeatherRadarDashboard() {
                                 : 'text-slate-300'
                             }`}
                           />
-                          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-slate-400 truncate">
+                          <span className="hidden sm:inline font-body text-[11px] text-light-on-surface-variant dark:text-slate-400 truncate">
                             {lang === 'mn'
                               ? day.cond_mn ?? 'Багавтар үүлтэй'
                               : day.cond_en ?? 'Partly Cloudy'}
                           </span>
                         </div>
 
-                        <div className="col-span-4 flex items-center gap-2">
+                        <div className="flex-1 min-w-0 sm:col-span-4 flex items-center gap-1.5 sm:gap-2">
                           <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums w-8 text-right shrink-0">
                             {formatTemp(day.lowC)}
                           </span>
-                          <div className="flex-1 h-1.5 rounded-full bg-light-surface-container-high dark:bg-[#1E293B] relative overflow-hidden">
+                          <div className="flex-1 min-w-[44px] h-1.5 rounded-full bg-light-surface-container-high dark:bg-[#1E293B] relative overflow-hidden">
                             <div
                               className="absolute top-0 bottom-0 rounded-full"
                               style={{
@@ -1090,7 +1092,7 @@ export function WeatherRadarDashboard() {
               </div>
 
               {/* Bottom Weather & AI Alert Summary Card */}
-              <div className="rounded-xl bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/70 dark:border-white/[0.06] p-4 flex flex-col gap-2">
+              <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Snowflake className="w-3.5 h-3.5 text-light-primary dark:text-[#38BDF8]" aria-hidden="true" />
@@ -1131,19 +1133,19 @@ export function WeatherRadarDashboard() {
           <section
             id="radar-panel"
             aria-label={lang === 'mn' ? 'Шууд цаг уурын радар ба станцууд' : 'Live weather radar & stations'}
-            className="rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex flex-col gap-4"
+            className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex flex-col gap-4"
           >
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-headline text-[18px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
+                <h2 className="font-headline text-[16px] sm:text-[18px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
                   {lang === 'mn' ? 'Шууд цаг уурын радар & Станцууд' : 'Live Weather Radar & Stations'}
                 </h2>
-                <p className="font-body text-[13px] text-light-on-surface-variant dark:text-slate-400">
+                <p className="font-body text-[12px] sm:text-[13px] text-light-on-surface-variant dark:text-slate-400">
                   {lang === 'mn' ? currentLayerInfo.mn : currentLayerInfo.en}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={lang === 'mn' ? 'Радарын давхарга' : 'Radar layers'}>
+              <div className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap items-center gap-1.5 pb-0.5 sm:pb-0" role="group" aria-label={lang === 'mn' ? 'Радарын давхарга' : 'Radar layers'}>
                 {(
                   [
                     { id: 'aqi' as const, mn: 'Агаарын бохирдол', en: 'Air Pollution', icon: ShieldAlert },
@@ -1160,10 +1162,10 @@ export function WeatherRadarDashboard() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setRadarLayer(layer.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-body text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border font-body text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] border-transparent font-semibold'
-                          : 'bg-light-surface-container-low dark:bg-[#0E1420] border-light-outline-variant/60 dark:border-white/[0.08] text-light-on-surface dark:text-slate-300 hover:border-[#38BDF8]/40'
+                          ? 'bg-light-primary/90 dark:bg-[#38BDF8]/85 text-white dark:text-[#062134] border-transparent font-semibold backdrop-blur-sm'
+                          : 'bg-white/20 dark:bg-white/[0.05] border-white/35 dark:border-white/[0.1] text-light-on-surface dark:text-slate-200 hover:bg-white/30 dark:hover:bg-white/[0.09] hover:border-[#38BDF8]/40'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1174,10 +1176,10 @@ export function WeatherRadarDashboard() {
               </div>
             </header>
 
-            <div className="relative rounded-xl overflow-hidden border border-light-outline-variant dark:border-white/[0.08] h-80">
+            <div className="relative rounded-xl overflow-hidden border border-light-outline-variant dark:border-white/[0.08] h-64 sm:h-80">
               <RadarMapVisual
                 alt={lang === 'mn' ? 'Улаанбаатар хотын цаг уурын радарын зураг' : 'Ulaanbaatar live weather radar map'}
-                className="w-full h-80 object-cover block"
+                className="w-full h-64 sm:h-80 object-cover block"
                 layer={radarLayer}
                 timelineIndex={timelineIdx}
                 stations={airData?.stations}
@@ -1195,23 +1197,23 @@ export function WeatherRadarDashboard() {
             </div>
 
             {/* Legend & Timeline Scrubber */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pt-1">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                   <span>{isPlaying ? (lang === 'mn' ? 'Зогсоох' : 'Pause') : (lang === 'mn' ? 'Тоглуулах' : 'Play')}</span>
                 </button>
-                <span className="font-mono text-[12px] font-medium text-light-primary dark:text-[#38BDF8] bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/60 dark:border-white/[0.06] px-2.5 py-1.5 rounded-xl tabular-nums">
+                <span className="font-mono text-[12px] font-medium text-light-primary dark:text-[#38BDF8] bg-white/25 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.1] px-2.5 py-2 sm:py-1.5 rounded-xl tabular-nums">
                   {RADAR_TIMES[timelineIdx]}
                 </span>
               </div>
 
-              <div className="flex-1 flex items-center gap-3 min-w-44">
-                <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
+              <div className="flex-1 flex items-center gap-2.5 sm:gap-3 min-w-[140px]">
+                <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400 tabular-nums shrink-0">
                   18:00
                 </span>
                 <input
@@ -1223,15 +1225,15 @@ export function WeatherRadarDashboard() {
                   aria-label={lang === 'mn' ? 'Радарын цагийн шугам' : 'Radar timeline'}
                   className="w-full h-1.5 accent-[#38BDF8] cursor-pointer"
                 />
-                <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
+                <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400 tabular-nums shrink-0">
                   23:00
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] font-mono text-light-on-surface-variant dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-light-on-surface-variant dark:text-slate-400">
                 <span>{lang === 'mn' ? currentLayerInfo.legendMn : currentLayerInfo.legendEn}</span>
                 <span>{currentLayerInfo.min}</span>
-                <div className="w-20 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-[#F59E0B]" />
+                <div className="w-16 sm:w-20 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-[#F59E0B]" />
                 <span>{currentLayerInfo.max}</span>
               </div>
             </div>
@@ -1239,10 +1241,10 @@ export function WeatherRadarDashboard() {
 
           {/* AI STATION INSIGHT + CLOTHING ADVICE ROW */}
           <section id="ai-insight-panel" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-6 flex flex-col">
+            <div className="lg:col-span-6 flex flex-col min-w-0">
               <AiInsightCard />
             </div>
-            <div className="lg:col-span-6 flex flex-col">
+            <div className="lg:col-span-6 flex flex-col min-w-0">
               <ClothingAdviceCard
                 tempC={city.tempC}
                 feelsC={city.feelsC}
@@ -1255,31 +1257,31 @@ export function WeatherRadarDashboard() {
 
           {/* PRESSURE / HUMIDITY & ALL 21 AIMAGS QUICK MATRIX */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-4 flex flex-col gap-4">
-              <article className="rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex items-center justify-between gap-4">
-                <div>
+            <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+              <article className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 min-w-0">
+                <div className="min-w-0">
                   <span className="font-body text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400 block">
                     {lang === 'mn' ? 'Агаарын даралт' : 'Air Pressure'}
                   </span>
-                  <span className="font-headline text-[26px] font-bold text-light-on-surface dark:text-white tabular-nums block">
+                  <span className="font-headline text-[24px] sm:text-[26px] font-bold text-light-on-surface dark:text-white tabular-nums block">
                     {city.pressure} {lang === 'mn' ? 'гПа' : 'hPa'}
                   </span>
-                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 truncate block">
                     {lang === 'mn' ? city.pressureTrend_mn : city.pressureTrend_en}
                   </span>
                 </div>
                 <Gauge className="w-6 h-6 text-light-primary dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
               </article>
 
-              <article className="rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex items-center justify-between gap-4">
-                <div>
+              <article className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 min-w-0">
+                <div className="min-w-0">
                   <span className="font-body text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400 block">
                     {lang === 'mn' ? 'Харьцангуй чийгшил' : 'Relative Humidity'}
                   </span>
-                  <span className="font-headline text-[26px] font-bold text-light-on-surface dark:text-white tabular-nums block">
+                  <span className="font-headline text-[24px] sm:text-[26px] font-bold text-light-on-surface dark:text-white tabular-nums block">
                     {city.humidity}%
                   </span>
-                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums truncate block">
                     {lang === 'mn' ? 'Шүүдэр тогтох цэг: ' : 'Dew point: '}
                     {formatTemp(city.dewPointC, true)}
                   </span>
@@ -1288,9 +1290,9 @@ export function WeatherRadarDashboard() {
               </article>
             </div>
 
-            <article className="lg:col-span-8 rounded-2xl bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] p-5 flex flex-col gap-3">
+            <article className="lg:col-span-8 rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex flex-col gap-3 min-w-0">
               <header className="flex items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-headline text-[16px] font-semibold text-light-on-surface dark:text-slate-100">
                     {lang === 'mn'
                       ? 'Монгол Улсын 21 аймаг ба Улаанбаатар'
@@ -1314,13 +1316,13 @@ export function WeatherRadarDashboard() {
                       key={aimag.id}
                       type="button"
                       onClick={() => selectAimag(aimag.id as AimagId)}
-                      className={`p-2.5 rounded-xl text-left border transition-colors cursor-pointer flex flex-col gap-0.5 ${
+                      className={`p-2.5 min-w-0 min-h-[48px] rounded-xl text-left border transition-colors cursor-pointer flex flex-col justify-center gap-0.5 ${
                         isSel
-                          ? 'bg-light-primary/15 dark:bg-[#182942] border-light-primary dark:border-[#38BDF8]'
-                          : 'bg-light-surface-container-low/80 dark:bg-[#0E1420]/80 border-light-outline-variant/60 dark:border-white/[0.06] hover:border-[#38BDF8]/40'
+                          ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70 backdrop-blur-sm'
+                          : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.08] hover:bg-white/28 dark:hover:bg-white/[0.09] hover:border-[#38BDF8]/40'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1">
+                      <div className="flex items-center justify-between gap-1 min-w-0">
                         <span className="font-body text-[12px] font-semibold text-light-on-surface dark:text-slate-100 truncate">
                           {lang === 'mn' ? aimag.name_mn : aimag.name_en}
                         </span>
@@ -1328,7 +1330,7 @@ export function WeatherRadarDashboard() {
                           {w ? formatTemp(w.tempC, true) : '—'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-1 font-mono text-[10px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
+                      <div className="flex items-center justify-between gap-1 min-w-0 font-mono text-[10px] text-light-on-surface-variant dark:text-slate-400 tabular-nums">
                         <span className="truncate">
                           {lang === 'mn' ? aimag.centerName_mn : aimag.centerName_en}
                         </span>

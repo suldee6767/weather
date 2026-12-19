@@ -60,17 +60,17 @@ export function ClothingAdviceCard({
   const extras = lang === 'mn' ? advice.extras_mn : advice.extras_en;
 
   return (
-    <article className="h-full bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between gap-4">
+    <article className="h-full bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${badgeClass}`}>
             <Shirt className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="font-body text-[11px] font-medium text-light-on-surface-variant dark:text-slate-400 uppercase tracking-wider block">
               {lang === 'mn' ? 'Хувцаслалтын зөвлөгөө' : 'Clothing Advice'}
             </span>
-            <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
+            <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-slate-100 break-words">
               {lang === 'mn' ? advice.headline_mn : advice.headline_en}
             </h2>
           </div>
@@ -89,7 +89,7 @@ export function ClothingAdviceCard({
           {advice.items.map((item) => (
             <div
               key={item.category}
-              className="bg-light-surface-container-low/90 dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.05] rounded-xl px-3 py-2.5 flex items-center gap-2.5"
+              className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl px-3 py-2.5 flex items-center gap-2.5"
             >
               <span className="text-light-primary dark:text-[#38BDF8]">
                 <CategoryIcon category={item.category} />
@@ -136,8 +136,8 @@ export function ClothingAdviceCard({
             onClick={() => setTestTempC(null)}
             className={
               testTempC === null
-                ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-mono text-[11px] font-semibold cursor-pointer'
-                : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-400 font-mono text-[11px] cursor-pointer'
+                ? 'px-2.5 py-1.5 sm:px-2 sm:py-0.5 min-h-[32px] sm:min-h-0 rounded-md bg-light-primary/90 dark:bg-[#38BDF8]/85 text-white dark:text-[#062134] font-mono text-[11px] font-semibold cursor-pointer'
+                : 'px-2.5 py-1.5 sm:px-2 sm:py-0.5 min-h-[32px] sm:min-h-0 rounded-md bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] text-light-on-surface-variant dark:text-slate-300 font-mono text-[11px] cursor-pointer'
             }
           >
             {lang === 'mn' ? `Бодит (${formatTemp(tempC)})` : `Live (${formatTemp(tempC)})`}
@@ -151,8 +151,8 @@ export function ClothingAdviceCard({
                 onClick={() => setTestTempC(preset)}
                 className={
                   selected
-                    ? 'px-2 py-0.5 rounded-md bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-mono text-[11px] font-semibold tabular-nums cursor-pointer'
-                    : 'px-2 py-0.5 rounded-md bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant/40 dark:border-white/[0.06] text-light-on-surface-variant dark:text-slate-400 font-mono text-[11px] tabular-nums cursor-pointer'
+                    ? 'px-2.5 py-1.5 sm:px-2 sm:py-0.5 min-h-[32px] sm:min-h-0 rounded-md bg-light-primary/90 dark:bg-[#38BDF8]/85 text-white dark:text-[#062134] font-mono text-[11px] font-semibold tabular-nums cursor-pointer'
+                    : 'px-2.5 py-1.5 sm:px-2 sm:py-0.5 min-h-[32px] sm:min-h-0 rounded-md bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] text-light-on-surface-variant dark:text-slate-300 font-mono text-[11px] tabular-nums cursor-pointer'
                 }
               >
                 {formatTemp(preset)}

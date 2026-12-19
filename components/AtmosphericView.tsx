@@ -88,13 +88,13 @@ export function AtmosphericView() {
       : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-[calc(100vh-3.5rem)] lg:min-h-screen flex flex-col">
       {/* ==================== DESKTOP VIEW (lg and up) ==================== */}
       <div className="hidden lg:flex flex-row min-h-screen flex-1 gap-gutter-lg p-gutter-lg" style={desktopBgStyle}>
         {/* Inner District Stations Selector Panel */}
         <section
           aria-label={lang === 'mn' ? 'Дүүргийн станцууд' : 'District stations'}
-          className="w-64 shrink-0 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-md self-start flex flex-col gap-gutter-sm"
+          className="w-64 shrink-0 bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-md self-start flex flex-col gap-gutter-sm"
         >
           <span className="px-gutter-xs font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider block">
             {lang === 'mn' ? 'Улаанбаатарын станцууд' : 'UB Stations'}
@@ -124,8 +124,8 @@ export function AtmosphericView() {
                   }}
                   className={
                     isActive
-                      ? 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-light-surface-container-lowest/85 dark:bg-dark-surface-container/85 text-left transition-colors duration-150 cursor-pointer'
-                      : 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-transparent hover:bg-light-surface-container-lowest/40 text-left transition-colors duration-150 cursor-pointer'
+                      ? 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-sky-500/20 dark:bg-[#38BDF8]/18 border border-sky-500/50 dark:border-[#38BDF8]/50 text-left transition-colors duration-150 cursor-pointer'
+                      : 'w-full flex items-center justify-between p-gutter-sm rounded-xl bg-transparent hover:bg-white/20 dark:hover:bg-white/[0.06] border border-transparent text-left transition-colors duration-150 cursor-pointer'
                   }
                 >
                   <div>
@@ -200,7 +200,7 @@ export function AtmosphericView() {
           <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
             {/* Column 1 */}
             <div className="flex flex-col gap-gutter-md">
-              <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   {lang === 'mn' ? 'Өнөөдөр' : 'Today'}
                 </span>
@@ -212,7 +212,7 @@ export function AtmosphericView() {
                 </p>
               </article>
 
-              <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   {lang === 'mn' ? 'Илүү аюултай' : 'At Higher Risk'}
                 </span>
@@ -228,7 +228,7 @@ export function AtmosphericView() {
 
             {/* Column 2 */}
             <div className="flex flex-col gap-gutter-md">
-              <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   {lang === 'mn' ? 'Юу хийх вэ' : 'What to do'}
                 </span>
@@ -248,20 +248,20 @@ export function AtmosphericView() {
                 </ol>
               </article>
 
-              <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   {lang === 'mn' ? 'Санал болгож буй бараа' : 'Recommended Gear'}
                 </span>
                 <div className="grid grid-cols-3 gap-gutter-xs">
-                  <div className="bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
+                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
                     <ShieldAlert className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
                     <span className="font-body text-[12px] block">KN95</span>
                   </div>
-                  <div className="bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
+                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
                     <AirVent className="w-4 h-4 text-precip-accent" aria-hidden="true" />
                     <span className="font-body text-[12px] block">HEPA</span>
                   </div>
-                  <div className="bg-light-surface-container-lowest/75 dark:bg-dark-surface-container/75 rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
+                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
                     <Droplets className="w-4 h-4 text-light-secondary dark:text-dark-secondary" aria-hidden="true" />
                     <span className="font-body text-[12px] block">{lang === 'mn' ? 'Чийгшүүлэгч' : 'Humidifier'}</span>
                   </div>
@@ -270,7 +270,7 @@ export function AtmosphericView() {
             </div>
 
             {/* Column 3: Interactive Station Map */}
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
               <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                 {lang === 'mn' ? 'Газрын зураг' : 'Station Map'}
               </span>
@@ -301,10 +301,10 @@ export function AtmosphericView() {
       </div>
 
       {/* ==================== MOBILE VIEW (< lg) ==================== */}
-      <div className="flex lg:hidden flex-col justify-between min-h-screen flex-1 max-w-md w-full mx-auto" style={mobileBgStyle}>
+      <div className="flex lg:hidden flex-col justify-between min-h-[calc(100vh-3.5rem)] flex-1 w-full rounded-2xl overflow-x-clip" style={mobileBgStyle}>
         {/* Top Metadata & Clean/Smoggy Quick Switcher */}
-        <header className="px-gutter-lg pt-gutter-md flex items-center justify-between">
-          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
+        <header className="px-4 sm:px-gutter-lg pt-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider min-w-0 truncate">
             {lang === 'mn'
               ? `${mobileDisplayStation.name_mn.toUpperCase()} • ${mobileDisplayStation.time}`
               : `${mobileDisplayStation.name_en.toUpperCase()} • ${mobileDisplayStation.time}`}
@@ -312,7 +312,7 @@ export function AtmosphericView() {
           <button
             type="button"
             onClick={() => setMobileCleanMode((v) => !v)}
-            className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer"
+            className="px-3 py-1.5 min-h-[36px] rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap shrink-0"
           >
             {lang === 'mn' ? 'Цэвэр / Утаатай' : 'Clean / Smog'}
           </button>
@@ -320,12 +320,12 @@ export function AtmosphericView() {
 
         {/* Tab 1: Өнөөдөр */}
         {mobileTab === 'today' && (
-          <main className="flex-1 px-gutter-lg py-gutter-lg flex flex-col justify-between gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-sm pt-gutter-md">
-              <h1 className="font-headline text-[64px] leading-[68px] text-light-on-surface dark:text-dark-on-surface tabular-nums font-normal">
+          <main className="flex-1 px-4 sm:px-gutter-lg py-5 sm:py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div className="flex flex-col gap-gutter-sm pt-2 sm:pt-gutter-md">
+              <h1 className="font-headline text-[48px] sm:text-[64px] leading-none sm:leading-[68px] text-light-on-surface dark:text-dark-on-surface tabular-nums font-normal">
                 {mobileDisplayStation.aqi}
               </h1>
-              <p className="font-body text-[22px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
+              <p className="font-body text-[20px] sm:text-[22px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
                 {lang === 'mn' ? mobileDisplayStation.status_mn : mobileDisplayStation.status_en}
               </p>
               <p className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
@@ -349,7 +349,7 @@ export function AtmosphericView() {
               </div>
             </div>
 
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant/70 dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs">
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs">
               <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                 {lang === 'mn' ? 'Өнөөдөр' : 'Today'}
               </span>
@@ -365,7 +365,7 @@ export function AtmosphericView() {
 
         {/* Tab 2: Газрын зураг */}
         {mobileTab === 'map' && (
-          <main className="flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+          <main className="flex-1 px-4 sm:px-gutter-lg py-4 sm:py-gutter-md flex flex-col gap-gutter-md">
             <h2 className="font-headline text-[22px] font-semibold">
               {lang === 'mn' ? 'Газрын зураг' : 'Station Map'}
             </h2>
@@ -381,7 +381,7 @@ export function AtmosphericView() {
               />
             </div>
             <AiInsightCard />
-            <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
+            <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
               <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
                 {lang === 'mn' ? 'Хамгийн цэвэр' : 'Cleanest'}
               </span>
@@ -399,17 +399,17 @@ export function AtmosphericView() {
 
         {/* Tab 3: Зөвлөгөө */}
         {mobileTab === 'advice' && (
-          <main className="flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+          <main className="flex-1 px-4 sm:px-gutter-lg py-4 sm:py-gutter-md flex flex-col gap-gutter-md">
             <AiInsightCard />
             <h2 className="font-headline text-[22px] font-semibold">
               {lang === 'mn' ? 'Юу хийх вэ?' : 'What to do?'}
             </h2>
-            <ol className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-lg flex flex-col gap-gutter-md font-body text-[14px]">
+            <ol className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md font-body text-[14px]">
               <li>01 • {lang === 'mn' ? 'Гадуур 30 минутаас удаан бүү бай' : 'Stay outdoors less than 30 mins'}</li>
               <li>02 • {lang === 'mn' ? 'KN95 маск зүү' : 'Wear a KN95 mask'}</li>
               <li>03 • {lang === 'mn' ? 'Цонхоо хаа, 14:00-д салхил' : 'Close windows, ventilate at 14:00'}</li>
             </ol>
-            <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
               <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
                 {lang === 'mn' ? 'Илүү аюултай' : 'Higher Risk Groups'}
               </span>
@@ -426,12 +426,12 @@ export function AtmosphericView() {
 
         {/* Tab 4: Бараа */}
         {mobileTab === 'products' && (
-          <main className="flex-1 px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+          <main className="flex-1 px-4 sm:px-gutter-lg py-4 sm:py-gutter-md flex flex-col gap-gutter-md">
             <h2 className="font-headline text-[22px] font-semibold">
               {lang === 'mn' ? 'Санал болгож буй бараа' : 'Recommended Gear'}
             </h2>
             <div className="flex flex-col gap-gutter-sm">
-              <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex items-center gap-gutter-md">
+              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
                 <ShieldAlert className="w-6 h-6 text-light-primary dark:text-dark-primary" aria-hidden="true" />
                 <div>
                   <span className="font-body text-[16px] font-semibold block">
@@ -442,7 +442,7 @@ export function AtmosphericView() {
                   </span>
                 </div>
               </div>
-              <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex items-center gap-gutter-md">
+              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
                 <AirVent className="w-6 h-6 text-precip-accent" aria-hidden="true" />
                 <div>
                   <span className="font-body text-[16px] font-semibold block">
@@ -453,7 +453,7 @@ export function AtmosphericView() {
                   </span>
                 </div>
               </div>
-              <div className="bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/65 backdrop-blur-md rounded-2xl p-gutter-md flex items-center gap-gutter-md">
+              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
                 <Droplets className="w-6 h-6 text-light-secondary dark:text-dark-secondary" aria-hidden="true" />
                 <div>
                   <span className="font-body text-[16px] font-semibold block">
@@ -471,12 +471,12 @@ export function AtmosphericView() {
         {/* Transparent Bottom 4-Tab Bar */}
         <nav
           aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Bottom Navigation'}
-          className="bg-light-surface-container-lowest/45 dark:bg-dark-surface-container-low/55 backdrop-blur-md border-t border-light-outline-variant/40 px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs text-center"
+          className="sticky bottom-0 z-20 bg-white/60 dark:bg-[#0D1524]/70 backdrop-blur-xl border-t border-white/35 dark:border-white/[0.12] px-2 py-2 grid grid-cols-4 gap-1 text-center rounded-b-2xl"
         >
           {(
             [
               { id: 'today' as const, mn: 'Өнөөдөр', en: 'Today' },
-              { id: 'map' as const, mn: 'Газрын зураг', en: 'Map' },
+              { id: 'map' as const, mn: 'Зураг', en: 'Map' },
               { id: 'advice' as const, mn: 'Зөвлөгөө', en: 'Advice' },
               { id: 'products' as const, mn: 'Бараа', en: 'Gear' },
             ] as const
@@ -489,8 +489,8 @@ export function AtmosphericView() {
                 onClick={() => setMobileTab(t.id)}
                 className={
                   active
-                    ? 'py-gutter-xs font-body text-[12px] text-light-on-surface dark:text-dark-on-surface font-semibold cursor-pointer'
-                    : 'py-gutter-xs font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer'
+                    ? 'min-h-[44px] px-1 rounded-xl bg-sky-500/20 dark:bg-[#38BDF8]/18 flex items-center justify-center font-body text-[12px] text-light-on-surface dark:text-dark-on-surface font-semibold cursor-pointer leading-tight'
+                    : 'min-h-[44px] px-1 rounded-xl flex items-center justify-center font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer leading-tight'
                 }
               >
                 {lang === 'mn' ? t.mn : t.en}

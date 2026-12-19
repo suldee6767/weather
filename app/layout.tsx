@@ -1,12 +1,32 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { TengerProvider } from '@/components/TengerProvider';
 import { FirebaseErrorBoundary } from '@/components/FirebaseErrorBoundary';
+import { PwaRegister } from '@/components/PwaRegister';
+
+export const viewport: Viewport = {
+  themeColor: '#00355F',
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: 'Тэнгэр — Цаг агаар ба Агаарын чанар',
   description:
     'Монгол Улсын цаг агаар, шууд радар болон агаарын бохирдлын бодит цагийн хяналтын нэгдсэн платформ.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Агаар',
+  },
+  icons: {
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/icon-512.png',
+  },
   openGraph: {
     title: 'Тэнгэр — Цаг агаар ба Агаарын чанар',
     description:
@@ -29,6 +49,8 @@ export default function RootLayout({
   return (
     <html lang="mn" className="dark" suppressHydrationWarning>
       <head>
+        <meta name="mobile-web-app-capable" content="yes" />
+        <link rel="apple-touch-icon" href="/icon-512.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -37,6 +59,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased min-h-screen bg-[#0B0F17] text-slate-100" suppressHydrationWarning>
+        <PwaRegister />
         <FirebaseErrorBoundary>
           <TengerProvider>{children}</TengerProvider>
         </FirebaseErrorBoundary>

@@ -112,7 +112,7 @@ export function AirPollutionView() {
           className="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg"
         >
           {/* Hero AQI + Weather Card for Active Aimag/Soum */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
             <div className="flex flex-col gap-gutter-sm">
               <span className="font-body text-[12px] font-medium text-light-primary dark:text-dark-primary uppercase tracking-wide">
                 {lang === 'mn'
@@ -173,7 +173,7 @@ export function AirPollutionView() {
             ].map((item) => (
               <article
                 key={item.name}
-                className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs"
+                className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-xs"
               >
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {item.name}
@@ -190,7 +190,7 @@ export function AirPollutionView() {
 
           {/* 24h Average AQI History & Cleanest/Polluted Top 3 */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
-            <article className="lg:col-span-6 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <article className="lg:col-span-6 bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-headline text-[16px] font-semibold">
@@ -234,7 +234,7 @@ export function AirPollutionView() {
               </div>
             </article>
 
-            <article className="lg:col-span-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <article className="lg:col-span-3 bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn' ? 'УБ — Хамгийн цэвэр 3' : 'UB — Cleanest Top 3'}
               </h2>
@@ -248,7 +248,7 @@ export function AirPollutionView() {
               </ul>
             </article>
 
-            <article className="lg:col-span-3 bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <article className="lg:col-span-3 bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm">
               <h2 className="font-headline text-[16px] font-semibold">
                 {lang === 'mn' ? 'УБ — Хамгийн бохир 3' : 'UB — Most Polluted 3'}
               </h2>
@@ -264,7 +264,7 @@ export function AirPollutionView() {
           </section>
 
           {/* All 21 Aimags + Ulaanbaatar & Soums Live Air Pollution + Weather Explorer */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
             <header className="flex flex-wrap items-center justify-between gap-gutter-md">
               <div>
                 <h2 className="font-headline text-[20px] leading-7 font-semibold text-light-on-surface dark:text-dark-on-surface">
@@ -315,7 +315,7 @@ export function AirPollutionView() {
             </header>
 
             {/* Soums of currently active aimag */}
-            <div className="flex flex-col gap-gutter-xs p-gutter-md rounded-xl bg-light-surface-container-low/70 dark:bg-dark-surface-container/70 border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <div className="flex flex-col gap-gutter-xs p-gutter-md rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08]">
               <span className="font-body text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                 {lang === 'mn'
                   ? `${activeAimag.name_mn} аймгийн сумд (${soumsInAimag.length})`
@@ -331,8 +331,8 @@ export function AirPollutionView() {
                       onClick={() => selectLocation(soum.id)}
                       className={`px-2.5 py-1 rounded-lg font-body text-[12px] font-medium transition-colors duration-150 cursor-pointer ${
                         selected
-                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                          : 'bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-high/70 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container'
+                          ? 'bg-light-primary/90 dark:bg-[#38BDF8]/85 text-white dark:text-[#062134]'
+                          : 'bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] text-light-on-surface dark:text-dark-on-surface hover:bg-white/30 dark:hover:bg-white/[0.1]'
                       }`}
                     >
                       {lang === 'mn' ? soum.name_mn : soum.name_en}
@@ -355,8 +355,8 @@ export function AirPollutionView() {
                     onClick={() => selectAimag(aimag.id as AimagId)}
                     className={`p-gutter-md rounded-xl border text-left transition-colors duration-150 cursor-pointer flex flex-col gap-1 ${
                       selected
-                        ? 'bg-light-primary/15 dark:bg-dark-primary/20 border-light-primary dark:border-dark-primary'
-                        : 'bg-light-surface-container-low/65 dark:bg-dark-surface-container/65 border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high'
+                        ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70 backdrop-blur-sm'
+                        : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.08] hover:bg-white/28 dark:hover:bg-white/[0.09]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -396,8 +396,8 @@ export function AirPollutionView() {
                   onClick={() => selectStationUid(stUid)}
                   className={`text-left backdrop-blur-md border rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-light-primary/15 dark:bg-dark-primary/20 border-light-primary dark:border-dark-primary'
-                      : 'bg-light-surface-container-lowest/55 dark:bg-dark-surface-container-low/75 border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60'
+                      ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
+                      : 'bg-white/22 dark:bg-[#0D1524]/25 border-white/35 dark:border-white/[0.1] hover:bg-white/30 dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-gutter-xs w-full">
@@ -422,67 +422,67 @@ export function AirPollutionView() {
       </div>
 
       {/* ==================== MOBILE VIEW (< md) ==================== */}
-      <div className="flex md:hidden flex-col flex-1 max-w-md w-full mx-auto">
-        <main className="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-lg flex items-center justify-between gap-gutter-sm">
-            <div>
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <div className="flex md:hidden flex-col flex-1 w-full">
+        <main className="flex-1 py-2 sm:py-gutter-md flex flex-col gap-3 sm:gap-gutter-md">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-lg flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">
                 {activeLocationTitle} {activeTempC !== null ? `· ${formatTemp(activeTempC, true)}` : ''}
               </span>
-              <h1 className="font-headline text-[32px] leading-9 font-bold tabular-nums">{avgAqi ?? '—'} AQI</h1>
-              <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                {levelLabel} • {matchedDetail?.updatedAt ?? airData?.updatedAt ?? ''}
+              <h1 className="font-headline text-[28px] sm:text-[32px] leading-9 font-bold tabular-nums">{avgAqi ?? '—'} AQI</h1>
+              <p className="font-body text-[13px] sm:text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant break-words">
+                {levelLabel}{matchedDetail?.updatedAt ?? airData?.updatedAt ? ` • ${matchedDetail?.updatedAt ?? airData?.updatedAt}` : ''}
               </p>
             </div>
-            <div className="flex items-center gap-gutter-xs">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={airLoading || locationLoading}
                 onClick={() => refreshAirData()}
                 aria-label={lang === 'mn' ? 'Шинэчлэх' : 'Refresh'}
-                className="w-10 h-10 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center cursor-pointer disabled:opacity-50"
+                className="w-10 h-10 shrink-0 rounded-xl bg-light-surface-container-lowest/70 dark:bg-dark-surface-container/70 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${airLoading || locationLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
               </button>
-              <ShieldAlert className="w-8 h-8 text-warning" aria-hidden="true" />
+              <ShieldAlert className="w-7 h-7 sm:w-8 sm:h-8 text-warning shrink-0" aria-hidden="true" />
             </div>
           </section>
 
           <AiInsightCard />
 
-          <section className="grid grid-cols-2 gap-gutter-sm">
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">PM2.5</span>
-              <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">{pollutants.pm25} мкг/м³</p>
+          <section className="grid grid-cols-2 gap-2.5 sm:gap-gutter-sm">
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM2.5</span>
+              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums truncate">{pollutants.pm25} мкг/м³</p>
             </article>
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">PM10</span>
-              <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">{pollutants.pm10} мкг/м³</p>
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM10</span>
+              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums truncate">{pollutants.pm10} мкг/м³</p>
             </article>
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
                 {polluted3[0] ? (lang === 'mn' ? polluted3[0].name : polluted3[0].name_en) : '—'}
               </span>
-              <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">
+              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums">
                 {polluted3[0] ? `${polluted3[0].aqi} AQI` : '—'}
               </p>
             </article>
-            <article className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md">
+            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
                 {cleanest3[0] ? (lang === 'mn' ? cleanest3[0].name : cleanest3[0].name_en) : '—'}
               </span>
-              <p className="font-headline text-[22px] leading-7 font-semibold tabular-nums">
+              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums">
                 {cleanest3[0] ? `${cleanest3[0].aqi} AQI` : '—'}
               </p>
             </article>
           </section>
 
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider truncate">
                 {lang === 'mn' ? 'Сүүлийн 24 цагийн AQI' : '24h Average AQI'}
               </span>
-              <span className="font-mono text-[12px] text-light-primary dark:text-dark-primary tabular-nums">
+              <span className="font-mono text-[12px] text-light-primary dark:text-dark-primary tabular-nums shrink-0">
                 {avgAqi ?? '—'} AQI
               </span>
             </div>
@@ -498,7 +498,7 @@ export function AirPollutionView() {
                 );
               })}
             </div>
-            <div className="flex justify-between font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            <div className="flex justify-between font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
               <span>{lang === 'mn' ? '24ц өмнө' : '24h ago'}</span>
               <span>{lang === 'mn' ? '12ц' : '12h'}</span>
               <span>{lang === 'mn' ? 'Одоо' : 'Now'}</span>
@@ -506,11 +506,11 @@ export function AirPollutionView() {
           </section>
 
           {/* Mobile 21 Aimags Compact List */}
-          <section className="bg-light-surface-container-lowest/90 dark:bg-[#131A26]/90 backdrop-blur-md border border-light-outline-variant dark:border-white/[0.08] rounded-2xl p-gutter-md flex flex-col gap-gutter-sm">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-md flex flex-col gap-gutter-sm">
             <h2 className="font-headline text-[15px] font-semibold">
               {lang === 'mn' ? 'Бүх 21 аймаг & Улаанбаатар' : 'All 21 Aimags & UB'}
             </h2>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {AIMAGS.map((aimag) => {
                 const selected = aimag.id === activeAimagId;
                 const aAir = airData?.aimags?.[aimag.id];
@@ -520,16 +520,16 @@ export function AirPollutionView() {
                     key={aimag.id}
                     type="button"
                     onClick={() => selectAimag(aimag.id as AimagId)}
-                    className={`p-2 rounded-xl border text-left cursor-pointer ${
+                    className={`p-2.5 min-w-0 min-h-[48px] rounded-xl border text-left cursor-pointer flex flex-col justify-center ${
                       selected
-                        ? 'bg-light-primary/15 dark:bg-dark-primary/20 border-light-primary dark:border-dark-primary'
-                        : 'bg-light-surface-container-low/65 dark:bg-dark-surface-container/65 border-light-outline-variant/60'
+                        ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
+                        : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.08]'
                     }`}
                   >
                     <span className="font-body text-[12px] font-semibold block truncate">
                       {lang === 'mn' ? aimag.name_mn : aimag.name_en}
                     </span>
-                    <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate block">
                       {aW ? formatTemp(aW.tempC, true) : '—'} · {aAir ? `${aAir.aqi} AQI` : '—'}
                     </span>
                   </button>
