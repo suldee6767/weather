@@ -11,6 +11,7 @@ import {
   getPhaseLabel,
   WEATHER_SCENE_PRESETS,
 } from '@/lib/weather-scene';
+import { getAimagById, getSoumById } from '@/lib/mongolia-locations';
 
 export function SettingsView() {
   const {
@@ -26,6 +27,9 @@ export function SettingsView() {
     setWeatherBgPreview,
     weatherScene,
     refreshAirData,
+    activeAimagId,
+    activeLocationId,
+    locationDetail,
     airData,
     user,
     authReady,
@@ -186,10 +190,28 @@ export function SettingsView() {
     if (!user) return;
     setBusy(true);
     try {
-      const aqi = airData?.avgAqi ?? 138;
-      const pm25 = airData?.pollutants.pm25 ?? 51.2;
-      const lvl = lang === 'mn' ? (airData?.level ?? 'Дунд зэрэг') : (airData?.level_en ?? 'Moderate');
-      await saveAirSnapshot(lang === 'mn' ? 'Улаанбаатар' : 'Ulaanbaatar', aqi, pm25, lvl);
+      const aimag = getAimagById(activeAimagId);
+      const soum = getSoumById(activeLocationId);
+      const matched = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+      const air = matched?.air ?? airData?.aimags?.[activeAimagId];
+      const placeName =
+        soum && soum.id !== 'ub-sukhbaatar'
+          ? lang === 'mn'
+            ? `${soum.name_mn} · ${aimag.name_mn}`
+            : `${soum.name_en} · ${aimag.name_en}`
+          : lang === 'mn'
+          ? aimag.name_mn
+          : aimag.name_en;
+      const aqi = air?.aqi ?? airData?.avgAqi ?? 0;
+      const pm25 = air?.pm25 ?? airData?.pollutants.pm25 ?? 0;
+      const lvl = air
+        ? lang === 'mn'
+          ? air.level
+          : air.level_en
+        : lang === 'mn'
+        ? (airData?.level ?? 'Дунд зэрэг')
+        : (airData?.level_en ?? 'Moderate');
+      await saveAirSnapshot(placeName, aqi, pm25, lvl);
       setFbSyncMsg(
         lang === 'mn'
           ? 'Одоогийн AQI хэмжилт Firebase-д хадгалагдлаа.'

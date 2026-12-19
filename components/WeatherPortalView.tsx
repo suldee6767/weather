@@ -33,14 +33,20 @@ export function WeatherPortalView() {
   const activeSoum = getSoumById(activeLocationId);
   const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
 
-  const cityAir = matchedDetail?.air ?? airData?.aimags?.[activeAimagId] ?? airData?.cities?.[activeCity];
-  const liveAqi = cityAir?.aqi ?? airData?.avgAqi;
-  const livePm25 = cityAir?.pm25 ?? airData?.pollutants.pm25;
+  const isUB = activeAimagId === 'ulaanbaatar';
+  const cityAir =
+    matchedDetail?.air ??
+    airData?.aimags?.[activeAimagId] ??
+    (isUB || activeAimagId === 'darkhan-uul' || activeAimagId === 'orkhon'
+      ? airData?.cities?.[activeCity]
+      : undefined);
+  const liveAqi = cityAir?.aqi ?? (isUB ? airData?.avgAqi : undefined);
+  const livePm25 = cityAir?.pm25 ?? (isUB ? airData?.pollutants.pm25 : undefined);
   const liveLevel = cityAir
     ? lang === 'mn'
       ? cityAir.level
       : cityAir.level_en
-    : airData
+    : isUB && airData
     ? lang === 'mn'
       ? airData.level
       : airData.level_en
@@ -48,7 +54,10 @@ export function WeatherPortalView() {
     ? 'Ачаалж байна'
     : 'Loading';
   const cityBase = CITY_WEATHER[activeCity];
-  const activeWeather = matchedDetail?.weather ?? aimagWeatherData?.[activeAimagId] ?? weatherData?.[activeCity];
+  const activeWeather =
+    matchedDetail?.weather ??
+    aimagWeatherData?.[activeAimagId] ??
+    (isUB ? weatherData?.ulaanbaatar : undefined);
   const activeTitle = activeSoum
     ? lang === 'mn'
       ? activeSoum.id === 'ub-sukhbaatar'
@@ -58,8 +67,8 @@ export function WeatherPortalView() {
       ? activeAimag.name_en
       : `${activeSoum.name_en} · ${activeAimag.name_en}`
     : lang === 'mn'
-    ? cityBase.name_mn
-    : cityBase.name_en;
+    ? activeAimag.name_mn
+    : activeAimag.name_en;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -240,7 +249,7 @@ export function WeatherPortalView() {
                 </div>
                 <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant h-56">
                   <RadarMapVisual
-                    alt={lang === 'mn' ? 'Улаанбаатар хотын цаг уурын радар' : 'Ulaanbaatar weather radar'}
+                    alt={lang === 'mn' ? `${activeTitle} цаг уурын радар` : `${activeTitle} weather radar`}
                     className="w-full h-56 object-cover block"
                     layer="aqi"
                     stations={liveStations}

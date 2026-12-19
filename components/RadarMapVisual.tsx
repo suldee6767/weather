@@ -394,7 +394,7 @@ export function RadarMapVisual({
             className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${LAYER_OVERLAYS[layer]} transition-colors duration-200`}
           />
 
-          {onSelectStation && stations && stations.length > 0 && (
+          {activeAimagId === 'ulaanbaatar' && onSelectStation && stations && stations.length > 0 ? (
             <div className="absolute inset-0">
               {stations.map((s, idx) => {
                 const uid = String(s.uid ?? s.id);
@@ -437,7 +437,16 @@ export function RadarMapVisual({
                 );
               })}
             </div>
-          )}
+          ) : activeAimagId !== 'ulaanbaatar' ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="inline-flex flex-col items-center gap-1 px-3 py-2 rounded-xl bg-[#0E1420]/85 border border-[#38BDF8]/45 backdrop-blur-md text-slate-100 shadow-lg">
+                <span className="font-body text-[12px] font-semibold">{focusLabel}</span>
+                <span className="font-mono text-[10px] text-[#38BDF8] tabular-nums">
+                  {focusLat.toFixed(2)}°N · {focusLng.toFixed(2)}°E
+                </span>
+              </div>
+            </div>
+          ) : null}
         </>
       )}
 

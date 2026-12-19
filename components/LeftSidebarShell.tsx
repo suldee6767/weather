@@ -378,16 +378,33 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 bg-white/40 dark:bg-white/[0.06] border border-white/40 dark:border-white/[0.1] rounded-xl px-3 py-2 focus-within:border-[#38BDF8]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (searchResults.length > 0) {
+                    handleChooseLocation(searchResults[0].soum.id);
+                  }
+                }}
+                role="search"
+                className="flex items-center gap-2 bg-white/40 dark:bg-white/[0.06] border border-white/40 dark:border-white/[0.1] rounded-xl px-3 py-2 focus-within:border-[#38BDF8]"
+              >
                 <Search className="w-4 h-4 text-light-on-surface-variant dark:text-slate-400 shrink-0" aria-hidden="true" />
                 <input
                   type="search"
                   value={sidebarSearch}
                   onChange={(e) => setSidebarSearch(e.target.value)}
-                  placeholder={lang === 'mn' ? 'Аймаг, сум хайх (жишээ: Хархорин)...' : 'Search aimag or soum...'}
+                  placeholder={lang === 'mn' ? 'Аймаг, сум хайх (жишээ: Хэнтий Дадал)...' : 'Search aimag or soum...'}
                   className="w-full bg-transparent border-none focus:outline-none font-body text-[13px] text-light-on-surface dark:text-slate-100 placeholder:text-light-on-surface-variant dark:placeholder:text-slate-500 p-0"
                 />
-              </div>
+              </form>
+
+              {sidebarSearch.trim().length > 0 && searchResults.length === 0 && (
+                <p className="font-body text-[12px] text-amber-500 px-1">
+                  {lang === 'mn'
+                    ? 'Тохирох аймаг, сум олдсонгүй.'
+                    : 'No matching aimag or soum found.'}
+                </p>
+              )}
 
               {searchResults.length > 0 && (
                 <div className="max-h-48 overflow-y-auto rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] p-1 flex flex-col gap-0.5">

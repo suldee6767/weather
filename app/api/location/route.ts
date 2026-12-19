@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
+    const timer = setTimeout(() => controller.abort(), 10000);
 
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${soum.lat}&longitude=${soum.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`;
     const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${soum.lat}&longitude=${soum.lon}&current=us_aqi,pm2_5,pm10,sulphur_dioxide,nitrogen_dioxide,carbon_monoxide&hourly=us_aqi&past_hours=24&forecast_hours=1`;
@@ -50,6 +50,19 @@ export async function GET(req: NextRequest) {
         ? await airRes.value.json()
         : undefined;
 
+    const hasRealWeather = typeof weatherJson?.current?.temperature_2m === 'number';
+    const hasRealAir = typeof airJson?.current?.us_aqi === 'number';
+
+    if (!hasRealWeather && cached) {
+      return NextResponse.json({ ...cached.data, cached: true });
+    }
+    if (!hasRealWeather) {
+      return NextResponse.json(
+        { error: 'Unable to fetch location weather right now' },
+        { status: 503 }
+      );
+    }
+
     const displayNameMn =
       soum.id === 'ub-sukhbaatar' ? 'Улаанбаатар' : `${soum.name_mn} · ${aimag.name_mn}`;
     const displayNameEn =
@@ -64,18 +77,22 @@ export async function GET(req: NextRequest) {
       fallback: CITY_WEATHER.ulaanbaatar,
     });
 
-    const air = toCityAirMetrics(airJson);
+    const air = hasRealAir
+      ? toCityAirMetrics(airJson)
+      : cached?.data.air ?? toCityAirMetrics(airJson);
     const hourlyTimes = airJson?.hourly?.time ?? [];
     const hourlyAqi = airJson?.hourly?.us_aqi ?? [];
-    const history = hourlyTimes
-      .map((at, idx) => {
-        const v = hourlyAqi[idx];
-        return {
-          at,
-          avgAqi: typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : air.aqi,
-        };
-      })
-      .slice(-24);
+    const history = hourlyTimes.length > 0
+      ? hourlyTimes
+          .map((at, idx) => {
+            const v = hourlyAqi[idx];
+            return {
+              at,
+              avgAqi: typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : air.aqi,
+            };
+          })
+          .slice(-24)
+      : cached?.data.history ?? [];
 
     const ubTimeStr = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Ulaanbaatar',
@@ -98,7 +115,9 @@ export async function GET(req: NextRequest) {
       cached: false,
     };
 
-    locationCache.set(soum.id, { data: payload, expiresAt: nowMs + CACHE_TTL_MS });
+    if (hasRealWeather && hasRealAir) {
+      locationCache.set(soum.id, { data: payload, expiresAt: nowMs + CACHE_TTL_MS });
+    }
     return NextResponse.json(payload);
   } catch {
     if (cached) {

@@ -489,33 +489,322 @@ export function getDefaultSoumForAimag(aimagId: AimagId): SoumLocation {
   return list.find((s) => s.isCenter) ?? list[0] ?? SOUM_LOCATIONS[0];
 }
 
+const FILLER_TOKENS = new Set([
+  'аймаг',
+  'аймгийн',
+  'сум',
+  'сумын',
+  'дүүрэг',
+  'дүүргийн',
+  'хот',
+  'хотын',
+  'aimag',
+  'soum',
+  'sum',
+  'district',
+  'city',
+  'province',
+]);
+
+const CYR_TO_LAT: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'yo',
+  ж: 'j',
+  з: 'z',
+  и: 'i',
+  й: 'i',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  ө: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ү: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sh',
+  ъ: '',
+  ы: 'i',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya',
+};
+
+function normalizeRaw(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/ө/g, 'о')
+    .replace(/ү/g, 'у')
+    .replace(/[().,/\\·•|–—-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toPhonetic(input: string): string {
+  let out = '';
+  for (const ch of input.toLowerCase()) {
+    out += CYR_TO_LAT[ch] ?? ch;
+  }
+  return out
+    .replace(/[öø]/g, 'o')
+    .replace(/[ü]/g, 'u')
+    .replace(/kh/g, 'h')
+    .replace(/zh/g, 'j')
+    .replace(/ye/g, 'e')
+    .replace(/y/g, 'i')
+    .replace(/w/g, 'v')
+    .replace(/q/g, 'k')
+    .replace(/aa+/g, 'a')
+    .replace(/ee+/g, 'e')
+    .replace(/ii+/g, 'i')
+    .replace(/oo+/g, 'o')
+    .replace(/uu+/g, 'u')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+// Looser vowel folding so Mongolian ö/ü typed as u/o (e.g. khuvsgul vs khovsgol, murun vs moron) still matches
+function toLoosePhonetic(phonetic: string): string {
+  return phonetic.replace(/u/g, 'o');
+}
+
+function tokenizeQuery(queryText: string): string[] {
+  const tokens = normalizeRaw(queryText).split(' ').filter(Boolean);
+  const meaningful = tokens.filter((t) => !FILLER_TOKENS.has(t));
+  return meaningful.length > 0 ? meaningful : tokens;
+}
+
 export function searchMongoliaLocations(queryText: string, limit = 14): {
   soum: SoumLocation;
   aimag: AimagSpec;
 }[] {
-  const q = queryText.trim().toLowerCase();
-  if (!q) return [];
+  const rawQ = normalizeRaw(queryText);
+  if (!rawQ) return [];
+  const tokens = tokenizeQuery(queryText);
+  if (tokens.length === 0) return [];
+  const tokenInfos = tokens.map((t) => {
+    const p = toPhonetic(t);
+    return { raw: t, p, lp: toLoosePhonetic(p) };
+  });
+  const fullPhon = toPhonetic(rawQ);
+
   const matches: { soum: SoumLocation; aimag: AimagSpec; score: number }[] = [];
 
   for (const soum of SOUM_LOCATIONS) {
     const aimag = getAimagById(soum.aimagId);
-    const mn = soum.name_mn.toLowerCase();
-    const en = soum.name_en.toLowerCase();
-    const aimagMn = aimag.name_mn.toLowerCase();
-    const aimagEn = aimag.name_en.toLowerCase();
+    const soumMn = normalizeRaw(soum.name_mn);
+    const soumEn = normalizeRaw(soum.name_en);
+    const aimagMn = normalizeRaw(aimag.name_mn);
+    const aimagEn = normalizeRaw(aimag.name_en);
+    const centerMn = normalizeRaw(aimag.centerName_mn);
+    const centerEn = normalizeRaw(aimag.centerName_en);
 
-    let score = 0;
-    if (mn === q || en === q) score = 100;
-    else if (mn.startsWith(q) || en.startsWith(q)) score = 80;
-    else if (aimagMn.startsWith(q) || aimagEn.startsWith(q)) score = soum.isCenter ? 75 : 40;
-    else if (mn.includes(q) || en.includes(q)) score = 60;
-    else if (aimagMn.includes(q) || aimagEn.includes(q)) score = soum.isCenter ? 50 : 20;
+    const soumWords = [
+      ...soumMn.split(' '),
+      ...soumEn.split(' '),
+    ].filter(Boolean);
+    const aimagWords = [
+      ...aimagMn.split(' '),
+      ...aimagEn.split(' '),
+    ].filter(Boolean);
+    const centerWords = [
+      ...centerMn.split(' '),
+      ...centerEn.split(' '),
+    ].filter(Boolean);
 
-    if (score > 0) {
-      matches.push({ soum, aimag, score: score + (soum.isCenter ? 5 : 0) });
+    const soumWordMeta = soumWords.map((w) => {
+      const p = toPhonetic(w);
+      return { raw: w, p, lp: toLoosePhonetic(p) };
+    });
+    const aimagWordMeta = aimagWords.map((w) => {
+      const p = toPhonetic(w);
+      return { raw: w, p, lp: toLoosePhonetic(p) };
+    });
+    const centerWordMeta = centerWords.map((w) => {
+      const p = toPhonetic(w);
+      return { raw: w, p, lp: toLoosePhonetic(p) };
+    });
+
+    const soumJoinedP = toPhonetic(soumMn);
+    const soumJoinedEnP = toPhonetic(soumEn);
+    const aimagJoinedP = toPhonetic(aimagMn);
+    const aimagJoinedEnP = toPhonetic(aimagEn);
+
+    // Every token must match at least one of soum, aimag, or aimag center
+    let allMatched = true;
+    let totalScore = 0;
+    let matchedSoumToken = false;
+    let matchedAimagToken = false;
+
+    for (const tk of tokenInfos) {
+      let bestTokenScore = 0;
+      let hitSoum = false;
+      let hitAimag = false;
+
+      // Exact / prefix / substring against soum words
+      for (const w of soumWordMeta) {
+        if (w.raw === tk.raw || (tk.p && w.p === tk.p)) {
+          if (100 > bestTokenScore) {
+            bestTokenScore = 100;
+            hitSoum = true;
+          }
+        } else if (tk.lp && w.lp === tk.lp) {
+          if (86 > bestTokenScore) {
+            bestTokenScore = 86;
+            hitSoum = true;
+          }
+        } else if (
+          w.raw.startsWith(tk.raw) ||
+          (tk.p.length >= 2 && w.p.startsWith(tk.p))
+        ) {
+          if (78 > bestTokenScore) {
+            bestTokenScore = 78;
+            hitSoum = true;
+          }
+        } else if (tk.lp.length >= 2 && w.lp.startsWith(tk.lp)) {
+          if (68 > bestTokenScore) {
+            bestTokenScore = 68;
+            hitSoum = true;
+          }
+        } else if (
+          w.raw.includes(tk.raw) ||
+          (tk.p.length >= 3 && w.p.includes(tk.p))
+        ) {
+          if (52 > bestTokenScore) {
+            bestTokenScore = 52;
+            hitSoum = true;
+          }
+        } else if (tk.lp.length >= 3 && w.lp.includes(tk.lp)) {
+          if (44 > bestTokenScore) {
+            bestTokenScore = 44;
+            hitSoum = true;
+          }
+        }
+      }
+
+      // Also check joined soum name (e.g. "bayanondor" matching "Баян-Өндөр")
+      if (
+        bestTokenScore < 95 &&
+        tk.p.length >= 3 &&
+        (soumJoinedP === tk.p || soumJoinedEnP === tk.p)
+      ) {
+        bestTokenScore = 95;
+        hitSoum = true;
+      } else if (
+        bestTokenScore < 72 &&
+        tk.p.length >= 3 &&
+        (soumJoinedP.startsWith(tk.p) || soumJoinedEnP.startsWith(tk.p))
+      ) {
+        bestTokenScore = 72;
+        hitSoum = true;
+      } else if (
+        bestTokenScore < 64 &&
+        tk.lp.length >= 3 &&
+        (toLoosePhonetic(soumJoinedP).includes(tk.lp) ||
+          toLoosePhonetic(soumJoinedEnP).includes(tk.lp))
+      ) {
+        bestTokenScore = 64;
+        hitSoum = true;
+      }
+
+      // Match against aimag name
+      for (const w of aimagWordMeta) {
+        let s = 0;
+        if (w.raw === tk.raw || (tk.p && w.p === tk.p)) s = 74;
+        else if (tk.lp && w.lp === tk.lp) s = 64;
+        else if (
+          w.raw.startsWith(tk.raw) ||
+          (tk.p.length >= 2 && w.p.startsWith(tk.p))
+        )
+          s = 58;
+        else if (tk.lp.length >= 2 && w.lp.startsWith(tk.lp)) s = 48;
+        else if (
+          w.raw.includes(tk.raw) ||
+          (tk.p.length >= 3 && w.p.includes(tk.p))
+        )
+          s = 36;
+        else if (tk.lp.length >= 3 && w.lp.includes(tk.lp)) s = 28;
+
+        if (s > 0) {
+          hitAimag = true;
+          if (s > bestTokenScore) bestTokenScore = s;
+        }
+      }
+
+      if (
+        tk.p.length >= 3 &&
+        (aimagJoinedP === tk.p || aimagJoinedEnP === tk.p)
+      ) {
+        hitAimag = true;
+        if (72 > bestTokenScore) bestTokenScore = 72;
+      } else if (
+        tk.lp.length >= 3 &&
+        (toLoosePhonetic(aimagJoinedP).startsWith(tk.lp) ||
+          toLoosePhonetic(aimagJoinedEnP).startsWith(tk.lp))
+      ) {
+        hitAimag = true;
+        if (56 > bestTokenScore) bestTokenScore = 56;
+      }
+
+      // Match against aimag center name (so "хэнтий өндөрхаан" / "хэрлэн чингис" finds aimag center)
+      if (soum.isCenter) {
+        for (const w of centerWordMeta) {
+          let s = 0;
+          if (w.raw === tk.raw || (tk.p && w.p === tk.p)) s = 90;
+          else if (tk.lp && w.lp === tk.lp) s = 80;
+          else if (
+            w.raw.startsWith(tk.raw) ||
+            (tk.p.length >= 2 && w.p.startsWith(tk.p))
+          )
+            s = 70;
+          else if (tk.lp.length >= 2 && w.lp.startsWith(tk.lp)) s = 60;
+          if (s > bestTokenScore) {
+            bestTokenScore = s;
+            hitSoum = true;
+          }
+        }
+      }
+
+      if (bestTokenScore === 0) {
+        allMatched = false;
+        break;
+      }
+      if (hitSoum) matchedSoumToken = true;
+      if (hitAimag) matchedAimagToken = true;
+      totalScore += bestTokenScore;
     }
+
+    if (!allMatched) continue;
+
+    let score = totalScore / tokenInfos.length;
+    if (matchedSoumToken && matchedAimagToken) score += 35;
+    if (
+      soumMn === rawQ ||
+      soumEn === rawQ ||
+      (fullPhon && (soumJoinedP === fullPhon || soumJoinedEnP === fullPhon))
+    ) {
+      score += 40;
+    }
+    if (soum.isCenter) score += matchedSoumToken ? 5 : 22;
+
+    matches.push({ soum, aimag, score });
   }
 
   matches.sort((a, b) => b.score - a.score);
   return matches.slice(0, limit).map(({ soum, aimag }) => ({ soum, aimag }));
 }
+

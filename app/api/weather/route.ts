@@ -25,7 +25,7 @@ export async function GET() {
     const lats = AIMAGS.map((a) => a.lat).join(',');
     const lons = AIMAGS.map((a) => a.lon).join(',');
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
+    const timer = setTimeout(() => controller.abort(), 10000);
 
     const res = await fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,dew_point_2m,is_day&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=Asia%2FUlaanbaatar&forecast_days=7`,
@@ -37,8 +37,12 @@ export async function GET() {
       const parsed = await res.json();
       const items: OpenMeteoForecastItem[] = Array.isArray(parsed) ? parsed : [parsed];
       const aimags = {} as Record<AimagId, LiveCityWeather>;
+      let validCount = 0;
 
       AIMAGS.forEach((spec, idx) => {
+        if (typeof items[idx]?.current?.temperature_2m === 'number') {
+          validCount += 1;
+        }
         const fallbackBase =
           spec.id === 'darkhan-uul'
             ? CITY_WEATHER.darkhan
@@ -74,7 +78,9 @@ export async function GET() {
         },
       };
 
-      cachedWeather = { cities, aimags, expiresAt: nowMs + CACHE_TTL_MS };
+      if (validCount === AIMAGS.length) {
+        cachedWeather = { cities, aimags, expiresAt: nowMs + CACHE_TTL_MS };
+      }
       return NextResponse.json({ cached: false, cities, aimags });
     }
   } catch {

@@ -34,6 +34,7 @@ import {
   getSoumById,
   searchMongoliaLocations,
 } from '@/lib/mongolia-locations';
+import { formatCoords } from '@/lib/weather-utils';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
 import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
 import { AiInsightCard } from '@/components/AiInsightCard';
@@ -230,26 +231,48 @@ export function WeatherRadarDashboard() {
   const activeSoum = getSoumById(activeLocationId);
   const baseCity = CITY_WEATHER[activeCity];
   const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
-  const fallbackWeather = aimagWeatherData?.[activeAimagId] ?? weatherData?.[activeCity];
+  const fallbackWeather = aimagWeatherData?.[activeAimagId] ?? (activeAimagId === 'ulaanbaatar' ? weatherData?.ulaanbaatar : undefined);
+  const resolvedNameMn =
+    activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+      ? `${activeSoum.name_mn} · ${activeAimag.name_mn}`
+      : activeAimag.name_mn;
+  const resolvedNameEn =
+    activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+      ? `${activeSoum.name_en} · ${activeAimag.name_en}`
+      : activeAimag.name_en;
+  const resolvedCoords = formatCoords(
+    activeSoum?.lat ?? activeAimag.lat,
+    activeSoum?.lon ?? activeAimag.lon,
+    activeSoum?.isCenter ? activeAimag.elev : activeSoum?.elev
+  );
   const city = matchedDetail
-    ? { ...baseCity, ...matchedDetail.weather }
+    ? {
+        ...baseCity,
+        ...matchedDetail.weather,
+        name_mn: resolvedNameMn,
+        name_en: resolvedNameEn,
+      }
     : fallbackWeather
     ? {
         ...baseCity,
         ...fallbackWeather,
-        name_mn:
-          activeSoum && activeSoum.id !== 'ub-sukhbaatar'
-            ? `${activeSoum.name_mn} · ${activeAimag.name_mn}`
-            : activeAimag.name_mn,
-        name_en:
-          activeSoum && activeSoum.id !== 'ub-sukhbaatar'
-            ? `${activeSoum.name_en} · ${activeAimag.name_en}`
-            : activeAimag.name_en,
+        name_mn: resolvedNameMn,
+        name_en: resolvedNameEn,
+        coords: resolvedCoords,
       }
-    : baseCity;
+    : {
+        ...baseCity,
+        name_mn: resolvedNameMn,
+        name_en: resolvedNameEn,
+        coords: resolvedCoords,
+      };
 
   const liveAir =
-    matchedDetail?.air ?? airData?.aimags?.[activeAimagId] ?? airData?.cities?.[activeCity];
+    matchedDetail?.air ??
+    airData?.aimags?.[activeAimagId] ??
+    (activeAimagId === 'ulaanbaatar' || activeAimagId === 'darkhan-uul' || activeAimagId === 'orkhon'
+      ? airData?.cities?.[activeCity]
+      : undefined);
   const displayAqi = liveAir?.aqi ?? city.aqi;
   const displayAqiLevel = liveAir
     ? lang === 'mn'
@@ -375,6 +398,10 @@ export function WeatherRadarDashboard() {
       ? lang === 'mn'
         ? 'Нийслэл · Туулын хөндий'
         : 'Capital · Tuul Valley'
+      : activeSoum && !activeSoum.isCenter
+      ? lang === 'mn'
+        ? `${activeAimag.name_mn} аймаг`
+        : `${activeAimag.name_en} Aimag`
       : lang === 'mn'
       ? `${activeAimag.name_mn} · ${activeAimag.centerName_mn}`
       : `${activeAimag.name_en} · ${activeAimag.centerName_en}`;
@@ -1178,7 +1205,7 @@ export function WeatherRadarDashboard() {
 
             <div className="relative rounded-xl overflow-hidden border border-light-outline-variant dark:border-white/[0.08] h-64 sm:h-80">
               <RadarMapVisual
-                alt={lang === 'mn' ? 'Улаанбаатар хотын цаг уурын радарын зураг' : 'Ulaanbaatar live weather radar map'}
+                alt={lang === 'mn' ? `${city.name_mn} цаг уурын радарын зураг` : `${city.name_en} live weather radar map`}
                 className="w-full h-64 sm:h-80 object-cover block"
                 layer={radarLayer}
                 timelineIndex={timelineIdx}

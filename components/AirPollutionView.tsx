@@ -52,12 +52,13 @@ export function AirPollutionView() {
       : fallbackAimagWeather.cond_en
     : null;
 
-  const avgAqi = activeAir?.aqi ?? airData?.avgAqi ?? null;
+  const isUB = activeAimagId === 'ulaanbaatar';
+  const avgAqi = activeAir?.aqi ?? (isUB ? airData?.avgAqi ?? null : null);
   const levelLabel = activeAir
     ? lang === 'mn'
       ? activeAir.level
       : activeAir.level_en
-    : airData
+    : isUB && airData
     ? lang === 'mn'
       ? airData.level
       : airData.level_en
@@ -73,7 +74,9 @@ export function AirPollutionView() {
         no2: activeAir.no2,
         co: activeAir.co,
       }
-    : airData?.pollutants ?? {
+    : isUB && airData?.pollutants
+    ? airData.pollutants
+    : {
         pm25: 0,
         pm10: 0,
         so2: 0,
@@ -280,17 +283,32 @@ export function AirPollutionView() {
               </div>
 
               <div className="relative w-72">
-                <div className="flex items-center gap-2 bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-full px-3 py-1.5 focus-within:border-light-primary">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (soumSearchMatches.length > 0) {
+                      selectLocation(soumSearchMatches[0].soum.id);
+                      setSoumQuery('');
+                    }
+                  }}
+                  role="search"
+                  className="flex items-center gap-2 bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-full px-3 py-1.5 focus-within:border-light-primary"
+                >
                   <Search className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true" />
                   <input
                     type="search"
                     value={soumQuery}
                     onChange={(e) => setSoumQuery(e.target.value)}
                     aria-label={lang === 'mn' ? 'Сум, аймаг хайх' : 'Search soum or aimag'}
-                    placeholder={lang === 'mn' ? 'Сум, аймаг хайх...' : 'Search soum or aimag...'}
+                    placeholder={lang === 'mn' ? 'Сум, аймаг хайх (жишээ: Хэнтий Дадал)...' : 'Search soum or aimag...'}
                     className="w-full bg-transparent border-none focus:outline-none font-body text-[13px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant p-0"
                   />
-                </div>
+                </form>
+                {soumQuery.trim().length > 0 && soumSearchMatches.length === 0 && (
+                  <p className="mt-1 px-2 font-body text-[11px] text-amber-500">
+                    {lang === 'mn' ? 'Тохирох аймаг, сум олдсонгүй.' : 'No matching location found.'}
+                  </p>
+                )}
                 {soumSearchMatches.length > 0 && (
                   <div className="absolute right-0 mt-1.5 w-full max-h-64 overflow-y-auto rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-1.5 z-30 flex flex-col gap-0.5">
                     {soumSearchMatches.map(({ soum, aimag }) => (
