@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  LocateFixed,
   ShieldAlert,
   AirVent,
   Droplets,
 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
 import { ATMOSPHERIC_STATIONS, AtmosphericStation } from '@/lib/tenger-data';
+import { formatDistance } from '@/lib/geo-utils';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
 import { AiInsightCard } from '@/components/AiInsightCard';
 
@@ -25,13 +27,27 @@ export function AtmosphericView() {
     weatherData,
     selectedStationUid,
     selectStationUid,
+    gpsActive,
+    gpsLocating,
+    gpsError,
+    locateUser,
+    nearestStation,
+    locationDetail,
   } = useTenger();
 
-  const [selectedKey, setSelectedKey] = useState<AtmosphericStation['key']>('bayanzurkh');
+  const [selectedKey, setSelectedKey] = useState<AtmosphericStation['key'] | null>(null);
   const [mobileCleanMode, setMobileCleanMode] = useState<boolean>(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>('today');
 
   const ubWeather = weatherData?.ulaanbaatar;
+  const activeTempC =
+    gpsActive && locationDetail?.isGps
+      ? locationDetail.weather.tempC
+      : ubWeather?.tempC ?? -24;
+  const activeWindMs =
+    gpsActive && locationDetail?.isGps
+      ? locationDetail.weather.windSpeed
+      : ubWeather?.windSpeed ?? 2;
 
   const liveStationsList = ATMOSPHERIC_STATIONS.map((base) => {
     const matchId =
@@ -42,8 +58,8 @@ export function AtmosphericView() {
         : base.key;
     const liveMatch = airData?.stations?.find((s) => s.id === matchId);
     const nextTime = airData?.updatedAt ?? ubWeather?.time ?? base.time;
-    const nextTemp = ubWeather?.tempC ?? base.tempC;
-    const nextWind = ubWeather?.windSpeed ?? base.windMs;
+    const nextTemp = activeTempC ?? base.tempC;
+    const nextWind = activeWindMs ?? base.windMs;
     if (!liveMatch) {
       return {
         ...base,
@@ -66,26 +82,87 @@ export function AtmosphericView() {
     };
   });
 
-  const station =
-    liveStationsList.find((s) => s.key === selectedKey) ?? liveStationsList[0];
+  // Resolve exact live AirStationReading when GPS is active or a real station is selected
+  const activeLiveReading =
+    (gpsActive && nearestStation ? nearestStation.station : null) ??
+    airData?.stations?.find(
+      (s) =>
+        selectedStationUid &&
+        (String(s.uid ?? s.id) === selectedStationUid || s.id === selectedStationUid)
+    ) ??
+    null;
+
+  const fallbackPresetStation =
+    (selectedKey ? liveStationsList.find((s) => s.key === selectedKey) : undefined) ??
+    liveStationsList[0];
+
+  const station = activeLiveReading
+    ? (() => {
+        const pct = Math.max(6, Math.min(94, Math.round((activeLiveReading.aqi / 320) * 100)));
+        const high = activeLiveReading.aqi > 150;
+        const mod = activeLiveReading.aqi > 100;
+        return {
+          ...fallbackPresetStation,
+          name_mn: activeLiveReading.name,
+          name_en: activeLiveReading.name_en,
+          aqi: activeLiveReading.aqi,
+          pm25: activeLiveReading.pm25,
+          status_mn: activeLiveReading.level,
+          status_en: activeLiveReading.level_en,
+          tempC: activeTempC,
+          windMs: activeWindMs,
+          time: airData?.updatedAt ?? ubWeather?.time ?? fallbackPresetStation.time,
+          dotLeft: `${pct}%`,
+          advice_mn: high
+            ? 'Гадаа удаан байхаас зайлсхийж, KN95 маск зүүнэ үү'
+            : mod
+            ? 'Эмзэг бүлгийнхэн гадуур гарахдаа маск зүүх нь зүйтэй'
+            : 'Агаарын чанар харьцангуй хэвийн, салхилахад тохиромжтой',
+          advice_en: high
+            ? 'Limit outdoor exposure and wear a KN95 mask'
+            : mod
+            ? 'Sensitive groups should wear a mask outdoors'
+            : 'Air quality is relatively fair for outdoor activity',
+          adviceSub_mn:
+            gpsActive && nearestStation && String(nearestStation.station.uid ?? nearestStation.station.id) === String(activeLiveReading.uid ?? activeLiveReading.id)
+              ? `Таны байршлаас ${formatDistance(nearestStation.distanceKm, 'mn')} зайтай станц${activeLiveReading.source ? ` · ${activeLiveReading.source}` : ''}`
+              : activeLiveReading.source
+              ? `Эх сурвалж: ${activeLiveReading.source}`
+              : fallbackPresetStation.adviceSub_mn,
+          adviceSub_en:
+            gpsActive && nearestStation && String(nearestStation.station.uid ?? nearestStation.station.id) === String(activeLiveReading.uid ?? activeLiveReading.id)
+              ? `${formatDistance(nearestStation.distanceKm, 'en')} from your location${activeLiveReading.source ? ` · ${activeLiveReading.source}` : ''}`
+              : activeLiveReading.source
+              ? `Source: ${activeLiveReading.source}`
+              : fallbackPresetStation.adviceSub_en,
+        };
+      })()
+    : fallbackPresetStation;
 
   const desktopBgStyle =
     !liveWeatherBg && theme === 'light' && !bgGradient
       ? { background: station.bgLight }
       : undefined;
 
-  const mobileDisplayStation = mobileCleanMode
-    ? liveStationsList[4] // Zaisan
-    : station;
+  const mobileDisplayStation =
+    !gpsActive && mobileCleanMode
+      ? liveStationsList[4] // Zaisan (only when user explicitly toggles Clean/Smog without GPS)
+      : station;
 
   const mobileBgStyle =
     !liveWeatherBg && theme === 'light' && !bgGradient
       ? {
-          background: mobileCleanMode
-            ? 'linear-gradient(170deg, #cbe7fb 0%, #a5d4f7 50%, #c1c8f2 100%)'
-            : station.bgLight,
+          background:
+            !gpsActive && mobileCleanMode
+              ? 'linear-gradient(170deg, #cbe7fb 0%, #a5d4f7 50%, #c1c8f2 100%)'
+              : station.bgLight,
         }
       : undefined;
+
+  const isNearestShown =
+    Boolean(gpsActive && nearestStation && activeLiveReading) &&
+    String(nearestStation!.station.uid ?? nearestStation!.station.id) ===
+      String(activeLiveReading!.uid ?? activeLiveReading!.id);
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] lg:min-h-screen flex flex-col">
@@ -102,7 +179,7 @@ export function AtmosphericView() {
 
           <div className="flex flex-col gap-gutter-xs" role="listbox" aria-label={lang === 'mn' ? 'Станцууд' : 'Stations'}>
             {liveStationsList.map((s) => {
-              const isActive = s.key === selectedKey;
+              const isActive = !activeLiveReading && s.key === station.key;
               return (
                 <button
                   key={s.key}
@@ -147,7 +224,7 @@ export function AtmosphericView() {
 
         {/* Main Atmospheric Content */}
         <motion.main
-          key={station.key}
+          key={`${station.name_en}-${isNearestShown ? 'gps' : 'sel'}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2 }}
@@ -155,13 +232,36 @@ export function AtmosphericView() {
         >
           {/* Top Hero Readout */}
           <section className="flex flex-col gap-gutter-md">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
-                {lang === 'mn'
-                  ? `${station.name_mn.toUpperCase()} • ${station.time} ШИНЭЧИЛСЭН`
-                  : `${station.name_en.toUpperCase()} • UPDATED ${station.time}`}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
+                  {lang === 'mn'
+                    ? `${station.name_mn.toUpperCase()} • ${station.time} ШИНЭЧИЛСЭН`
+                    : `${station.name_en.toUpperCase()} • UPDATED ${station.time}`}
+                </span>
+                {isNearestShown && nearestStation && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-500/20 dark:bg-[#38BDF8]/20 border border-sky-500/40 font-mono text-[11px] font-semibold text-light-primary dark:text-[#38BDF8]">
+                    {lang === 'mn' ? 'Хамгийн ойр' : 'Nearest'} · {formatDistance(nearestStation.distanceKm, lang)}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={locateUser}
+                disabled={gpsLocating}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-body text-[12px] font-semibold border cursor-pointer disabled:opacity-50 transition-colors ${
+                  gpsActive
+                    ? 'bg-sky-500/20 dark:bg-[#38BDF8]/20 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
+                    : 'bg-white/25 dark:bg-white/[0.06] border-white/40 dark:border-white/[0.12] text-light-on-surface dark:text-slate-100'
+                }`}
+              >
+                <LocateFixed className={`w-3.5 h-3.5 ${gpsLocating ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span>{lang === 'mn' ? 'Миний байршил' : 'My Location'}</span>
+              </button>
             </div>
+            {gpsError && (
+              <p className="font-body text-[12px] text-amber-600 dark:text-amber-400">{gpsError}</p>
+            )}
 
             <div className="flex flex-col gap-gutter-xs">
               <h1 className="font-headline text-[64px] leading-[68px] tracking-tight text-light-on-surface dark:text-dark-on-surface tabular-nums font-normal">
@@ -302,20 +402,37 @@ export function AtmosphericView() {
 
       {/* ==================== MOBILE VIEW (< lg) ==================== */}
       <div className="flex lg:hidden flex-col justify-between min-h-[calc(100vh-3.5rem)] flex-1 w-full rounded-2xl overflow-x-clip" style={mobileBgStyle}>
-        {/* Top Metadata & Clean/Smoggy Quick Switcher */}
+        {/* Top Metadata & GPS / Clean Switcher */}
         <header className="px-4 sm:px-gutter-lg pt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider min-w-0 truncate">
             {lang === 'mn'
               ? `${mobileDisplayStation.name_mn.toUpperCase()} • ${mobileDisplayStation.time}`
               : `${mobileDisplayStation.name_en.toUpperCase()} • ${mobileDisplayStation.time}`}
           </span>
-          <button
-            type="button"
-            onClick={() => setMobileCleanMode((v) => !v)}
-            className="px-3 py-1.5 min-h-[36px] rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {lang === 'mn' ? 'Цэвэр / Утаатай' : 'Clean / Smog'}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={locateUser}
+              disabled={gpsLocating}
+              aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+                gpsActive
+                  ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
+                  : 'bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
+              }`}
+            >
+              <LocateFixed className={`w-4 h-4 ${gpsLocating ? 'animate-spin' : ''}`} aria-hidden="true" />
+            </button>
+            {!gpsActive && (
+              <button
+                type="button"
+                onClick={() => setMobileCleanMode((v) => !v)}
+                className="px-3 py-1.5 min-h-[36px] rounded-full bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border border-light-outline-variant/50 dark:border-dark-outline-variant font-body text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {lang === 'mn' ? 'Цэвэр / Утаатай' : 'Clean / Smog'}
+              </button>
+            )}
+          </div>
         </header>
 
         {/* Tab 1: Өнөөдөр */}
@@ -381,19 +498,39 @@ export function AtmosphericView() {
               />
             </div>
             <AiInsightCard />
-            <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
-              <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
-                {lang === 'mn' ? 'Хамгийн цэвэр' : 'Cleanest'}
-              </span>
-              <div className="flex justify-between font-body text-[14px]">
-                <span>{lang === 'mn' ? 'Зайсан' : 'Zaisan'}</span>
-                <span className="font-mono tabular-nums">{liveStationsList[4].aqi}</span>
+            {gpsActive && nearestStation ? (
+              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
+                  {lang === 'mn' ? 'Таны хамгийн ойрын станц' : 'Nearest Station'}
+                </span>
+                <div className="flex items-center justify-between gap-2 font-body text-[14px]">
+                  <span className="truncate font-semibold">
+                    {lang === 'mn' ? nearestStation.station.name : nearestStation.station.name_en}
+                  </span>
+                  <span className="font-mono tabular-nums shrink-0 font-semibold">
+                    {nearestStation.station.aqi} AQI
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 font-mono text-[12px] text-light-on-surface-variant">
+                  <span>{formatDistance(nearestStation.distanceKm, lang)}</span>
+                  <span>{nearestStation.station.source ?? 'WAQI'}</span>
+                </div>
               </div>
-              <div className="flex justify-between font-body text-[14px]">
-                <span>{lang === 'mn' ? 'Хан-Уул' : 'Khan-Uul'}</span>
-                <span className="font-mono tabular-nums">{liveStationsList[3].aqi}</span>
+            ) : (
+              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span className="font-body text-[12px] text-light-on-surface-variant uppercase">
+                  {lang === 'mn' ? 'Хамгийн цэвэр' : 'Cleanest'}
+                </span>
+                <div className="flex justify-between font-body text-[14px]">
+                  <span>{lang === 'mn' ? 'Зайсан' : 'Zaisan'}</span>
+                  <span className="font-mono tabular-nums">{liveStationsList[4].aqi}</span>
+                </div>
+                <div className="flex justify-between font-body text-[14px]">
+                  <span>{lang === 'mn' ? 'Хан-Уул' : 'Khan-Uul'}</span>
+                  <span className="font-mono tabular-nums">{liveStationsList[3].aqi}</span>
+                </div>
               </div>
-            </div>
+            )}
           </main>
         )}
 

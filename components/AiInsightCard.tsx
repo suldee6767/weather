@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { LocateFixed, Sparkles, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
-import type { AirStationReading } from '@/lib/tenger-data';
+import { formatDistance } from '@/lib/geo-utils';
 
 interface InsightPayload {
   key: string;
@@ -18,49 +18,28 @@ interface InsightPayload {
   cached: boolean;
 }
 
-const FALLBACK_COORDS: Record<string, { lat: number; lon: number }> = {
-  bayankhoshuu: { lat: 47.955, lon: 106.822 },
-  sukhbaatar: { lat: 47.919, lon: 106.917 },
-  amgalan: { lat: 47.905, lon: 107.015 },
-  baruun4zam: { lat: 47.918, lon: 106.89 },
-  khanuul: { lat: 47.899, lon: 106.876 },
-  zaisan: { lat: 47.882, lon: 106.912 },
-};
-
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function getStationCoords(s: AirStationReading): { lat: number; lon: number } | null {
-  if (typeof s.lat === 'number' && typeof s.lon === 'number') {
-    return { lat: s.lat, lon: s.lon };
-  }
-  const key = (s.id || s.uid || '').toLowerCase();
-  return FALLBACK_COORDS[key] ?? null;
-}
-
 export function AiInsightCard({ compact = false }: { compact?: boolean }) {
-  const { lang, airData, selectedStationUid, selectStationUid } = useTenger();
+  const {
+    lang,
+    airData,
+    selectedStationUid,
+    selectStationUid,
+    gpsActive,
+    gpsLocating,
+    gpsError,
+    locateUser,
+    nearestStation,
+  } = useTenger();
   const stations = airData?.stations ?? [];
 
   const activeUid =
     selectedStationUid ??
+    (nearestStation ? String(nearestStation.station.uid ?? nearestStation.station.id) : null) ??
     (stations[0] ? String(stations[0].uid ?? stations[0].id) : null);
 
   const [insight, setInsight] = useState<InsightPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [locating, setLocating] = useState<boolean>(false);
-  const [gpsError, setGpsError] = useState<string | null>(null);
 
   const fetchInsight = useCallback(
     async (stationUid: string, isCancelled?: () => boolean) => {
@@ -107,63 +86,18 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
     };
   }, [activeUid, fetchInsight]);
 
-  const handleMyLocation = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGpsError(
-        lang === 'mn'
-          ? 'Таны төхөөрөмж байршил тодорхойлохыг дэмжихгүй байна.'
-          : 'Geolocation is not supported by your browser.'
-      );
-      return;
-    }
-    if (stations.length === 0) return;
-
-    setLocating(true);
-    setGpsError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        // Use coordinates transiently in memory only — never persist location
-        const userLat = pos.coords.latitude;
-        const userLon = pos.coords.longitude;
-
-        let nearestUid: string | null = null;
-        let minDist = Infinity;
-
-        for (const s of stations) {
-          const coords = getStationCoords(s);
-          if (!coords) continue;
-          const dist = haversineKm(userLat, userLon, coords.lat, coords.lon);
-          if (dist < minDist) {
-            minDist = dist;
-            nearestUid = String(s.uid ?? s.id);
-          }
-        }
-
-        if (!nearestUid && stations[0]) {
-          nearestUid = String(stations[0].uid ?? stations[0].id);
-        }
-
-        setLocating(false);
-        if (nearestUid) {
-          selectStationUid(nearestUid);
-        }
-      },
-      () => {
-        setLocating(false);
-        setGpsError(
-          lang === 'mn'
-            ? 'Байршлын зөвшөөрөл олгогдоогүй тул газрын зургаас станцаа сонгоно уу.'
-            : 'Location permission denied. Please select a station on the map.'
-        );
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
-    );
-  };
-
   const activeStation = stations.find(
     (s) => String(s.uid ?? s.id) === activeUid || s.id === activeUid
   );
+  const isNearestActive =
+    Boolean(gpsActive && nearestStation && activeStation) &&
+    String(nearestStation!.station.uid ?? nearestStation!.station.id) ===
+      String(activeStation!.uid ?? activeStation!.id);
+
+  const distanceText =
+    isNearestActive && nearestStation
+      ? formatDistance(nearestStation.distanceKm, lang)
+      : null;
 
   const badgeToneClass =
     insight && insight.aqi > 150
@@ -183,15 +117,27 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
             <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
               {lang === 'mn' ? 'AI зөвлөгөө' : 'AI Air Insight'}
             </h2>
-            <p className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 truncate tabular-nums">
-              {insight
-                ? `${insight.stationName} · ${insight.aqi} AQI`
-                : activeStation
-                ? `${lang === 'mn' ? activeStation.name : activeStation.name_en} · ${activeStation.aqi} AQI`
-                : lang === 'mn'
-                ? 'Станц сонгох эсвэл байршлаар хайна уу'
-                : 'Select a station or use your location'}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <p className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 truncate tabular-nums">
+                {insight
+                  ? `${insight.stationName} · ${insight.aqi} AQI`
+                  : activeStation
+                  ? `${lang === 'mn' ? activeStation.name : activeStation.name_en} · ${activeStation.aqi} AQI`
+                  : lang === 'mn'
+                  ? 'Станц сонгох эсвэл байршлаар хайна уу'
+                  : 'Select a station or use your location'}
+              </p>
+              {distanceText && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-500/20 dark:bg-[#38BDF8]/20 border border-sky-500/35 dark:border-[#38BDF8]/35 font-mono text-[10px] font-semibold text-light-primary dark:text-[#38BDF8] tabular-nums shrink-0">
+                  {distanceText}
+                </span>
+              )}
+              {activeStation?.source && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/25 dark:bg-white/[0.08] border border-white/30 dark:border-white/[0.12] font-mono text-[10px] text-light-on-surface-variant dark:text-slate-300 shrink-0">
+                  {activeStation.source}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -216,21 +162,37 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
 
           <button
             type="button"
-            onClick={handleMyLocation}
-            disabled={locating || stations.length === 0}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-opacity duration-150 whitespace-nowrap shrink-0"
+            onClick={locateUser}
+            disabled={gpsLocating}
+            className={`w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-colors duration-150 whitespace-nowrap shrink-0 border ${
+              gpsActive
+                ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 text-light-primary dark:text-[#38BDF8] border-sky-500/60 dark:border-[#38BDF8]/60'
+                : 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] border-transparent'
+            }`}
           >
             <LocateFixed
-              className={`w-3.5 h-3.5 shrink-0 ${locating ? 'animate-spin' : ''}`}
+              className={`w-3.5 h-3.5 shrink-0 ${gpsLocating ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
-            <span>{locating ? (lang === 'mn' ? 'Тодорхойлж байна...' : 'Locating...') : (lang === 'mn' ? 'Миний байршил' : 'My Location')}</span>
+            <span>
+              {gpsLocating
+                ? lang === 'mn'
+                  ? 'Тодорхойлж байна...'
+                  : 'Locating...'
+                : gpsActive
+                ? lang === 'mn'
+                  ? 'Байршил идэвхтэй'
+                  : 'GPS Active'
+                : lang === 'mn'
+                ? 'Миний байршил'
+                : 'My Location'}
+            </span>
           </button>
         </div>
       </header>
 
       {gpsError && (
-        <p className="font-body text-[12px] text-amber-400">{gpsError}</p>
+        <p className="font-body text-[12px] text-amber-600 dark:text-amber-400">{gpsError}</p>
       )}
 
       {loading ? (

@@ -56,6 +56,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
     toggleLiveWeatherBg,
     weatherScene,
     mapsQuotaExceeded,
+    gpsActive,
   } = useTenger();
 
   const [aimagDrawerOpen, setAimagDrawerOpen] = useState(false);
@@ -162,17 +163,23 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
   };
 
   const activeTemp =
-    locationDetail?.locationId === activeLocationId
+    locationDetail &&
+    ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
       ? locationDetail.weather.tempC
       : aimagWeatherData?.[activeAimagId]?.tempC ?? -24;
 
-  const activeLocationLabel = currentSoum
+  const baseLocationLabel = currentSoum
     ? lang === 'mn'
       ? `${currentAimag.name_mn} · ${currentSoum.name_mn}`
       : `${currentAimag.name_en} · ${currentSoum.name_en}`
     : lang === 'mn'
     ? currentAimag.name_mn
     : currentAimag.name_en;
+  const activeLocationLabel = gpsActive
+    ? lang === 'mn'
+      ? `Таны байршил · ${currentSoum?.name_mn ?? currentAimag.name_mn}`
+      : `Your Location · ${currentSoum?.name_en ?? currentAimag.name_en}`
+    : baseLocationLabel;
 
   const activeRouteTitle =
     pathname === '/settings'

@@ -25,13 +25,19 @@ export function WeatherPortalView() {
     selectedStationUid,
     selectStationUid,
     weatherData,
+    gpsActive,
+    userCoords,
   } = useTenger();
 
   const isSimple = viewMode === 'simple';
   const liveStations = airData?.stations ?? [];
   const activeAimag = getAimagById(activeAimagId);
   const activeSoum = getSoumById(activeLocationId);
-  const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+  const matchedDetail =
+    locationDetail &&
+    ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
+      ? locationDetail
+      : null;
 
   const isUB = activeAimagId === 'ulaanbaatar';
   const cityAir =
@@ -58,17 +64,22 @@ export function WeatherPortalView() {
     matchedDetail?.weather ??
     aimagWeatherData?.[activeAimagId] ??
     (isUB ? weatherData?.ulaanbaatar : undefined);
-  const activeTitle = activeSoum
-    ? lang === 'mn'
-      ? activeSoum.id === 'ub-sukhbaatar'
-        ? activeAimag.name_mn
-        : `${activeSoum.name_mn} · ${activeAimag.name_mn}`
-      : activeSoum.id === 'ub-sukhbaatar'
-      ? activeAimag.name_en
-      : `${activeSoum.name_en} · ${activeAimag.name_en}`
-    : lang === 'mn'
-    ? activeAimag.name_mn
-    : activeAimag.name_en;
+  const activeTitle =
+    gpsActive && userCoords
+      ? lang === 'mn'
+        ? 'Таны одоогийн байршил'
+        : 'Your Current Location'
+      : activeSoum
+      ? lang === 'mn'
+        ? activeSoum.id === 'ub-sukhbaatar'
+          ? activeAimag.name_mn
+          : `${activeSoum.name_mn} · ${activeAimag.name_mn}`
+        : activeSoum.id === 'ub-sukhbaatar'
+        ? activeAimag.name_en
+        : `${activeSoum.name_en} · ${activeAimag.name_en}`
+      : lang === 'mn'
+      ? activeAimag.name_mn
+      : activeAimag.name_en;
 
   return (
     <div className="min-h-screen flex flex-col">

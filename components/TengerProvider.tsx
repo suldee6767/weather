@@ -33,6 +33,7 @@ import {
 } from '@/lib/firebase';
 import {
   AirApiResponse,
+  AirStationReading,
   CityKey,
   CityWeather,
   DEFAULT_DARK_BG,
@@ -46,6 +47,7 @@ import {
   getDefaultSoumForAimag,
   getSoumById,
 } from '@/lib/mongolia-locations';
+import { findNearestSoum, findNearestStation } from '@/lib/geo-utils';
 import { LeftSidebarShell } from '@/components/LeftSidebarShell';
 import { WeatherLiveBackground } from '@/components/WeatherLiveBackground';
 import {
@@ -102,6 +104,13 @@ interface TengerContextValue {
   refreshAirData: () => Promise<AirApiResponse | null>;
   selectedStationUid: string | null;
   selectStationUid: (uid: string) => void;
+  userCoords: { lat: number; lon: number; accuracy?: number } | null;
+  gpsActive: boolean;
+  gpsLocating: boolean;
+  gpsError: string | null;
+  locateUser: () => void;
+  clearGpsMode: () => void;
+  nearestStation: { station: AirStationReading; distanceKm: number } | null;
   weatherData: Record<CityKey, LiveCityWeather> | null;
   effectiveBackground: string;
   liveWeatherBg: boolean;
@@ -164,6 +173,10 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const [airLoading, setAirLoading] = useState<boolean>(false);
   const [airError, setAirError] = useState<string | null>(null);
   const [selectedStationUid, setSelectedStationUid] = useState<string | null>(null);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number; accuracy?: number } | null>(null);
+  const [gpsActive, setGpsActive] = useState<boolean>(false);
+  const [gpsLocating, setGpsLocating] = useState<boolean>(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
   const [weatherData, setWeatherData] = useState<Record<CityKey, LiveCityWeather> | null>(null);
   const [aimagWeatherData, setAimagWeatherData] = useState<Record<AimagId, LiveCityWeather> | null>(null);
   const [liveWeatherBg, setLiveWeatherBgState] = useState<boolean>(false);
@@ -402,16 +415,18 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Fetch live weather + air quality whenever activeLocationId changes (and every 10 min)
+  // Fetch live weather + air quality whenever activeLocationId OR exact GPS coordinates change (and every 10 min)
   useEffect(() => {
     let active = true;
+    const url =
+      gpsActive && userCoords
+        ? `/api/location?lat=${encodeURIComponent(userCoords.lat.toFixed(4))}&lon=${encodeURIComponent(userCoords.lon.toFixed(4))}`
+        : `/api/location?id=${encodeURIComponent(activeLocationId)}`;
 
     const loadLocationDetail = async () => {
       if (active) setLocationLoading(true);
       try {
-        const res = await fetch(`/api/location?id=${encodeURIComponent(activeLocationId)}`, {
-          cache: 'no-store',
-        });
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const data: LocationDetailResponse = await res.json();
         if (active) {
@@ -430,11 +445,20 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       active = false;
       clearInterval(id);
     };
-  }, [activeLocationId]);
+  }, [activeLocationId, gpsActive, userCoords]);
+
+  const clearGpsMode = useCallback(() => {
+    setGpsActive(false);
+    setUserCoords(null);
+    setGpsError(null);
+  }, []);
 
   const selectLocation = useCallback((locationId: string) => {
     const soum = getSoumById(locationId);
     if (!soum) return;
+    setGpsActive(false);
+    setUserCoords(null);
+    setGpsError(null);
     setActiveLocationId(soum.id);
     setActiveAimagId(soum.aimagId);
     setActiveCityState(
@@ -444,12 +468,18 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         ? 'erdenet'
         : 'ulaanbaatar'
     );
+    if (airData?.stations?.length) {
+      const hit = findNearestStation(soum.lat, soum.lon, airData.stations);
+      if (hit) {
+        setSelectedStationUid(String(hit.station.uid ?? hit.station.id));
+      }
+    }
     try {
       localStorage.setItem('tenger_location_id', soum.id);
     } catch {
       // ignore
     }
-  }, []);
+  }, [airData]);
 
   const selectAimag = useCallback(
     (aimagId: AimagId) => {
@@ -472,6 +502,81 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     const clean = uid.trim();
     if (clean) setSelectedStationUid(clean);
   }, []);
+
+  const locateUser = useCallback(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError(
+        lang === 'mn'
+          ? 'Таны төхөөрөмж байршил тодорхойлохыг дэмжихгүй байна.'
+          : 'Geolocation is not supported on this device.'
+      );
+      return;
+    }
+
+    setGpsLocating(true);
+    setGpsError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const accuracy = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : undefined;
+
+        const nearestSoumInfo = findNearestSoum(lat, lon);
+        setUserCoords({ lat, lon, accuracy });
+        setGpsActive(true);
+        setActiveLocationId(nearestSoumInfo.soum.id);
+        setActiveAimagId(nearestSoumInfo.aimag.id);
+        setActiveCityState(
+          nearestSoumInfo.aimag.id === 'darkhan-uul'
+            ? 'darkhan'
+            : nearestSoumInfo.aimag.id === 'orkhon'
+            ? 'erdenet'
+            : 'ulaanbaatar'
+        );
+
+        if (airData?.stations?.length) {
+          const hit = findNearestStation(lat, lon, airData.stations);
+          if (hit) {
+            setSelectedStationUid(String(hit.station.uid ?? hit.station.id));
+          }
+        }
+        setGpsLocating(false);
+      },
+      () => {
+        setGpsLocating(false);
+        setGpsError(
+          lang === 'mn'
+            ? 'Байршлын зөвшөөрөл олгогдоогүй тул газрын зургаас байршлаа сонгоно уу.'
+            : 'Location permission denied. Please choose your location manually.'
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  }, [lang, airData]);
+
+  // Resolve nearest station relative to exact GPS coords (or active soum coords)
+  const activeSoumForNearest = getSoumById(activeLocationId);
+  const nearestCoords =
+    gpsActive && userCoords
+      ? { lat: userCoords.lat, lon: userCoords.lon }
+      : activeSoumForNearest
+      ? { lat: activeSoumForNearest.lat, lon: activeSoumForNearest.lon }
+      : null;
+
+  const nearestStation =
+    nearestCoords && airData?.stations?.length
+      ? findNearestStation(nearestCoords.lat, nearestCoords.lon, airData.stations)
+      : null;
+
+  // Keep selectedStationUid snapped to nearest station whenever GPS activates and stations finish loading
+  useEffect(() => {
+    if (!gpsActive || !nearestStation) return;
+    const targetUid = String(nearestStation.station.uid ?? nearestStation.station.id);
+    if (selectedStationUid !== targetUid) {
+      Promise.resolve().then(() => setSelectedStationUid(targetUid));
+    }
+  }, [gpsActive, nearestStation, selectedStationUid]);
 
   const uid = user?.uid ?? null;
 
@@ -513,9 +618,13 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const refreshAirData = useCallback(async () => {
     setAirLoading(true);
     try {
+      const locUrl =
+        gpsActive && userCoords
+          ? `/api/location?lat=${encodeURIComponent(userCoords.lat.toFixed(4))}&lon=${encodeURIComponent(userCoords.lon.toFixed(4))}`
+          : `/api/location?id=${encodeURIComponent(activeLocationId)}`;
       const [airRes, locRes] = await Promise.all([
         fetch('/api/air', { cache: 'no-store' }),
-        fetch(`/api/location?id=${encodeURIComponent(activeLocationId)}`, { cache: 'no-store' }),
+        fetch(locUrl, { cache: 'no-store' }),
       ]);
       if (locRes.ok) {
         const locJson: LocationDetailResponse = await locRes.json();
@@ -535,7 +644,7 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setAirLoading(false);
     }
-  }, [activeLocationId]);
+  }, [activeLocationId, gpsActive, userCoords]);
 
   const syncPreferencesToFirestore = useCallback(
     async (overrides?: {
@@ -812,8 +921,14 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
   const effectiveBackground =
     bgGradient || (theme === 'dark' ? DEFAULT_DARK_BG : DEFAULT_LIGHT_BG);
 
+  const matchedLocationDetail =
+    locationDetail &&
+    ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
+      ? locationDetail
+      : null;
+
   const activeWeatherSource =
-    (locationDetail?.locationId === activeLocationId ? locationDetail.weather : null) ??
+    matchedLocationDetail?.weather ??
     aimagWeatherData?.[activeAimagId] ??
     weatherData?.[activeCity];
 
@@ -870,6 +985,13 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
         refreshAirData,
         selectedStationUid,
         selectStationUid,
+        userCoords,
+        gpsActive,
+        gpsLocating,
+        gpsError,
+        locateUser,
+        clearGpsMode,
+        nearestStation,
         weatherData,
         effectiveBackground,
         liveWeatherBg,

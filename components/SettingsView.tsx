@@ -44,6 +44,7 @@ export function SettingsView() {
     adminRecords,
     addAdminUid,
     removeAdminUid,
+    gpsActive,
   } = useTenger();
 
   const [stopCount, setStopCount] = useState<number>(2);
@@ -192,7 +193,11 @@ export function SettingsView() {
     try {
       const aimag = getAimagById(activeAimagId);
       const soum = getSoumById(activeLocationId);
-      const matched = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+      const matched =
+        locationDetail &&
+        ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
+          ? locationDetail
+          : null;
       const air = matched?.air ?? airData?.aimags?.[activeAimagId];
       const placeName =
         soum && soum.id !== 'ub-sukhbaatar'

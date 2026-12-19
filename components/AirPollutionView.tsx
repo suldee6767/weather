@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ShieldAlert, RefreshCw, Search, MapPin } from 'lucide-react';
+import { ShieldAlert, RefreshCw, Search, MapPin, LocateFixed } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
 import { AiInsightCard } from '@/components/AiInsightCard';
+import { formatDistance, haversineKm } from '@/lib/geo-utils';
 import {
   AIMAGS,
   AimagId,
@@ -30,15 +31,29 @@ export function AirPollutionView() {
     refreshAirData,
     selectedStationUid,
     selectStationUid,
+    userCoords,
+    gpsActive,
+    gpsLocating,
+    gpsError,
+    locateUser,
+    nearestStation,
   } = useTenger();
 
   const [soumQuery, setSoumQuery] = useState('');
 
   const activeAimag = getAimagById(activeAimagId);
   const activeSoum = getSoumById(activeLocationId);
-  const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+  const matchedDetail =
+    locationDetail &&
+    ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
+      ? locationDetail
+      : null;
   const fallbackAimagAir = airData?.aimags?.[activeAimagId];
   const fallbackAimagWeather = aimagWeatherData?.[activeAimagId];
+
+  const useNearestSensor = Boolean(
+    gpsActive && nearestStation && nearestStation.distanceKm <= 10
+  );
 
   const activeAir = matchedDetail?.air ?? fallbackAimagAir ?? null;
   const activeTempC = matchedDetail?.weather.tempC ?? fallbackAimagWeather?.tempC ?? null;
@@ -53,8 +68,14 @@ export function AirPollutionView() {
     : null;
 
   const isUB = activeAimagId === 'ulaanbaatar';
-  const avgAqi = activeAir?.aqi ?? (isUB ? airData?.avgAqi ?? null : null);
-  const levelLabel = activeAir
+  const avgAqi = useNearestSensor
+    ? nearestStation!.station.aqi
+    : activeAir?.aqi ?? (isUB ? airData?.avgAqi ?? null : null);
+  const levelLabel = useNearestSensor
+    ? lang === 'mn'
+      ? nearestStation!.station.level
+      : nearestStation!.station.level_en
+    : activeAir
     ? lang === 'mn'
       ? activeAir.level
       : activeAir.level_en
@@ -66,7 +87,7 @@ export function AirPollutionView() {
     ? 'Ачаалж байна...'
     : 'Loading...';
 
-  const pollutants = activeAir
+  const basePollutants = activeAir
     ? {
         pm25: activeAir.pm25,
         pm10: activeAir.pm10,
@@ -83,20 +104,48 @@ export function AirPollutionView() {
         no2: 0,
         co: 0,
       };
+  const pollutants = useNearestSensor
+    ? { ...basePollutants, pm25: nearestStation!.station.pm25 }
+    : basePollutants;
 
-  const stations = airData?.stations ?? [];
+  const sortedStations = useMemo(() => {
+    const list = airData?.stations ?? [];
+    if (!userCoords) {
+      return list.map((station) => ({ station, distanceKm: null as number | null }));
+    }
+    return list
+      .map((station) => ({
+        station,
+        distanceKm:
+          typeof station.lat === 'number' && typeof station.lon === 'number'
+            ? haversineKm(userCoords.lat, userCoords.lon, station.lat, station.lon)
+            : null,
+      }))
+      .sort((a, b) => {
+        if (a.distanceKm === null && b.distanceKm === null) return 0;
+        if (a.distanceKm === null) return 1;
+        if (b.distanceKm === null) return -1;
+        return a.distanceKm - b.distanceKm;
+      });
+  }, [airData?.stations, userCoords]);
+
   const cleanest3 = airData?.cleanest3 ?? [];
   const polluted3 = airData?.polluted3 ?? [];
   const history = (matchedDetail?.history?.length ? matchedDetail.history : airData?.history ?? []).slice(-24);
   const maxHistoryAqi = Math.max(...history.map((h) => h.avgAqi || 1), 150);
 
-  const activeLocationTitle = activeSoum
-    ? lang === 'mn'
-      ? `${activeAimag.name_mn} · ${activeSoum.name_mn}`
-      : `${activeAimag.name_en} · ${activeSoum.name_en}`
-    : lang === 'mn'
-    ? activeAimag.name_mn
-    : activeAimag.name_en;
+  const activeLocationTitle =
+    gpsActive && userCoords
+      ? lang === 'mn'
+        ? `Таны одоогийн байршил (${activeSoum?.name_mn ?? activeAimag.name_mn})`
+        : `Your Current Location (${activeSoum?.name_en ?? activeAimag.name_en})`
+      : activeSoum
+      ? lang === 'mn'
+        ? `${activeAimag.name_mn} · ${activeSoum.name_mn}`
+        : `${activeAimag.name_en} · ${activeSoum.name_en}`
+      : lang === 'mn'
+      ? activeAimag.name_mn
+      : activeAimag.name_en;
 
   const soumsInAimag = useMemo(() => getSoumsByAimag(activeAimagId), [activeAimagId]);
   const soumSearchMatches = useMemo(
@@ -136,6 +185,29 @@ export function AirPollutionView() {
                   ? 'Агаарын чанар харьцангуй хэвийн байна. Гадаа алхах болон өрөөгөө агааржуулахад тохиромжтой.'
                   : 'Air quality is moderate to fair. Suitable for normal outdoor activity and ventilation.'}
               </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={locateUser}
+                  disabled={gpsLocating}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-colors ${
+                    gpsActive
+                      ? 'bg-sky-500/20 dark:bg-[#38BDF8]/20 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
+                      : 'bg-white/25 dark:bg-white/[0.06] border-white/40 dark:border-white/[0.12] text-light-on-surface dark:text-slate-100'
+                  }`}
+                >
+                  <LocateFixed className={`w-3.5 h-3.5 ${gpsLocating ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>{gpsActive ? (lang === 'mn' ? 'GPS идэвхтэй' : 'GPS Active') : lang === 'mn' ? 'Миний байршил' : 'My Location'}</span>
+                </button>
+                {useNearestSensor && nearestStation && (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-white/25 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.1] font-mono text-[11px] text-light-on-surface dark:text-slate-200">
+                    {lang === 'mn' ? nearestStation.station.name : nearestStation.station.name_en} · {formatDistance(nearestStation.distanceKm, lang)}
+                  </span>
+                )}
+              </div>
+              {gpsError && (
+                <p className="font-body text-[12px] text-amber-600 dark:text-amber-400">{gpsError}</p>
+              )}
             </div>
 
             <div className="flex items-center gap-gutter-sm">
@@ -395,46 +467,75 @@ export function AirPollutionView() {
             </div>
           </section>
 
-          {/* UB Live Station Comparison */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-            {stations.map((station) => {
-              const badgeClass =
-                station.tone === 'error'
-                  ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
-                  : station.tone === 'tertiary'
-                  ? 'bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container'
-                  : 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container';
+          {/* Live Stations (Sorted by distance when GPS is active) */}
+          <section className="flex flex-col gap-gutter-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-headline text-[18px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                {lang === 'mn'
+                  ? `Бүх идэвхтэй станцууд (${sortedStations.length})`
+                  : `All Active Stations (${sortedStations.length})`}
+              </h2>
+              {gpsActive && userCoords && (
+                <span className="font-mono text-[12px] text-light-primary dark:text-[#38BDF8]">
+                  {lang === 'mn' ? 'Хамгийн ойроос эхлэн эрэмбэлэв' : 'Sorted by nearest distance'}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+              {sortedStations.map(({ station, distanceKm }, idx) => {
+                const badgeClass =
+                  station.tone === 'error'
+                    ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
+                    : station.tone === 'tertiary'
+                    ? 'bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container'
+                    : 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container';
 
-              const stUid = String(station.uid ?? station.id);
-              const isSelected = selectedStationUid === stUid || selectedStationUid === station.id;
-              return (
-                <button
-                  key={station.id}
-                  type="button"
-                  onClick={() => selectStationUid(stUid)}
-                  className={`text-left backdrop-blur-md border rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-150 ${
-                    isSelected
-                      ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
-                      : 'bg-white/22 dark:bg-[#0D1524]/25 border-white/35 dark:border-white/[0.1] hover:bg-white/30 dark:hover:bg-white/[0.08]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-gutter-xs w-full">
-                    <h2 className="font-body text-[16px] font-semibold truncate">
-                      {lang === 'mn' ? station.name : station.name_en}
-                    </h2>
-                    <span className={`px-gutter-sm py-gutter-xs rounded-full font-mono text-[12px] shrink-0 ${badgeClass}`}>
-                      {lang === 'mn' ? station.level : station.level_en}
-                    </span>
-                  </div>
-                  <p className="font-headline text-[28px] leading-[34px] font-semibold tabular-nums">
-                    {station.aqi} AQI
-                  </p>
-                  <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    PM2.5: {station.pm25.toFixed(1)} мкг/м³
-                  </p>
-                </button>
-              );
-            })}
+                const stUid = String(station.uid ?? station.id);
+                const isSelected = selectedStationUid === stUid || selectedStationUid === station.id;
+                const isNearest = Boolean(gpsActive && idx === 0 && distanceKm !== null);
+                return (
+                  <button
+                    key={stUid}
+                    type="button"
+                    onClick={() => selectStationUid(stUid)}
+                    className={`text-left backdrop-blur-md border rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-150 ${
+                      isSelected
+                        ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
+                        : 'bg-white/22 dark:bg-[#0D1524]/25 border-white/35 dark:border-white/[0.1] hover:bg-white/30 dark:hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-gutter-xs w-full">
+                      <h3 className="font-body text-[16px] font-semibold truncate">
+                        {lang === 'mn' ? station.name : station.name_en}
+                      </h3>
+                      <span className={`px-gutter-sm py-gutter-xs rounded-full font-mono text-[12px] shrink-0 ${badgeClass}`}>
+                        {lang === 'mn' ? station.level : station.level_en}
+                      </span>
+                    </div>
+                    <p className="font-headline text-[28px] leading-[34px] font-semibold tabular-nums">
+                      {station.aqi} AQI
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                      <span className="font-body text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        PM2.5: {station.pm25.toFixed(1)} мкг/м³
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {distanceKm !== null && (
+                          <span className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold ${isNearest ? 'bg-sky-500/25 text-light-primary dark:text-[#38BDF8]' : 'bg-white/20 dark:bg-white/[0.08] text-light-on-surface-variant dark:text-slate-300'}`}>
+                            {isNearest ? `${lang === 'mn' ? 'Ойр' : 'Near'} · ` : ''}{formatDistance(distanceKm, lang)}
+                          </span>
+                        )}
+                        {station.source && (
+                          <span className="px-1.5 py-0.5 rounded bg-white/20 dark:bg-white/[0.08] font-mono text-[10px] text-light-on-surface-variant dark:text-slate-300">
+                            {station.source}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </section>
         </motion.main>
       </div>
@@ -455,6 +556,19 @@ export function AirPollutionView() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                disabled={gpsLocating}
+                onClick={locateUser}
+                aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
+                className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+                  gpsActive
+                    ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
+                    : 'bg-light-surface-container-lowest/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant'
+                }`}
+              >
+                <LocateFixed className={`w-4 h-4 ${gpsLocating ? 'animate-spin' : ''}`} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
                 disabled={airLoading || locationLoading}
                 onClick={() => refreshAirData()}
                 aria-label={lang === 'mn' ? 'Шинэчлэх' : 'Refresh'}
@@ -462,9 +576,11 @@ export function AirPollutionView() {
               >
                 <RefreshCw className={`w-4 h-4 ${airLoading || locationLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
               </button>
-              <ShieldAlert className="w-7 h-7 sm:w-8 sm:h-8 text-warning shrink-0" aria-hidden="true" />
             </div>
           </section>
+          {gpsError && (
+            <p className="px-1 font-body text-[12px] text-amber-600 dark:text-amber-400">{gpsError}</p>
+          )}
 
           <AiInsightCard />
 

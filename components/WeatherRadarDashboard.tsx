@@ -14,6 +14,7 @@ import {
   CloudSun,
   Droplets,
   Gauge,
+  LocateFixed,
   Pause,
   Play,
   Radar,
@@ -34,6 +35,7 @@ import {
   getSoumById,
   searchMongoliaLocations,
 } from '@/lib/mongolia-locations';
+import { formatDistance } from '@/lib/geo-utils';
 import { formatCoords } from '@/lib/weather-utils';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
 import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
@@ -214,6 +216,12 @@ export function WeatherRadarDashboard() {
     selectedStationUid,
     selectStationUid,
     weatherData,
+    userCoords,
+    gpsActive,
+    gpsLocating,
+    gpsError,
+    locateUser,
+    nearestStation,
   } = useTenger();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -230,19 +238,27 @@ export function WeatherRadarDashboard() {
   const activeAimag = getAimagById(activeAimagId);
   const activeSoum = getSoumById(activeLocationId);
   const baseCity = CITY_WEATHER[activeCity];
-  const matchedDetail = locationDetail?.locationId === activeLocationId ? locationDetail : null;
+  const matchedDetail =
+    locationDetail &&
+    ((gpsActive && locationDetail.isGps) || locationDetail.locationId === activeLocationId)
+      ? locationDetail
+      : null;
   const fallbackWeather = aimagWeatherData?.[activeAimagId] ?? (activeAimagId === 'ulaanbaatar' ? weatherData?.ulaanbaatar : undefined);
   const resolvedNameMn =
-    activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+    gpsActive && userCoords
+      ? 'Таны одоогийн байршил'
+      : activeSoum && activeSoum.id !== 'ub-sukhbaatar'
       ? `${activeSoum.name_mn} · ${activeAimag.name_mn}`
       : activeAimag.name_mn;
   const resolvedNameEn =
-    activeSoum && activeSoum.id !== 'ub-sukhbaatar'
+    gpsActive && userCoords
+      ? 'Your Current Location'
+      : activeSoum && activeSoum.id !== 'ub-sukhbaatar'
       ? `${activeSoum.name_en} · ${activeAimag.name_en}`
       : activeAimag.name_en;
   const resolvedCoords = formatCoords(
-    activeSoum?.lat ?? activeAimag.lat,
-    activeSoum?.lon ?? activeAimag.lon,
+    gpsActive && userCoords ? userCoords.lat : activeSoum?.lat ?? activeAimag.lat,
+    gpsActive && userCoords ? userCoords.lon : activeSoum?.lon ?? activeAimag.lon,
     activeSoum?.isCenter ? activeAimag.elev : activeSoum?.elev
   );
   const city = matchedDetail
@@ -251,6 +267,7 @@ export function WeatherRadarDashboard() {
         ...matchedDetail.weather,
         name_mn: resolvedNameMn,
         name_en: resolvedNameEn,
+        ...(gpsActive && userCoords ? { coords: resolvedCoords } : {}),
       }
     : fallbackWeather
     ? {
@@ -267,21 +284,31 @@ export function WeatherRadarDashboard() {
         coords: resolvedCoords,
       };
 
+  const useNearestSensor = Boolean(
+    gpsActive && nearestStation && nearestStation.distanceKm <= 10
+  );
+
   const liveAir =
     matchedDetail?.air ??
     airData?.aimags?.[activeAimagId] ??
     (activeAimagId === 'ulaanbaatar' || activeAimagId === 'darkhan-uul' || activeAimagId === 'orkhon'
       ? airData?.cities?.[activeCity]
       : undefined);
-  const displayAqi = liveAir?.aqi ?? city.aqi;
-  const displayAqiLevel = liveAir
+  const displayAqi = useNearestSensor
+    ? nearestStation!.station.aqi
+    : liveAir?.aqi ?? city.aqi;
+  const displayAqiLevel = useNearestSensor
+    ? lang === 'mn'
+      ? nearestStation!.station.level
+      : nearestStation!.station.level_en
+    : liveAir
     ? lang === 'mn'
       ? liveAir.level
       : liveAir.level_en
     : lang === 'mn'
     ? city.aqiLevel_mn
     : city.aqiLevel_en;
-  const displayPm25 = liveAir?.pm25 ?? city.pm25;
+  const displayPm25 = useNearestSensor ? nearestStation!.station.pm25 : liveAir?.pm25 ?? city.pm25;
   const displayPm10 = liveAir?.pm10 ?? city.pm10;
   const displaySo2 = liveAir?.so2 ?? city.so2;
   const displayNo2 = liveAir?.no2 ?? city.no2;
@@ -394,7 +421,11 @@ export function WeatherRadarDashboard() {
     : (selectedHourSlot?.windDirShort_en ?? 'E');
 
   const subtitleLabel =
-    activeAimag.id === 'ulaanbaatar'
+    gpsActive && userCoords
+      ? lang === 'mn'
+        ? `${activeSoum?.name_mn ?? activeAimag.name_mn} · ${activeAimag.name_mn}`
+        : `${activeSoum?.name_en ?? activeAimag.name_en} · ${activeAimag.name_en}`
+      : activeAimag.id === 'ulaanbaatar'
       ? lang === 'mn'
         ? 'Нийслэл · Туулын хөндий'
         : 'Capital · Tuul Valley'
@@ -407,7 +438,9 @@ export function WeatherRadarDashboard() {
       : `${activeAimag.name_en} · ${activeAimag.centerName_en}`;
 
   const valleyFeatureLabel =
-    activeAimag.id === 'ulaanbaatar'
+    gpsActive && nearestStation
+      ? `${lang === 'mn' ? nearestStation.station.name : nearestStation.station.name_en} · ${formatDistance(nearestStation.distanceKm, lang)}`
+      : activeAimag.id === 'ulaanbaatar'
       ? lang === 'mn'
         ? 'Богд хааны хөндий'
         : 'Bogd Khan Valley'
@@ -566,6 +599,33 @@ export function WeatherRadarDashboard() {
           <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            disabled={gpsLocating}
+            onClick={locateUser}
+            aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
+            title={lang === 'mn' ? 'Одоогийн байршлаа тогтоох' : 'Use my current GPS location'}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl backdrop-blur-md border font-body text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+              gpsActive
+                ? 'bg-sky-500/20 dark:bg-[#38BDF8]/20 border-[#38BDF8] text-light-primary dark:text-[#38BDF8]'
+                : 'bg-white/25 dark:bg-[#0D1524]/30 border-white/40 dark:border-white/[0.12] text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40'
+            }`}
+          >
+            <LocateFixed
+              className={`w-3.5 h-3.5 shrink-0 ${gpsLocating ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">
+              {gpsLocating
+                ? lang === 'mn'
+                  ? 'Хайж байна...'
+                  : 'Locating...'
+                : lang === 'mn'
+                ? 'Миний байршил'
+                : 'My Location'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setViewMode(viewMode === 'full' ? 'simple' : 'full')}
             className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] font-body text-[12px] font-medium text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40 transition-colors cursor-pointer whitespace-nowrap"
           >
@@ -593,6 +653,11 @@ export function WeatherRadarDashboard() {
           </div>
         </div>
       </header>
+      {gpsError && (
+        <p className="px-3 md:px-0 -mt-1 pb-2 font-body text-[12px] text-amber-600 dark:text-amber-400">
+          {gpsError}
+        </p>
+      )}
 
       {/* ==================== SIMPLE MODE VIEW ==================== */}
       {viewMode === 'simple' ? (
@@ -967,6 +1032,16 @@ export function WeatherRadarDashboard() {
                         PM2.5 · {displayPm25} µg/m³
                       </span>
                     </div>
+                    {useNearestSensor && nearestStation && (
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-light-primary dark:text-[#38BDF8] truncate">
+                        <span className="truncate">
+                          {lang === 'mn' ? nearestStation.station.name : nearestStation.station.name_en}
+                        </span>
+                        <span className="shrink-0">
+                          {formatDistance(nearestStation.distanceKm, lang)}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="flex items-end gap-1 pt-1">
                       <div className="flex-1 h-4 flex items-end gap-1" aria-hidden="true">

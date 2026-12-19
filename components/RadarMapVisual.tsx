@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import {
   APIProvider,
   AdvancedMarker,
@@ -12,10 +11,11 @@ import {
   useAdvancedMarkerRef,
   useMap,
 } from '@vis.gl/react-google-maps';
-import radarMapImg from '@/src/assets/images/ulaanbaatar_radar_map_1796528413052.jpg';
+import { LocateFixed, Minus, Plus } from 'lucide-react';
 import type { AirStationReading, RadarLayer } from '@/lib/tenger-data';
 import { useTenger } from '@/components/TengerProvider';
 import { getAimagById, getSoumById } from '@/lib/mongolia-locations';
+import { InteractiveTileMap } from '@/components/InteractiveTileMap';
 
 interface RadarMapVisualProps {
   alt: string;
@@ -29,13 +29,6 @@ interface RadarMapVisualProps {
   focusCoords?: { lat: number; lng: number; label?: string } | null;
 }
 
-const LAYER_OVERLAYS: Record<RadarLayer, string> = {
-  precip: 'from-sky-500/20 via-cyan-400/10 to-blue-700/25',
-  aqi: 'from-amber-500/25 via-orange-500/15 to-rose-600/25',
-  wind: 'from-teal-500/20 via-emerald-400/10 to-slate-700/20',
-  temp: 'from-orange-400/20 via-amber-300/10 to-indigo-600/25',
-};
-
 const FALLBACK_COORDS: Record<string, { lat: number; lon: number }> = {
   bayankhoshuu: { lat: 47.955, lon: 106.822 },
   sukhbaatar: { lat: 47.919, lon: 106.917 },
@@ -44,10 +37,6 @@ const FALLBACK_COORDS: Record<string, { lat: number; lon: number }> = {
   khanuul: { lat: 47.899, lon: 106.876 },
   zaisan: { lat: 47.882, lon: 106.912 },
 };
-
-function clamp(min: number, max: number, val: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 function resolveStationLatLng(
   station: AirStationReading
@@ -67,27 +56,11 @@ function resolveStationLatLng(
   return null;
 }
 
-function projectToMapPercent(station: AirStationReading, index: number): { top: number; left: number } {
-  const coords = resolveStationLatLng(station);
-  if (coords) {
-    const left = clamp(12, 88, ((coords.lng - 106.78) / 0.27) * 100);
-    const top = clamp(16, 78, ((47.97 - coords.lat) / 0.11) * 100);
-    return { top, left };
-  }
-
-  const cols = 3;
-  const col = index % cols;
-  const row = Math.floor(index / cols);
-  return {
-    top: clamp(18, 76, 24 + row * 26),
-    left: clamp(16, 84, 22 + col * 28),
-  };
-}
-
 interface StationMarkerProps {
   station: AirStationReading;
   position: { lat: number; lng: number };
   isSelected: boolean;
+  dimmed: boolean;
   isInfoOpen: boolean;
   lang: 'mn' | 'en';
   onOpen: (uid: string) => void;
@@ -98,6 +71,7 @@ function StationAdvancedMarker({
   station,
   position,
   isSelected,
+  dimmed,
   isInfoOpen,
   lang,
   onOpen,
@@ -113,14 +87,18 @@ function StationAdvancedMarker({
       ? 'bg-red-600 text-white border-red-200'
       : station.aqi > 100
       ? 'bg-amber-600 text-white border-amber-200'
-      : 'bg-sky-700 text-white border-sky-200';
+      : station.aqi > 50
+      ? 'bg-sky-700 text-white border-sky-200'
+      : 'bg-emerald-600 text-white border-emerald-200';
 
   const pillDot =
     station.aqi > 150
       ? 'bg-red-600'
       : station.aqi > 100
       ? 'bg-amber-600'
-      : 'bg-sky-700';
+      : station.aqi > 50
+      ? 'bg-sky-700'
+      : 'bg-emerald-600';
 
   return (
     <>
@@ -128,12 +106,16 @@ function StationAdvancedMarker({
         ref={markerRef}
         position={position}
         title={`${label} — ${station.aqi} AQI`}
-        zIndex={isSelected || isInfoOpen ? 40 : 10}
+        zIndex={isSelected || isInfoOpen ? 40 : dimmed ? 5 : 15}
         onClick={() => onOpen(uid)}
       >
         <div
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono text-[11px] font-semibold tabular-nums shadow-md transition-transform duration-150 cursor-pointer ${badgeBg} ${
-            isSelected ? 'scale-110 ring-2 ring-white' : 'hover:scale-105 opacity-95'
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono text-[11px] font-semibold tabular-nums shadow-md transition-all duration-150 cursor-pointer ${badgeBg} ${
+            isSelected
+              ? 'scale-110 ring-2 ring-white'
+              : dimmed
+              ? 'opacity-40 scale-90 hover:opacity-100'
+              : 'hover:scale-105 opacity-95'
           }`}
         >
           <span>{station.aqi}</span>
@@ -162,8 +144,11 @@ function StationAdvancedMarker({
               <span>{levelLabel}</span>
               <span className="font-mono tabular-nums">PM2.5: {station.pm25}</span>
             </div>
-            <div className="text-[10px] font-mono text-slate-500 tabular-nums">
-              {position.lat.toFixed(3)}°N, {position.lng.toFixed(3)}°E
+            <div className="text-[10px] font-mono text-slate-500 tabular-nums flex items-center justify-between gap-2">
+              <span>
+                {position.lat.toFixed(3)}°N, {position.lng.toFixed(3)}°E
+              </span>
+              {station.source && <span className="uppercase">{station.source}</span>}
             </div>
           </div>
         </InfoWindow>
@@ -180,6 +165,7 @@ function MapCameraSync({
   stationLat,
   stationLng,
   selectedStationUid,
+  gpsActive,
 }: {
   mapId: string;
   focusLat: number;
@@ -188,14 +174,15 @@ function MapCameraSync({
   stationLat: number | null;
   stationLng: number | null;
   selectedStationUid: string | null | undefined;
+  gpsActive: boolean;
 }) {
   const map = useMap(mapId);
-  const lastFocusRef = useRef<string>(`${focusLat.toFixed(4)},${focusLng.toFixed(4)}`);
+  const lastFocusRef = useRef<string>(`${focusLat.toFixed(4)},${focusLng.toFixed(4)},${focusZoom}`);
   const lastStationRef = useRef<string | null | undefined>(selectedStationUid);
 
   useEffect(() => {
     if (!map) return;
-    const key = `${focusLat.toFixed(4)},${focusLng.toFixed(4)}`;
+    const key = `${focusLat.toFixed(4)},${focusLng.toFixed(4)},${focusZoom}`;
     if (key !== lastFocusRef.current) {
       lastFocusRef.current = key;
       map.panTo({ lat: focusLat, lng: focusLng });
@@ -204,7 +191,7 @@ function MapCameraSync({
   }, [map, focusLat, focusLng, focusZoom]);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || gpsActive) return;
     if (
       selectedStationUid &&
       selectedStationUid !== lastStationRef.current &&
@@ -216,16 +203,72 @@ function MapCameraSync({
     } else {
       lastStationRef.current = selectedStationUid;
     }
-  }, [map, selectedStationUid, stationLat, stationLng]);
+  }, [map, selectedStationUid, stationLat, stationLng, gpsActive]);
 
   return null;
 }
 
+function GoogleZoomControls({
+  mapId,
+  lang,
+  gpsActive,
+  locating,
+  onLocate,
+}: {
+  mapId: string;
+  lang: 'mn' | 'en';
+  gpsActive: boolean;
+  locating: boolean;
+  onLocate: () => void;
+}) {
+  const map = useMap(mapId);
+
+  const handleZoom = (delta: number) => {
+    if (!map) return;
+    const current = map.getZoom() ?? 11;
+    map.setZoom(Math.max(4, Math.min(18, current + delta)));
+  };
+
+  return (
+    <div className="absolute bottom-7 right-3 z-20 flex flex-col gap-1.5">
+      <button
+        type="button"
+        onClick={onLocate}
+        disabled={locating}
+        aria-label={lang === 'mn' ? 'Миний байршил руу очих' : 'Locate me'}
+        title={lang === 'mn' ? 'Миний байршил' : 'My location'}
+        className="w-10 h-10 rounded-xl bg-white/95 dark:bg-[#0E1626]/95 backdrop-blur-md border border-slate-300/80 dark:border-white/[0.15] text-slate-800 dark:text-slate-100 shadow-lg flex items-center justify-center cursor-pointer active:scale-95 transition-transform disabled:opacity-60"
+      >
+        <LocateFixed
+          className={`w-4 h-4 ${gpsActive ? 'text-[#2563EB] dark:text-[#38BDF8]' : ''} ${locating ? 'animate-spin' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      <div className="flex flex-col rounded-xl overflow-hidden bg-white/95 dark:bg-[#0E1626]/95 backdrop-blur-md border border-slate-300/80 dark:border-white/[0.15] shadow-lg divide-y divide-slate-200 dark:divide-white/[0.1]">
+        <button
+          type="button"
+          onClick={() => handleZoom(1)}
+          aria-label={lang === 'mn' ? 'Томруулах' : 'Zoom in'}
+          className="w-10 h-10 text-slate-800 dark:text-slate-100 flex items-center justify-center cursor-pointer active:bg-slate-200/70 dark:active:bg-white/10"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleZoom(-1)}
+          aria-label={lang === 'mn' ? 'Жижигрүүлэх' : 'Zoom out'}
+          className="w-10 h-10 text-slate-800 dark:text-slate-100 flex items-center justify-center cursor-pointer active:bg-slate-200/70 dark:active:bg-white/10"
+        >
+          <Minus className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function RadarMapVisual({
   alt,
-  className = 'w-full h-80 object-cover block',
   layer = 'precip',
-  timelineIndex = 1,
   stations,
   selectedStationUid,
   onSelectStation,
@@ -240,9 +283,12 @@ export function RadarMapVisual({
     activeLocationId,
     liveWeatherBg,
     weatherScene,
+    userCoords,
+    gpsActive,
+    gpsLocating,
+    locateUser,
   } = useTenger();
 
-  const [failed, setFailed] = useState(false);
   const [mapLoadError, setMapLoadError] = useState(false);
   const [mapMode, setMapMode] = useState<'roadmap' | 'hybrid' | 'radar'>('roadmap');
   const [openInfoUid, setOpenInfoUid] = useState<string | null>(null);
@@ -255,18 +301,32 @@ export function RadarMapVisual({
   const activeAimag = getAimagById(activeAimagId);
   const activeSoum = getSoumById(activeLocationId);
 
-  const focusLat = focusCoords?.lat ?? activeSoum?.lat ?? activeAimag.lat ?? 47.918;
-  const focusLng = focusCoords?.lng ?? activeSoum?.lon ?? activeAimag.lon ?? 106.917;
+  const focusLat =
+    focusCoords?.lat ??
+    (gpsActive && userCoords ? userCoords.lat : undefined) ??
+    activeSoum?.lat ??
+    activeAimag.lat ??
+    47.918;
+  const focusLng =
+    focusCoords?.lng ??
+    (gpsActive && userCoords ? userCoords.lon : undefined) ??
+    activeSoum?.lon ??
+    activeAimag.lon ??
+    106.917;
   const focusLabel =
     focusCoords?.label ??
-    (activeSoum
+    (gpsActive
+      ? lang === 'mn'
+        ? 'Таны байршил'
+        : 'Your location'
+      : activeSoum
       ? lang === 'mn'
         ? activeSoum.name_mn
         : activeSoum.name_en
       : lang === 'mn'
       ? activeAimag.name_mn
       : activeAimag.name_en);
-  const focusZoom = activeAimagId === 'ulaanbaatar' ? 11 : 10;
+  const focusZoom = gpsActive ? 14 : activeAimagId === 'ulaanbaatar' ? 12 : 10;
 
   const isDarkMap =
     theme === 'dark' ||
@@ -298,15 +358,13 @@ export function RadarMapVisual({
   const canRenderGoogleMaps =
     Boolean(mapsApiKey) && !mapsQuotaExceeded && !mapLoadError && mapMode !== 'radar';
 
-  const shiftX = (timelineIndex - 1) * 4;
-
   const handleStationClick = (uid: string) => {
     onSelectStation?.(uid);
     setOpenInfoUid((prev) => (prev === uid ? null : uid));
   };
 
   return (
-    <div className="relative w-full h-full min-h-48 overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container">
+    <div className="relative w-full h-full min-h-48 overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container touch-none">
       {canRenderGoogleMaps && mapsApiKey ? (
         <APIProvider
           apiKey={mapsApiKey}
@@ -323,11 +381,11 @@ export function RadarMapVisual({
             defaultZoom={focusZoom}
             mapTypeId={mapMode === 'hybrid' ? 'hybrid' : 'roadmap'}
             colorScheme={isDarkMap ? ColorScheme.DARK : ColorScheme.LIGHT}
-            gestureHandling="cooperative"
+            gestureHandling="greedy"
             streetViewControl={false}
             mapTypeControl={false}
             fullscreenControl={true}
-            zoomControl={true}
+            zoomControl={false}
             className="w-full h-full min-h-48"
           >
             <MapCameraSync
@@ -338,9 +396,23 @@ export function RadarMapVisual({
               stationLat={selectedStationPos?.lat ?? null}
               stationLng={selectedStationPos?.lng ?? null}
               selectedStationUid={selectedStationUid}
+              gpsActive={gpsActive}
             />
 
-            {activeAimagId !== 'ulaanbaatar' && (
+            {gpsActive && userCoords && (
+              <AdvancedMarker
+                position={{ lat: userCoords.lat, lng: userCoords.lon }}
+                title={lang === 'mn' ? 'Таны одоогийн байршил' : 'Your current location'}
+                zIndex={50}
+              >
+                <div className="relative flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-sky-400/35 animate-ping absolute" />
+                  <span className="w-4 h-4 rounded-full bg-[#2563EB] border-2 border-white shadow-lg relative" />
+                </div>
+              </AdvancedMarker>
+            )}
+
+            {!gpsActive && activeAimagId !== 'ulaanbaatar' && (
               <AdvancedMarker
                 position={{ lat: focusLat, lng: focusLng }}
                 title={focusLabel}
@@ -363,6 +435,7 @@ export function RadarMapVisual({
                   station={station}
                   position={position}
                   isSelected={isSelected}
+                  dimmed={gpsActive && !isSelected}
                   isInfoOpen={openInfoUid === uid}
                   lang={lang}
                   onOpen={handleStationClick}
@@ -371,91 +444,41 @@ export function RadarMapVisual({
               );
             })}
           </GoogleMap>
+          <GoogleZoomControls
+            mapId={mapInstanceId}
+            lang={lang}
+            gpsActive={gpsActive}
+            locating={gpsLocating}
+            onLocate={locateUser}
+          />
         </APIProvider>
       ) : (
-        <>
-          {!failed ? (
-            <Image
-              src={radarMapImg}
-              alt={alt}
-              className={`${className} transition-transform duration-300 ease-out`}
-              style={{ transform: `scale(1.04) translateX(${shiftX}px)` }}
-              referrerPolicy="no-referrer"
-              priority
-              onError={() => setFailed(true)}
-            />
-          ) : (
-            <div className="w-full h-full min-h-48 flex items-center justify-center bg-gradient-to-br from-slate-200 to-slate-400 dark:from-slate-800 dark:to-slate-900 text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-sm">
-              {alt}
-            </div>
-          )}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${LAYER_OVERLAYS[layer]} transition-colors duration-200`}
-          />
-
-          {activeAimagId === 'ulaanbaatar' && onSelectStation && stations && stations.length > 0 ? (
-            <div className="absolute inset-0">
-              {stations.map((s, idx) => {
-                const uid = String(s.uid ?? s.id);
-                const isSelected = selectedStationUid === uid || selectedStationUid === s.id;
-                const pos = projectToMapPercent(s, idx);
-                const toneClass =
-                  s.aqi > 150
-                    ? 'bg-light-error text-light-on-error'
-                    : s.aqi > 100
-                    ? 'bg-light-tertiary text-light-on-tertiary'
-                    : 'bg-light-secondary text-light-on-secondary';
-                const label = lang === 'mn' ? s.name : s.name_en;
-
-                return (
-                  <button
-                    key={uid}
-                    type="button"
-                    onClick={() => onSelectStation(uid)}
-                    title={`${label} — ${s.aqi} AQI`}
-                    aria-label={`${label} — ${s.aqi} AQI`}
-                    aria-pressed={isSelected}
-                    style={{
-                      top: `${pos.top}%`,
-                      left: `${pos.left}%`,
-                      transform: 'translate(-50%, -50%)',
-                    }}
-                    className={`absolute inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums cursor-pointer transition-all duration-150 ${toneClass} ${
-                      isSelected
-                        ? 'ring-2 ring-white dark:ring-slate-100 scale-110 shadow-md z-10'
-                        : 'opacity-90 hover:opacity-100 hover:scale-105 shadow-sm'
-                    }`}
-                  >
-                    <span>{s.aqi}</span>
-                    {isSelected && (
-                      <span className="font-body text-[10px] font-medium max-w-24 truncate">
-                        {label}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ) : activeAimagId !== 'ulaanbaatar' ? (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="inline-flex flex-col items-center gap-1 px-3 py-2 rounded-xl bg-[#0E1420]/85 border border-[#38BDF8]/45 backdrop-blur-md text-slate-100 shadow-lg">
-                <span className="font-body text-[12px] font-semibold">{focusLabel}</span>
-                <span className="font-mono text-[10px] text-[#38BDF8] tabular-nums">
-                  {focusLat.toFixed(2)}°N · {focusLng.toFixed(2)}°E
-                </span>
-              </div>
-            </div>
-          ) : null}
-        </>
+        <InteractiveTileMap
+          centerLat={focusLat}
+          centerLng={focusLng}
+          defaultZoom={focusZoom}
+          isDark={isDarkMap}
+          layer={layer}
+          lang={lang}
+          stations={stationMarkers}
+          selectedStationUid={selectedStationUid}
+          onSelectStation={onSelectStation}
+          focusLabel={focusLabel}
+          showFocusPin={activeAimagId !== 'ulaanbaatar'}
+          userCoords={userCoords ? { lat: userCoords.lat, lng: userCoords.lon } : null}
+          gpsActive={gpsActive}
+          onLocate={locateUser}
+          locating={gpsLocating}
+          alt={alt}
+        />
       )}
 
-      {/* Map Layer / Mode Switcher (positioned top-right clear of Google Maps bottom attribution) */}
+      {/* Map Layer / Mode Switcher */}
       {Boolean(mapsApiKey) && !mapsQuotaExceeded && !mapLoadError && (
         <div
           role="group"
           aria-label={lang === 'mn' ? 'Газрын зургийн горим' : 'Map mode'}
-          className="absolute top-3 right-14 z-10 inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-low/90 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
+          className="absolute top-3 right-14 z-20 inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-low/90 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant shadow-sm"
         >
           {(
             [

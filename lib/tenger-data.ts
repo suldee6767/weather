@@ -369,6 +369,7 @@ export interface AirStationReading {
   tone: 'error' | 'tertiary' | 'secondary';
   lat?: number;
   lon?: number;
+  source?: 'WAQI' | 'Open-Meteo' | 'Cache';
 }
 
 export interface CityAirMetrics {
@@ -425,6 +426,9 @@ export interface LocationDetailResponse {
   history: { at: string; avgAqi: number }[];
   updatedAt: string;
   cached: boolean;
+  lat?: number;
+  lon?: number;
+  isGps?: boolean;
 }
 
 export interface ClothingAdviceInput {
