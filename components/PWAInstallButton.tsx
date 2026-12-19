@@ -130,6 +130,7 @@ export function PWAInstallButton({ variant = 'mobile-header' }: PWAInstallButton
           className="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-xl bg-sky-500/25 dark:bg-[#38BDF8]/20 border border-sky-500/40 dark:border-[#38BDF8]/40 text-light-primary dark:text-[#38BDF8] font-body text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span className="sm:hidden">{shortLabel}</span>
           <span className="hidden sm:inline">{label}</span>
         </button>
       )}
