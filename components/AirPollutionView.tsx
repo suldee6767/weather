@@ -40,6 +40,7 @@ export function AirPollutionView() {
   } = useTenger();
 
   const [soumQuery, setSoumQuery] = useState('');
+  const [mobileSection, setMobileSection] = useState<'overview' | 'stations' | 'aimags'>('overview');
 
   const activeAimag = getAimagById(activeAimagId);
   const activeSoum = getSoumById(activeLocationId);
@@ -104,9 +105,10 @@ export function AirPollutionView() {
         no2: 0,
         co: 0,
       };
-  const pollutants = useNearestSensor
-    ? { ...basePollutants, pm25: nearestStation!.station.pm25 }
-    : basePollutants;
+  const pollutants =
+    useNearestSensor && nearestStation!.station.pm25 !== null
+      ? { ...basePollutants, pm25: nearestStation!.station.pm25 }
+      : basePollutants;
 
   const sortedStations = useMemo(() => {
     const list = airData?.stations ?? [];
@@ -517,7 +519,7 @@ export function AirPollutionView() {
                     </p>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                       <span className="font-body text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        PM2.5: {station.pm25.toFixed(1)} мкг/м³
+                        PM2.5: {station.pm25 !== null ? `${station.pm25.toFixed(1)} мкг/м³` : '—'}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {distanceKm !== null && (
@@ -541,16 +543,16 @@ export function AirPollutionView() {
       </div>
 
       {/* ==================== MOBILE VIEW (< md) ==================== */}
-      <div className="flex md:hidden flex-col flex-1 w-full">
-        <main className="flex-1 py-2 sm:py-gutter-md flex flex-col gap-3 sm:gap-gutter-md">
-          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="flex md:hidden flex-col flex-1 w-full px-3">
+        <main className="flex-1 py-2.5 flex flex-col gap-3">
+          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">
                 {activeLocationTitle} {activeTempC !== null ? `· ${formatTemp(activeTempC, true)}` : ''}
               </span>
-              <h1 className="font-headline text-[28px] sm:text-[32px] leading-9 font-bold tabular-nums">{avgAqi ?? '—'} AQI</h1>
-              <p className="font-body text-[13px] sm:text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant break-words">
-                {levelLabel}{matchedDetail?.updatedAt ?? airData?.updatedAt ? ` • ${matchedDetail?.updatedAt ?? airData?.updatedAt}` : ''}
+              <h1 className="font-headline text-[30px] leading-9 font-bold tabular-nums">{avgAqi ?? '—'} AQI</h1>
+              <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant break-words">
+                {levelLabel}{matchedDetail?.updatedAt ?? airData?.updatedAt ? ` · ${matchedDetail?.updatedAt ?? airData?.updatedAt}` : ''}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -559,7 +561,7 @@ export function AirPollutionView() {
                 disabled={gpsLocating}
                 onClick={locateUser}
                 aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
-                className={`w-10 h-10 shrink-0 rounded-xl border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+                className={`w-11 h-11 shrink-0 rounded-xl border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
                   gpsActive
                     ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
                     : 'bg-light-surface-container-lowest/70 dark:bg-dark-surface-container/70 border-light-outline-variant dark:border-dark-outline-variant'
@@ -572,105 +574,195 @@ export function AirPollutionView() {
                 disabled={airLoading || locationLoading}
                 onClick={() => refreshAirData()}
                 aria-label={lang === 'mn' ? 'Шинэчлэх' : 'Refresh'}
-                className="w-10 h-10 shrink-0 rounded-xl bg-light-surface-container-lowest/70 dark:bg-dark-surface-container/70 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center cursor-pointer disabled:opacity-50"
+                className="w-11 h-11 shrink-0 rounded-xl bg-light-surface-container-lowest/70 dark:bg-dark-surface-container/70 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${airLoading || locationLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
               </button>
             </div>
           </section>
+
           {gpsError && (
             <p className="px-1 font-body text-[12px] text-amber-600 dark:text-amber-400">{gpsError}</p>
           )}
 
-          <AiInsightCard />
+          {/* Miller's Law: 3-tab mobile segmented switch */}
+          <div
+            role="tablist"
+            aria-label={lang === 'mn' ? 'Агаарын мэдээллийн хэсэг' : 'Air quality sections'}
+            className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/25 dark:bg-[#0D1524]/35 backdrop-blur-md border border-white/35 dark:border-white/[0.12]"
+          >
+            {(
+              [
+                { id: 'overview' as const, mn: 'Тойм', en: 'Overview' },
+                { id: 'stations' as const, mn: `Станцууд (${sortedStations.length})`, en: `Stations (${sortedStations.length})` },
+                { id: 'aimags' as const, mn: 'Аймгууд', en: 'Aimags' },
+              ] as const
+            ).map((tab) => {
+              const active = mobileSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileSection(tab.id)}
+                  className={`min-h-[44px] px-2 rounded-xl font-body text-[12px] font-medium transition-colors cursor-pointer truncate ${
+                    active
+                      ? 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] font-semibold'
+                      : 'text-light-on-surface-variant dark:text-slate-300'
+                  }`}
+                >
+                  {lang === 'mn' ? tab.mn : tab.en}
+                </button>
+              );
+            })}
+          </div>
 
-          <section className="grid grid-cols-2 gap-2.5 sm:gap-gutter-sm">
-            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM2.5</span>
-              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums truncate">{pollutants.pm25} мкг/м³</p>
-            </article>
-            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM10</span>
-              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums truncate">{pollutants.pm10} мкг/м³</p>
-            </article>
-            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
-                {polluted3[0] ? (lang === 'mn' ? polluted3[0].name : polluted3[0].name_en) : '—'}
-              </span>
-              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums">
-                {polluted3[0] ? `${polluted3[0].aqi} AQI` : '—'}
-              </p>
-            </article>
-            <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 sm:p-gutter-md min-w-0">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
-                {cleanest3[0] ? (lang === 'mn' ? cleanest3[0].name : cleanest3[0].name_en) : '—'}
-              </span>
-              <p className="font-headline text-[18px] sm:text-[22px] leading-6 sm:leading-7 font-semibold tabular-nums">
-                {cleanest3[0] ? `${cleanest3[0].aqi} AQI` : '—'}
-              </p>
-            </article>
-          </section>
+          {mobileSection === 'overview' && (
+            <>
+              <AiInsightCard />
 
-          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-md flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider truncate">
-                {lang === 'mn' ? 'Сүүлийн 24 цагийн AQI' : '24h Average AQI'}
-              </span>
-              <span className="font-mono text-[12px] text-light-primary dark:text-dark-primary tabular-nums shrink-0">
-                {avgAqi ?? '—'} AQI
-              </span>
-            </div>
-            <div className="h-16 flex items-end gap-gutter-xs pt-gutter-xs" aria-label={lang === 'mn' ? '24 цагийн AQI график' : '24h AQI Chart'}>
-              {history.slice(-12).map((item, idx) => {
-                const pct = Math.max(12, Math.min(100, Math.round((item.avgAqi / maxHistoryAqi) * 100)));
-                return (
-                  <div
-                    key={`${item.at}-m-${idx}`}
-                    className="flex-1 bg-light-primary/80 dark:bg-dark-primary/80 rounded-sm"
-                    style={{ height: `${pct}%` }}
-                  />
-                );
-              })}
-            </div>
-            <div className="flex justify-between font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              <span>{lang === 'mn' ? '24ц өмнө' : '24h ago'}</span>
-              <span>{lang === 'mn' ? '12ц' : '12h'}</span>
-              <span>{lang === 'mn' ? 'Одоо' : 'Now'}</span>
-            </div>
-          </section>
+              <section className="grid grid-cols-2 gap-2.5">
+                <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 min-w-0">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM2.5</span>
+                  <p className="font-headline text-[19px] leading-6 font-semibold tabular-nums truncate">{pollutants.pm25} мкг/м³</p>
+                </article>
+                <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 min-w-0">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block">PM10</span>
+                  <p className="font-headline text-[19px] leading-6 font-semibold tabular-nums truncate">{pollutants.pm10} мкг/м³</p>
+                </article>
+                <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 min-w-0">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
+                    {polluted3[0] ? (lang === 'mn' ? polluted3[0].name : polluted3[0].name_en) : '—'}
+                  </span>
+                  <p className="font-headline text-[19px] leading-6 font-semibold tabular-nums">
+                    {polluted3[0] ? `${polluted3[0].aqi} AQI` : '—'}
+                  </p>
+                </article>
+                <article className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 min-w-0">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate block">
+                    {cleanest3[0] ? (lang === 'mn' ? cleanest3[0].name : cleanest3[0].name_en) : '—'}
+                  </span>
+                  <p className="font-headline text-[19px] leading-6 font-semibold tabular-nums">
+                    {cleanest3[0] ? `${cleanest3[0].aqi} AQI` : '—'}
+                  </p>
+                </article>
+              </section>
 
-          {/* Mobile 21 Aimags Compact List */}
-          <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 sm:p-gutter-md flex flex-col gap-gutter-sm">
-            <h2 className="font-headline text-[15px] font-semibold">
-              {lang === 'mn' ? 'Бүх 21 аймаг & Улаанбаатар' : 'All 21 Aimags & UB'}
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {AIMAGS.map((aimag) => {
-                const selected = aimag.id === activeAimagId;
-                const aAir = airData?.aimags?.[aimag.id];
-                const aW = aimagWeatherData?.[aimag.id];
+              <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider truncate">
+                    {lang === 'mn' ? 'Сүүлийн 24 цагийн AQI' : '24h Average AQI'}
+                  </span>
+                  <span className="font-mono text-[12px] text-light-primary dark:text-dark-primary tabular-nums shrink-0">
+                    {avgAqi ?? '—'} AQI
+                  </span>
+                </div>
+                <div className="h-16 flex items-end gap-1 pt-1" aria-label={lang === 'mn' ? '24 цагийн AQI график' : '24h AQI Chart'}>
+                  {history.slice(-12).map((item, idx) => {
+                    const pct = Math.max(12, Math.min(100, Math.round((item.avgAqi / maxHistoryAqi) * 100)));
+                    return (
+                      <div
+                        key={`${item.at}-m-${idx}`}
+                        className="flex-1 bg-light-primary/80 dark:bg-dark-primary/80 rounded-sm"
+                        style={{ height: `${pct}%` }}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex justify-between font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  <span>{lang === 'mn' ? '24ц өмнө' : '24h ago'}</span>
+                  <span>{lang === 'mn' ? '12ц' : '12h'}</span>
+                  <span>{lang === 'mn' ? 'Одоо' : 'Now'}</span>
+                </div>
+              </section>
+            </>
+          )}
+
+          {mobileSection === 'stations' && (
+            <section className="flex flex-col gap-2">
+              {gpsActive && userCoords && (
+                <p className="px-1 font-mono text-[11px] text-light-primary dark:text-[#38BDF8]">
+                  {lang === 'mn' ? 'Хамгийн ойроос эхлэн эрэмбэлсэн' : 'Sorted by nearest distance'}
+                </p>
+              )}
+              {sortedStations.map(({ station, distanceKm }, idx) => {
+                const stUid = String(station.uid ?? station.id);
+                const isSelected = selectedStationUid === stUid || selectedStationUid === station.id;
+                const isNearest = Boolean(gpsActive && idx === 0 && distanceKm !== null);
                 return (
                   <button
-                    key={aimag.id}
+                    key={stUid}
                     type="button"
-                    onClick={() => selectAimag(aimag.id as AimagId)}
-                    className={`p-2.5 min-w-0 min-h-[48px] rounded-xl border text-left cursor-pointer flex flex-col justify-center ${
-                      selected
+                    onClick={() => {
+                      selectStationUid(stUid);
+                      setMobileSection('overview');
+                    }}
+                    className={`w-full min-h-[56px] text-left backdrop-blur-md border rounded-2xl px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                      isSelected
                         ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
-                        : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.08]'
+                        : 'bg-white/24 dark:bg-[#0D1524]/28 border-white/35 dark:border-white/[0.1]'
                     }`}
                   >
-                    <span className="font-body text-[12px] font-semibold block truncate">
-                      {lang === 'mn' ? aimag.name_mn : aimag.name_en}
-                    </span>
-                    <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate block">
-                      {aW ? formatTemp(aW.tempC, true) : '—'} · {aAir ? `${aAir.aqi} AQI` : '—'}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-body text-[14px] font-semibold block truncate">
+                        {lang === 'mn' ? station.name : station.name_en}
+                      </span>
+                      <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400 block truncate tabular-nums">
+                        PM2.5 {station.pm25 !== null ? station.pm25.toFixed(1) : '—'}
+                        {distanceKm !== null
+                          ? ` · ${isNearest ? `${lang === 'mn' ? 'Ойр ' : 'Near '}` : ''}${formatDistance(distanceKm, lang)}`
+                          : ''}
+                        {station.source ? ` · ${station.source}` : ''}
+                      </span>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-headline text-[20px] leading-6 font-bold tabular-nums block">
+                        {station.aqi}
+                      </span>
+                      <span className="font-mono text-[10px] text-light-on-surface-variant dark:text-slate-400 block">
+                        {lang === 'mn' ? station.level : station.level_en}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
-            </div>
-          </section>
+            </section>
+          )}
+
+          {mobileSection === 'aimags' && (
+            <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-3.5 flex flex-col gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                {AIMAGS.map((aimag) => {
+                  const selected = aimag.id === activeAimagId;
+                  const aAir = airData?.aimags?.[aimag.id];
+                  const aW = aimagWeatherData?.[aimag.id];
+                  return (
+                    <button
+                      key={aimag.id}
+                      type="button"
+                      onClick={() => {
+                        selectAimag(aimag.id as AimagId);
+                        setMobileSection('overview');
+                      }}
+                      className={`p-3 min-w-0 min-h-[52px] rounded-xl border text-left cursor-pointer flex flex-col justify-center ${
+                        selected
+                          ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 border-sky-500/60 dark:border-[#38BDF8]/70'
+                          : 'bg-white/18 dark:bg-white/[0.04] border-white/30 dark:border-white/[0.08]'
+                      }`}
+                    >
+                      <span className="font-body text-[13px] font-semibold block truncate">
+                        {lang === 'mn' ? aimag.name_mn : aimag.name_en}
+                      </span>
+                      <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate block">
+                        {aW ? formatTemp(aW.tempC, true) : '—'} · {aAir ? `${aAir.aqi} AQI` : '—'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </main>
       </div>
     </div>

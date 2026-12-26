@@ -125,11 +125,13 @@ export async function GET(req: NextRequest) {
       ? hourlyTimes
           .map((at, idx) => {
             const v = hourlyAqi[idx];
+            if (typeof v !== 'number' || !Number.isFinite(v)) return null;
             return {
               at,
-              avgAqi: typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : air.aqi,
+              avgAqi: Math.round(v),
             };
           })
+          .filter((pt): pt is { at: string; avgAqi: number } => pt !== null)
           .slice(-24)
       : cached?.data.history ?? [];
 

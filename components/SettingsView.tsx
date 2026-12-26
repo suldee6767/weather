@@ -12,6 +12,7 @@ import {
   WEATHER_SCENE_PRESETS,
 } from '@/lib/weather-scene';
 import { getAimagById, getSoumById } from '@/lib/mongolia-locations';
+import { AdminProductsManager } from '@/components/AdminProductsManager';
 
 export function SettingsView() {
   const {
@@ -804,6 +805,12 @@ export function SettingsView() {
                     {adminStatusMsg}
                   </p>
                 )}
+
+                {user && (
+                  <div className="pt-3 border-t border-white/25 dark:border-white/[0.08]">
+                    <AdminProductsManager lang={lang} adminUid={user.uid} />
+                  </div>
+                )}
               </div>
             )}
           </section>
@@ -1088,6 +1095,12 @@ export function SettingsView() {
               </button>
             </div>
           </section>
+
+          {isAdmin && user && (
+            <section className="bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] rounded-2xl p-4 flex flex-col gap-3">
+              <AdminProductsManager lang={lang} adminUid={user.uid} />
+            </section>
+          )}
         </main>
       </div>
     </div>

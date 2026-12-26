@@ -142,7 +142,7 @@ function StationAdvancedMarker({
             </div>
             <div className="text-[11px] text-slate-700 flex items-center justify-between gap-2">
               <span>{levelLabel}</span>
-              <span className="font-mono tabular-nums">PM2.5: {station.pm25}</span>
+              <span className="font-mono tabular-nums">PM2.5: {station.pm25 !== null ? station.pm25 : '—'}</span>
             </div>
             <div className="text-[10px] font-mono text-slate-500 tabular-nums flex items-center justify-between gap-2">
               <span>

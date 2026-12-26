@@ -242,7 +242,7 @@ export interface AtmosphericStation {
   aqi: number;
   status_mn: string;
   status_en: string;
-  pm25: number;
+  pm25: number | null;
   tempC: number;
   windMs: number;
   dotLeft: string;
@@ -363,7 +363,7 @@ export interface AirStationReading {
   name: string;
   name_en: string;
   aqi: number;
-  pm25: number;
+  pm25: number | null;
   level: string;
   level_en: string;
   tone: 'error' | 'tertiary' | 'secondary';

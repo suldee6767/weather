@@ -2,10 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
-  initializeFirestore,
   getFirestore,
+  collection,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  query,
   setDoc,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -20,17 +23,5 @@ const firebaseConfig = loadFirebaseConfig();
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-function createServerFirestore() {
-  try {
-    return initializeFirestore(
-      app,
-      { experimentalForceLongPolling: true },
-      firebaseConfig.firestoreDatabaseId
-    );
-  } catch {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
-  }
-}
-
-export const db = createServerFirestore();
-export { doc, getDoc, setDoc, serverTimestamp };
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export { collection, doc, getDoc, getDocs, limit, query, setDoc, serverTimestamp };

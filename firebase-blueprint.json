@@ -206,6 +206,108 @@
         }
       },
       "required": ["uid", "role", "label", "addedBy", "createdAt"]
+    },
+    "RecommendedProduct": {
+      "title": "RecommendedProduct",
+      "description": "Admin-curated air pollution protection product shown to users (masks, purifiers, humidifiers, filters).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Product name in Mongolian.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "nameEn": {
+          "type": "string",
+          "description": "Optional English product name.",
+          "maxLength": 80
+        },
+        "price": {
+          "type": "string",
+          "description": "Formatted display price and pack size (e.g., 12,000₮ · 5 ширхэг).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category.",
+          "enum": ["mask", "purifier", "humidifier", "filter", "other"]
+        },
+        "description": {
+          "type": "string",
+          "description": "Short usage or protection description.",
+          "maxLength": 240
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Product image URL (https://, http://, or local /assets/... path) or empty string.",
+          "maxLength": 500
+        },
+        "buyUrl": {
+          "type": "string",
+          "description": "Optional external shop or order URL (https:// or http://) or empty string.",
+          "maxLength": 500
+        },
+        "minAqi": {
+          "type": "number",
+          "description": "Recommended AQI threshold from 0 to 500."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is publicly visible."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created this product.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was last updated."
+        }
+      },
+      "required": ["name", "nameEn", "price", "category", "description", "imageUrl", "buyUrl", "minAqi", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Web Push browser subscription keyed by SHA-256 hex digest of endpoint URL.",
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "description": "Push service endpoint URL restricted to FCM, Apple, Mozilla, or Windows push hosts.",
+          "minLength": 1,
+          "maxLength": 999,
+          "pattern": "^https://(fcm\\.googleapis\\.com|web\\.push\\.apple\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-zA-Z0-9-]+\\.notify\\.windows\\.com)/.+"
+        },
+        "p256dh": {
+          "type": "string",
+          "description": "Base64url-encoded client P-256 public encryption key.",
+          "minLength": 1,
+          "maxLength": 199
+        },
+        "auth": {
+          "type": "string",
+          "description": "Base64url-encoded client authentication secret.",
+          "minLength": 1,
+          "maxLength": 99
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the push subscription was created."
+        }
+      },
+      "required": ["endpoint", "p256dh", "auth", "createdAt"]
     }
   },
   "firestore": {
@@ -238,6 +340,18 @@
         "$ref": "#/entities/AdminRecord"
       },
       "description": "Authoritative administrator roster keyed by Firebase Auth UID."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/RecommendedProduct"
+      },
+      "description": "Publicly readable active air-pollution products curated by admins."
+    },
+    "/pushSubs/{subId}": {
+      "schema": {
+        "$ref": "#/entities/PushSubscription"
+      },
+      "description": "Immutable Web Push subscriptions keyed by SHA-256 hex digest of endpoint."
     }
   }
 }

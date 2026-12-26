@@ -117,27 +117,21 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
             <h2 className="font-headline text-[16px] leading-6 font-semibold text-light-on-surface dark:text-slate-100">
               {lang === 'mn' ? 'AI зөвлөгөө' : 'AI Air Insight'}
             </h2>
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <p className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 truncate tabular-nums">
-                {insight
-                  ? `${insight.stationName} · ${insight.aqi} AQI`
-                  : activeStation
-                  ? `${lang === 'mn' ? activeStation.name : activeStation.name_en} · ${activeStation.aqi} AQI`
-                  : lang === 'mn'
-                  ? 'Станц сонгох эсвэл байршлаар хайна уу'
-                  : 'Select a station or use your location'}
-              </p>
-              {distanceText && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-500/20 dark:bg-[#38BDF8]/20 border border-sky-500/35 dark:border-[#38BDF8]/35 font-mono text-[10px] font-semibold text-light-primary dark:text-[#38BDF8] tabular-nums shrink-0">
-                  {distanceText}
-                </span>
-              )}
-              {activeStation?.source && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-white/25 dark:bg-white/[0.08] border border-white/30 dark:border-white/[0.12] font-mono text-[10px] text-light-on-surface-variant dark:text-slate-300 shrink-0">
-                  {activeStation.source}
-                </span>
-              )}
-            </div>
+            <p className="font-body text-[12px] text-light-on-surface-variant dark:text-slate-400 truncate tabular-nums">
+              {insight
+                ? `${insight.stationName} · ${insight.aqi} AQI`
+                : activeStation
+                ? `${lang === 'mn' ? activeStation.name : activeStation.name_en} · ${activeStation.aqi} AQI`
+                : lang === 'mn'
+                ? 'Станц сонгох эсвэл байршлаар хайна уу'
+                : 'Select a station or use your location'}
+              {distanceText ? (
+                <span className="font-mono text-light-primary dark:text-[#38BDF8]"> · {distanceText}</span>
+              ) : null}
+              {activeStation?.source ? (
+                <span className="font-mono"> · {activeStation.source}</span>
+              ) : null}
+            </p>
           </div>
         </div>
 
@@ -147,7 +141,7 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
               aria-label={lang === 'mn' ? 'Станц сонгох' : 'Select station'}
               value={activeUid ?? ''}
               onChange={(e) => selectStationUid(e.target.value)}
-              className="rounded-xl bg-white/30 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.1] px-2.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 font-body text-[12px] text-light-on-surface dark:text-slate-100 cursor-pointer min-w-0 flex-1 sm:flex-none w-full sm:w-auto sm:max-w-44 truncate"
+              className="rounded-xl bg-white/30 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.1] px-2.5 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 font-body text-[12px] text-light-on-surface dark:text-slate-100 cursor-pointer min-w-0 flex-1 sm:flex-none w-full sm:w-auto sm:max-w-44 truncate"
             >
               {stations.map((s) => {
                 const uid = String(s.uid ?? s.id);
@@ -164,7 +158,7 @@ export function AiInsightCard({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={locateUser}
             disabled={gpsLocating}
-            className={`w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-colors duration-150 whitespace-nowrap shrink-0 border ${
+            className={`w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-xl font-body text-[12px] font-semibold cursor-pointer disabled:opacity-50 transition-colors duration-150 whitespace-nowrap shrink-0 border ${
               gpsActive
                 ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 text-light-primary dark:text-[#38BDF8] border-sky-500/60 dark:border-[#38BDF8]/60'
                 : 'bg-light-primary dark:bg-[#38BDF8] text-white dark:text-[#062134] border-transparent'

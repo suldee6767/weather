@@ -236,7 +236,7 @@ export function WeatherPortalView() {
                           {station.aqi} AQI
                         </p>
                         <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          PM2.5: {station.pm25.toFixed(1)} мкг/м³
+                          PM2.5: {station.pm25 !== null ? `${station.pm25.toFixed(1)} мкг/м³` : '—'}
                         </p>
                       </div>
                     </button>

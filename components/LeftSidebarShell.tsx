@@ -9,6 +9,7 @@ import {
   Building2,
   CloudRain,
   CloudSun,
+  LocateFixed,
   Map as MapIcon,
   Menu,
   MessageSquareText,
@@ -57,6 +58,8 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
     weatherScene,
     mapsQuotaExceeded,
     gpsActive,
+    gpsLocating,
+    locateUser,
   } = useTenger();
 
   const [aimagDrawerOpen, setAimagDrawerOpen] = useState(false);
@@ -523,18 +526,18 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* ==================== MOBILE TOP BAR (< md) ==================== */}
-      <header className="flex md:hidden items-center justify-between gap-2 sticky top-0 z-30 h-14 px-2.5 sm:px-3 bg-white/30 dark:bg-[#0D1524]/35 backdrop-blur-md border-b border-white/35 dark:border-white/[0.12]">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      <header className="flex md:hidden items-center justify-between gap-2 sticky top-0 z-30 h-14 px-2.5 sm:px-3 bg-white/35 dark:bg-[#0D1524]/45 backdrop-blur-md border-b border-white/35 dark:border-white/[0.12]">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label={lang === 'mn' ? 'Цэс нээх' : 'Open navigation menu'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-light-primary dark:bg-[#182942] text-white dark:text-[#38BDF8] border border-transparent dark:border-[#38BDF8]/30 shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-light-primary dark:bg-[#182942] text-white dark:text-[#38BDF8] border border-transparent dark:border-[#38BDF8]/30 shrink-0 cursor-pointer"
           >
-            <Menu className="w-4 h-4" aria-hidden="true" />
+            <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1">
-            <span className="font-headline text-[14px] leading-5 font-semibold text-light-on-surface dark:text-slate-100 block truncate">
+            <span className="font-headline text-[15px] leading-5 font-semibold text-light-on-surface dark:text-slate-100 block truncate">
               {activeRouteTitle}
             </span>
             <span className="font-mono text-[11px] leading-4 text-light-on-surface-variant dark:text-slate-400 block truncate tabular-nums">
@@ -547,31 +550,16 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
           <PWAInstallButton variant="mobile-header" />
           <button
             type="button"
-            onClick={toggleLiveWeatherBg}
-            aria-pressed={liveWeatherBg}
-            aria-label={lang === 'mn' ? 'Амьд цаг агаарын дэвсгэр' : 'Toggle live weather background'}
-            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border cursor-pointer transition-colors ${
-              liveWeatherBg
-                ? 'bg-[#38BDF8] text-[#062134] border-transparent'
+            disabled={gpsLocating}
+            onClick={locateUser}
+            aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
+            className={`inline-flex items-center justify-center w-11 h-11 rounded-xl border cursor-pointer disabled:opacity-50 transition-colors ${
+              gpsActive
+                ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
                 : 'bg-white/25 dark:bg-white/[0.08] border-white/35 dark:border-white/[0.12] text-light-on-surface dark:text-slate-200'
             }`}
           >
-            <CloudRain className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label={lang === 'mn' ? 'Өдөр / Шөнө солих' : 'Toggle light or night mode'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/25 dark:bg-white/[0.08] border border-white/35 dark:border-white/[0.12] text-light-on-surface dark:text-slate-200 cursor-pointer"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            onClick={toggleUnit}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/25 dark:bg-white/[0.08] border border-white/35 dark:border-white/[0.12] font-mono text-[11px] font-semibold text-light-primary dark:text-[#38BDF8] cursor-pointer"
-          >
-            °{unit}
+            <LocateFixed className={`w-4 h-4 ${gpsLocating ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -616,7 +604,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={() => setMobileOpen(false)}
                     aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-                    className="w-8 h-8 rounded-lg bg-light-surface-container dark:bg-white/[0.06] flex items-center justify-center cursor-pointer"
+                    className="w-10 h-10 rounded-xl bg-light-surface-container dark:bg-white/[0.06] flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -636,7 +624,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                             setMobileOpen(false);
                             handleNavClick(item);
                           }}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-body text-[13px] font-medium cursor-pointer ${
+                          className={`flex items-center gap-3 px-3 min-h-[44px] rounded-xl font-body text-[14px] font-medium cursor-pointer ${
                             isActive
                               ? 'bg-light-primary/15 dark:bg-[#182942] text-light-primary dark:text-[#38BDF8]'
                               : 'text-light-on-surface dark:text-slate-200 hover:bg-light-surface-container dark:hover:bg-white/[0.04]'
@@ -656,7 +644,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                   <select
                     value={activeAimagId}
                     onChange={(e) => handleChooseAimag(e.target.value as AimagId)}
-                    className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[12px]"
+                    className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[13px]"
                   >
                     {AIMAGS.map((aimag) => (
                       <option key={aimag.id} value={aimag.id}>
@@ -667,7 +655,7 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                   <select
                     value={activeLocationId}
                     onChange={(e) => handleChooseLocation(e.target.value)}
-                    className="w-full rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[12px]"
+                    className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low dark:bg-[#0E1420] border border-light-outline-variant dark:border-white/[0.08] px-3 py-2 font-body text-[13px]"
                   >
                     {soumsInAimag.map((soum) => (
                       <option key={soum.id} value={soum.id}>
@@ -678,18 +666,39 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-light-outline-variant/50 dark:border-white/[0.06]">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-light-outline-variant/50 dark:border-white/[0.06]">
+                <button
+                  type="button"
+                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-body text-[12px] font-medium cursor-pointer"
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Moon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                  <span>{theme === 'dark' ? (lang === 'mn' ? 'Өдөр' : 'Light') : (lang === 'mn' ? 'Шөнө' : 'Dark')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleLiveWeatherBg}
+                  aria-pressed={liveWeatherBg}
+                  className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-xl border font-body text-[12px] font-medium cursor-pointer transition-colors ${
+                    liveWeatherBg
+                      ? 'bg-[#38BDF8] text-[#062134] border-transparent font-semibold'
+                      : 'bg-light-surface-container dark:bg-[#1A2332] border-light-outline-variant dark:border-white/[0.08]'
+                  }`}
+                >
+                  <CloudRain className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{lang === 'mn' ? 'Амьд арын зураг' : 'Live BG'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={toggleLang}
-                  className="flex-1 py-2 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-medium cursor-pointer"
+                  className="min-h-[44px] rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-medium cursor-pointer"
                 >
                   {lang === 'mn' ? 'MN / EN' : 'EN / MN'}
                 </button>
                 <button
                   type="button"
                   onClick={toggleUnit}
-                  className="flex-1 py-2 rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-medium cursor-pointer"
+                  className="min-h-[44px] rounded-xl bg-light-surface-container dark:bg-[#1A2332] border border-light-outline-variant dark:border-white/[0.08] font-mono text-[12px] font-semibold text-light-primary dark:text-[#38BDF8] cursor-pointer"
                 >
                   °{unit}
                 </button>
@@ -754,8 +763,53 @@ export function LeftSidebarShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         )}
-        <div className="flex-1 min-w-0">{children}</div>
+        <div
+          className={`flex-1 min-w-0 ${
+            pathname !== '/atmospheric'
+              ? 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0'
+              : ''
+          }`}
+        >
+          {children}
+        </div>
       </div>
+
+      {/* ==================== MOBILE BOTTOM 4-TAB BAR (< md) ==================== */}
+      {pathname !== '/atmospheric' && (
+        <nav
+          aria-label={lang === 'mn' ? 'Доод үндсэн цэс' : 'Mobile bottom navigation'}
+          className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-white/75 dark:bg-[#0D1524]/85 backdrop-blur-xl border-t border-white/45 dark:border-white/[0.12] px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1"
+        >
+          {(
+            [
+              { href: '/', mn: 'Цаг агаар', en: 'Weather', icon: CloudSun },
+              { href: '/air-pollution', mn: 'Агаар', en: 'Air', icon: Wind },
+              { href: '/atmospheric', mn: 'Зөвлөгч', en: 'Advisor', icon: MessageSquareText },
+              { href: '/settings', mn: 'Тохиргоо', en: 'Settings', icon: Settings },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = pathname === tab.href;
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl transition-colors ${
+                  active
+                    ? 'bg-sky-500/18 dark:bg-[#38BDF8]/18 text-light-primary dark:text-[#38BDF8]'
+                    : 'text-light-on-surface-variant dark:text-slate-400'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span className="font-body text-[11px] leading-3 font-medium truncate max-w-full">
+                  {lang === 'mn' ? tab.mn : tab.en}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }

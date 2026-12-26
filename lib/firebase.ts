@@ -1,29 +1,16 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import {
-  initializeFirestore,
   getFirestore,
   doc,
   getDocFromServer,
-  Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
-function createFirestoreInstance(): Firestore {
-  try {
-    return initializeFirestore(
-      app,
-      { experimentalForceLongPolling: true },
-      firebaseConfig.firestoreDatabaseId
-    );
-  } catch {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
-  }
-}
-
-export const db = createFirestoreInstance();
+// Uses default transport (auto-detects long-polling in browsers when needed and works safely in SSR/Node)
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -79,20 +66,45 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-let connectionTested = false;
+let connectionTestPromise: Promise<boolean> | null = null;
+
+function isOfflineError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const msg = error.message.toLowerCase();
+  return msg.includes('the client is offline') || msg.includes('backend didn\'t respond');
+}
 
 export async function testConnection(): Promise<boolean> {
   if (typeof window === 'undefined') return true;
-  if (connectionTested) return true;
-  connectionTested = true;
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-    return true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-      return false;
-    }
-    return true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return false;
   }
+  if (connectionTestPromise) return connectionTestPromise;
+
+  connectionTestPromise = (async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+        return true;
+      } catch (error) {
+        if (isOfflineError(error)) {
+          if (attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            continue;
+          }
+          connectionTestPromise = null;
+          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+            console.error('Please check your Firebase configuration.');
+          }
+          return false;
+        }
+        // Any server response (e.g. permission-denied on test/connection) confirms Firestore is reachable
+        return true;
+      }
+    }
+    connectionTestPromise = null;
+    return false;
+  })();
+
+  return connectionTestPromise;
 }

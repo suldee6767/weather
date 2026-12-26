@@ -42,15 +42,13 @@ function worldYToLat(y: number, zoom: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
-function getTileUrl(z: number, x: number, y: number, isDark: boolean, useOsmFallback: boolean): string {
+function getTileUrl(z: number, x: number, y: number, useEsriFallback: boolean): string {
   const maxTile = Math.pow(2, z);
   const wrappedX = ((x % maxTile) + maxTile) % maxTile;
-  if (useOsmFallback) {
-    return `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
+  if (useEsriFallback) {
+    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${wrappedX}`;
   }
-  const sub = ['a', 'b', 'c', 'd'][Math.abs(wrappedX + y) % 4];
-  const style = isDark ? 'dark_all' : 'rastertiles/voyager';
-  return `https://${sub}.basemaps.cartocdn.com/${style}/${z}/${wrappedX}/${y}.png`;
+  return `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
 }
 
 interface InteractiveTileMapProps {
@@ -97,7 +95,7 @@ export function InteractiveTileMap({
     lng: centerLng,
     zoom: clamp(MIN_ZOOM, MAX_ZOOM, defaultZoom),
   }));
-  const [useOsmFallback, setUseOsmFallback] = useState(false);
+  const [useEsriFallback, setUseEsriFallback] = useState(false);
   const [openUid, setOpenUid] = useState<string | null>(null);
 
   const prevTargetRef = useRef(`${centerLat.toFixed(4)},${centerLng.toFixed(4)},${defaultZoom}`);
@@ -279,15 +277,15 @@ export function InteractiveTileMap({
     for (let tx = minTileX; tx <= maxTileX; tx++) {
       for (let ty = minTileY; ty <= maxTileY; ty++) {
         arr.push({
-          key: `${view.zoom}-${tx}-${ty}-${useOsmFallback ? 'osm' : isDark ? 'd' : 'l'}`,
-          url: getTileUrl(view.zoom, tx, ty, isDark, useOsmFallback),
+          key: `${view.zoom}-${tx}-${ty}-${useEsriFallback ? 'esri' : 'osm'}`,
+          url: getTileUrl(view.zoom, tx, ty, useEsriFallback),
           left: tx * TILE_SIZE - topLeftX,
           top: ty * TILE_SIZE - topLeftY,
         });
       }
     }
     return arr;
-  }, [topLeftX, topLeftY, size.width, size.height, view.zoom, isDark, useOsmFallback]);
+  }, [topLeftX, topLeftY, size.width, size.height, view.zoom, useEsriFallback]);
 
   const projectPoint = (lat: number, lng: number) => ({
     x: lngToWorldX(lng, view.zoom) - topLeftX,
@@ -311,8 +309,12 @@ export function InteractiveTileMap({
         isDark ? 'bg-[#0b1220]' : 'bg-[#dce7f3]'
       }`}
     >
-      {/* Slippy map tiles */}
-      <div className="pointer-events-none absolute inset-0">
+      {/* Slippy map tiles (free OpenStreetMap primary, Esri fallback, dark-mode filter) */}
+      <div
+        className={`pointer-events-none absolute inset-0 ${
+          isDark ? 'invert hue-rotate-180 brightness-90 contrast-105 saturate-75' : ''
+        }`}
+      >
         {tiles.map((t) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -323,7 +325,7 @@ export function InteractiveTileMap({
             width={TILE_SIZE}
             height={TILE_SIZE}
             onError={() => {
-              if (!useOsmFallback) setUseOsmFallback(true);
+              if (!useEsriFallback) setUseEsriFallback(true);
             }}
             style={{
               position: 'absolute',
@@ -461,7 +463,7 @@ export function InteractiveTileMap({
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 font-mono tabular-nums">
             <span>{lang === 'mn' ? activeInfo.station.level : activeInfo.station.level_en}</span>
-            <span>PM2.5: {activeInfo.station.pm25}</span>
+            <span>PM2.5: {activeInfo.station.pm25 !== null ? activeInfo.station.pm25 : '—'}</span>
           </div>
           {activeInfo.station.source && (
             <span className="font-mono text-[9px] text-slate-400 uppercase tracking-wider">
@@ -515,7 +517,7 @@ export function InteractiveTileMap({
 
       {/* Attribution */}
       <div className="pointer-events-none absolute bottom-1 right-16 z-20 px-1.5 py-0.5 rounded bg-black/45 text-[9px] text-slate-200 font-body">
-        © OpenStreetMap · © CARTO
+        {useEsriFallback ? '© Esri · OpenStreetMap' : '© OpenStreetMap'}
       </div>
     </div>
   );

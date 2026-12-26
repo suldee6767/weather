@@ -38,6 +38,7 @@ import {
 import { formatDistance } from '@/lib/geo-utils';
 import { formatCoords } from '@/lib/weather-utils';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
+import { PushAlertButton } from '@/components/PushAlertButton';
 import { ClothingAdviceCard } from '@/components/ClothingAdviceCard';
 import { AiInsightCard } from '@/components/AiInsightCard';
 
@@ -232,6 +233,8 @@ export function WeatherRadarDashboard() {
   const [hourlyStart, setHourlyStart] = useState<number>(0);
   const [selectedHourGlobal, setSelectedHourGlobal] = useState<number>(0);
   const [detailsExpanded, setDetailsExpanded] = useState<boolean>(false);
+  const [radarControlsOpen, setRadarControlsOpen] = useState<boolean>(false);
+  const [aimagsExpanded, setAimagsExpanded] = useState<boolean>(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -308,7 +311,10 @@ export function WeatherRadarDashboard() {
     : lang === 'mn'
     ? city.aqiLevel_mn
     : city.aqiLevel_en;
-  const displayPm25 = useNearestSensor ? nearestStation!.station.pm25 : liveAir?.pm25 ?? city.pm25;
+  const displayPm25 =
+    useNearestSensor && nearestStation!.station.pm25 !== null
+      ? nearestStation!.station.pm25
+      : liveAir?.pm25 ?? city.pm25;
   const displayPm10 = liveAir?.pm10 ?? city.pm10;
   const displaySo2 = liveAir?.so2 ?? city.so2;
   const displayNo2 = liveAir?.no2 ?? city.no2;
@@ -510,7 +516,7 @@ export function WeatherRadarDashboard() {
           <form
             onSubmit={handleSearch}
             role="search"
-            className="flex items-center gap-2 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] px-3 py-2 focus-within:border-[#38BDF8] transition-colors"
+            className="flex items-center gap-2 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 focus-within:border-[#38BDF8] transition-colors"
           >
             <Search className="w-4 h-4 text-light-on-surface-variant dark:text-slate-400 shrink-0" aria-hidden="true" />
             <input
@@ -581,8 +587,8 @@ export function WeatherRadarDashboard() {
         </div>
 
         {/* Right Unboxed Live Metadata & Refresh */}
-        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums min-w-0">
+        <div className="flex items-center justify-end gap-2 sm:gap-3 flex-wrap">
+          <div className="hidden sm:flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-[12px] text-light-on-surface-variant dark:text-slate-400 tabular-nums min-w-0">
             <span className="text-light-on-surface dark:text-slate-200 font-medium">
               {lang === 'mn' ? 'Шууд мэдээ' : 'Live'}
             </span>
@@ -596,14 +602,14 @@ export function WeatherRadarDashboard() {
             <span>{todayMonthDay}</span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
           <button
             type="button"
             disabled={gpsLocating}
             onClick={locateUser}
             aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
             title={lang === 'mn' ? 'Одоогийн байршлаа тогтоох' : 'Use my current GPS location'}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl backdrop-blur-md border font-body text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl backdrop-blur-md border font-body text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
               gpsActive
                 ? 'bg-sky-500/20 dark:bg-[#38BDF8]/20 border-[#38BDF8] text-light-primary dark:text-[#38BDF8]'
                 : 'bg-white/25 dark:bg-[#0D1524]/30 border-white/40 dark:border-white/[0.12] text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40'
@@ -624,17 +630,19 @@ export function WeatherRadarDashboard() {
             </span>
           </button>
 
+          <PushAlertButton />
+
           <button
             type="button"
             onClick={() => setViewMode(viewMode === 'full' ? 'simple' : 'full')}
-            className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] font-body text-[12px] font-medium text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40 transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] font-body text-[13px] sm:text-[12px] font-medium text-light-on-surface-variant dark:text-slate-200 hover:border-[#38BDF8]/40 transition-colors cursor-pointer whitespace-nowrap"
           >
             {viewMode === 'simple'
               ? lang === 'mn'
                 ? 'Бүтэн горим'
                 : 'Full view'
               : lang === 'mn'
-              ? 'Энгийн'
+              ? 'Энгийн горим'
               : 'Simple'}
           </button>
 
@@ -643,7 +651,7 @@ export function WeatherRadarDashboard() {
             disabled={airLoading || locationLoading}
             onClick={() => refreshAirData()}
             aria-label={lang === 'mn' ? 'Мэдээ шинэчлэх' : 'Refresh data'}
-            className="w-9 h-9 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/50 transition-colors cursor-pointer disabled:opacity-50"
+            className="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-white/25 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] flex items-center justify-center text-light-on-surface dark:text-slate-200 hover:border-[#38BDF8]/50 transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw
               className={`w-4 h-4 ${airLoading || locationLoading ? 'animate-spin' : ''}`}
@@ -813,7 +821,7 @@ export function WeatherRadarDashboard() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="hidden sm:flex items-center gap-1.5">
                     <button
                       type="button"
                       disabled={clampedStart <= 0}
@@ -891,9 +899,9 @@ export function WeatherRadarDashboard() {
                   })}
                 </div>
 
-                {/* Scrubber Bar */}
+                {/* Scrubber Bar (hidden on narrow phones where horizontal swipe is primary) */}
                 {allHourly.length > 1 && (
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="hidden sm:flex items-center gap-2 pt-1">
                     <input
                       type="range"
                       min={0}
@@ -934,22 +942,26 @@ export function WeatherRadarDashboard() {
                 aria-label={lang === 'mn' ? 'Агаар ба тал нутгийн нөхцөл' : 'Air & valley conditions'}
                 className="rounded-2xl bg-white/28 dark:bg-[#0D1524]/30 backdrop-blur-md border border-white/40 dark:border-white/[0.12] p-4 sm:p-5 flex flex-col gap-4"
               >
-                <header className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <header className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
                     <h2 className="font-headline text-[12px] font-semibold tracking-wider uppercase text-light-on-surface-variant dark:text-slate-300">
                       {lang === 'mn' ? 'АГААР БА ТАЛ НУТГИЙН НӨХЦӨЛ' : 'AIR & VALLEY CONDITIONS'}
                     </h2>
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border font-mono text-[11px] font-semibold tabular-nums ${aqiSeverityClass}`}
+                      className={`font-mono text-[12px] font-semibold tabular-nums ${
+                        displayAqi > 150
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-amber-700 dark:text-amber-300'
+                      }`}
                     >
-                      {displayAqi} AQI · {displayAqiLevel}
+                      · {displayAqi} AQI · {displayAqiLevel}
                     </span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setDetailsExpanded((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-full bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer shrink-0"
                   >
                     <span>{lang === 'mn' ? 'Дэлгэрэнгүй' : 'Details'}</span>
                     {detailsExpanded ? (
@@ -960,8 +972,8 @@ export function WeatherRadarDashboard() {
                   </button>
                 </header>
 
-                {/* 3 Summary Condition Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* 3 Summary Condition Cards (2+1 grid on mobile, 3-col on sm+) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                   {/* Feels Like Card */}
                   <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-light-on-surface-variant dark:text-slate-400">
@@ -1007,7 +1019,7 @@ export function WeatherRadarDashboard() {
                   </div>
 
                   {/* Air Quality Mini 24h Card */}
-                  <div className="rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
+                  <div className="col-span-2 sm:col-span-1 rounded-xl bg-white/18 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.09] p-4 flex flex-col justify-between gap-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-light-on-surface-variant dark:text-slate-400">
                         <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1298,13 +1310,37 @@ export function WeatherRadarDashboard() {
               </div>
             </div>
 
+            {/* Mobile Progressive Disclosure Toggle for Radar Timeline */}
+            <div className="flex sm:hidden items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setRadarControlsOpen((prev) => !prev)}
+                aria-expanded={radarControlsOpen}
+                className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl bg-white/25 dark:bg-white/[0.06] border border-white/35 dark:border-white/[0.12] font-body text-[12px] font-medium text-light-on-surface dark:text-slate-200 cursor-pointer"
+              >
+                {radarControlsOpen ? (
+                  <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{lang === 'mn' ? 'Цагийн хөдөлгөөн & Тайлбар' : 'Timeline & Legend'}</span>
+              </button>
+              <span className="font-mono text-[12px] text-light-primary dark:text-[#38BDF8] tabular-nums">
+                {RADAR_TIMES[timelineIdx]}
+              </span>
+            </div>
+
             {/* Legend & Timeline Scrubber */}
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pt-1">
+            <div
+              className={`${
+                radarControlsOpen ? 'flex' : 'hidden sm:flex'
+              } flex-wrap items-center justify-between gap-3 sm:gap-4 pt-1`}
+            >
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                   <span>{isPlaying ? (lang === 'mn' ? 'Зогсоох' : 'Pause') : (lang === 'mn' ? 'Тоглуулах' : 'Play')}</span>
@@ -1406,9 +1442,22 @@ export function WeatherRadarDashboard() {
                       : 'Select any aimag for live local weather and AQI'}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setAimagsExpanded((prev) => !prev)}
+                  aria-expanded={aimagsExpanded}
+                  className="md:hidden inline-flex items-center gap-1 px-3 min-h-[40px] rounded-xl bg-light-primary/15 dark:bg-[#182942] border border-light-primary/30 dark:border-[#38BDF8]/30 text-light-primary dark:text-[#38BDF8] font-body text-[12px] font-medium shrink-0 cursor-pointer"
+                >
+                  <span>{aimagsExpanded ? (lang === 'mn' ? 'Хураах' : 'Hide') : (lang === 'mn' ? 'Харах' : 'Show')}</span>
+                  {aimagsExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
               </header>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              <div className={`${aimagsExpanded ? 'grid' : 'hidden md:grid'} grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2`}>
                 {AIMAGS.map((aimag) => {
                   const isSel = activeAimagId === aimag.id;
                   const w = aimagWeatherData?.[aimag.id];

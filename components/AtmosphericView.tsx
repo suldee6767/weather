@@ -4,15 +4,17 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   LocateFixed,
-  ShieldAlert,
-  AirVent,
-  Droplets,
+  ShieldCheck,
+  Sun,
+  MapPin,
+  Sparkles,
 } from 'lucide-react';
 import { useTenger } from '@/components/TengerProvider';
 import { ATMOSPHERIC_STATIONS, AtmosphericStation } from '@/lib/tenger-data';
 import { formatDistance } from '@/lib/geo-utils';
 import { RadarMapVisual } from '@/components/RadarMapVisual';
 import { AiInsightCard } from '@/components/AiInsightCard';
+import { RecommendedProductsList } from '@/components/RecommendedProductsList';
 
 type MobileTab = 'today' | 'map' | 'advice' | 'products';
 
@@ -106,7 +108,7 @@ export function AtmosphericView() {
           name_mn: activeLiveReading.name,
           name_en: activeLiveReading.name_en,
           aqi: activeLiveReading.aqi,
-          pm25: activeLiveReading.pm25,
+          pm25: activeLiveReading.pm25 ?? null,
           status_mn: activeLiveReading.level,
           status_en: activeLiveReading.level_en,
           tempC: activeTempC,
@@ -271,7 +273,7 @@ export function AtmosphericView() {
                 {lang === 'mn' ? station.status_mn : station.status_en}
               </p>
               <p className="font-mono text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                PM2.5 {station.pm25} • {formatTemp(station.tempC, true)} •{' '}
+                PM2.5 {station.pm25 !== null ? station.pm25 : '—'} • {formatTemp(station.tempC, true)} •{' '}
                 {lang === 'mn' ? `салхи ${station.windMs} м/с` : `wind ${station.windMs} m/s`}
               </p>
             </div>
@@ -352,20 +354,7 @@ export function AtmosphericView() {
                 <span className="font-body text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">
                   {lang === 'mn' ? 'Санал болгож буй бараа' : 'Recommended Gear'}
                 </span>
-                <div className="grid grid-cols-3 gap-gutter-xs">
-                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
-                    <ShieldAlert className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
-                    <span className="font-body text-[12px] block">KN95</span>
-                  </div>
-                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
-                    <AirVent className="w-4 h-4 text-precip-accent" aria-hidden="true" />
-                    <span className="font-body text-[12px] block">HEPA</span>
-                  </div>
-                  <div className="bg-white/20 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] rounded-xl p-gutter-sm text-center flex flex-col items-center gap-1">
-                    <Droplets className="w-4 h-4 text-light-secondary dark:text-dark-secondary" aria-hidden="true" />
-                    <span className="font-body text-[12px] block">{lang === 'mn' ? 'Чийгшүүлэгч' : 'Humidifier'}</span>
-                  </div>
-                </div>
+                <RecommendedProductsList lang={lang} currentAqi={station.aqi} variant="compact" />
               </article>
             </div>
 
@@ -415,7 +404,7 @@ export function AtmosphericView() {
               onClick={locateUser}
               disabled={gpsLocating}
               aria-label={lang === 'mn' ? 'Миний байршил' : 'My Location'}
-              className={`w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+              className={`w-11 h-11 rounded-full border flex items-center justify-center cursor-pointer disabled:opacity-50 ${
                 gpsActive
                   ? 'bg-sky-500/25 dark:bg-[#38BDF8]/25 border-sky-500/60 dark:border-[#38BDF8]/60 text-light-primary dark:text-[#38BDF8]'
                   : 'bg-light-surface-container-lowest/55 dark:bg-dark-surface-container/65 border-light-outline-variant/50 dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'
@@ -446,7 +435,7 @@ export function AtmosphericView() {
                 {lang === 'mn' ? mobileDisplayStation.status_mn : mobileDisplayStation.status_en}
               </p>
               <p className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                PM2.5 {mobileDisplayStation.pm25} • {formatTemp(mobileDisplayStation.tempC, true)} •{' '}
+                PM2.5 {mobileDisplayStation.pm25 !== null ? mobileDisplayStation.pm25 : '—'} • {formatTemp(mobileDisplayStation.tempC, true)} •{' '}
                 {lang === 'mn' ? `салхи ${mobileDisplayStation.windMs} м/с` : `wind ${mobileDisplayStation.windMs} m/s`}
               </p>
 
@@ -567,70 +556,40 @@ export function AtmosphericView() {
             <h2 className="font-headline text-[22px] font-semibold">
               {lang === 'mn' ? 'Санал болгож буй бараа' : 'Recommended Gear'}
             </h2>
-            <div className="flex flex-col gap-gutter-sm">
-              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
-                <ShieldAlert className="w-6 h-6 text-light-primary dark:text-dark-primary" aria-hidden="true" />
-                <div>
-                  <span className="font-body text-[16px] font-semibold block">
-                    {lang === 'mn' ? 'KN95 маск' : 'KN95 Mask'}
-                  </span>
-                  <span className="font-mono text-[12px] text-light-on-surface-variant">
-                    {lang === 'mn' ? '5 ширхэг • 12,000₮' : '5 pack • 12,000₮'}
-                  </span>
-                </div>
-              </div>
-              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
-                <AirVent className="w-6 h-6 text-precip-accent" aria-hidden="true" />
-                <div>
-                  <span className="font-body text-[16px] font-semibold block">
-                    {lang === 'mn' ? 'HEPA шүүлтүүр' : 'HEPA Purifier'}
-                  </span>
-                  <span className="font-mono text-[12px] text-light-on-surface-variant">
-                    {lang === 'mn' ? '1 ширхэг • 89,000₮' : '1 unit • 89,000₮'}
-                  </span>
-                </div>
-              </div>
-              <div className="bg-white/22 dark:bg-[#0D1524]/25 backdrop-blur-md border border-white/30 dark:border-white/[0.1] rounded-2xl p-gutter-md flex items-center gap-gutter-md">
-                <Droplets className="w-6 h-6 text-light-secondary dark:text-dark-secondary" aria-hidden="true" />
-                <div>
-                  <span className="font-body text-[16px] font-semibold block">
-                    {lang === 'mn' ? 'Чийгшүүлэгч' : 'Humidifier'}
-                  </span>
-                  <span className="font-mono text-[12px] text-light-on-surface-variant">
-                    {lang === 'mn' ? 'Өрөөнд • 65,000₮' : 'Indoor • 65,000₮'}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <RecommendedProductsList lang={lang} currentAqi={mobileDisplayStation.aqi} variant="full" />
           </main>
         )}
 
         {/* Transparent Bottom 4-Tab Bar */}
         <nav
           aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Bottom Navigation'}
-          className="sticky bottom-0 z-20 bg-white/60 dark:bg-[#0D1524]/70 backdrop-blur-xl border-t border-white/35 dark:border-white/[0.12] px-2 py-2 grid grid-cols-4 gap-1 text-center rounded-b-2xl"
+          className="sticky bottom-0 z-20 bg-white/75 dark:bg-[#0D1524]/85 backdrop-blur-xl border-t border-white/45 dark:border-white/[0.12] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 text-center rounded-b-2xl"
         >
           {(
             [
-              { id: 'today' as const, mn: 'Өнөөдөр', en: 'Today' },
-              { id: 'map' as const, mn: 'Зураг', en: 'Map' },
-              { id: 'advice' as const, mn: 'Зөвлөгөө', en: 'Advice' },
-              { id: 'products' as const, mn: 'Бараа', en: 'Gear' },
+              { id: 'today' as const, mn: 'Өнөөдөр', en: 'Today', icon: Sun },
+              { id: 'map' as const, mn: 'Зураг', en: 'Map', icon: MapPin },
+              { id: 'advice' as const, mn: 'Зөвлөгөө', en: 'Advice', icon: Sparkles },
+              { id: 'products' as const, mn: 'Бараа', en: 'Gear', icon: ShieldCheck },
             ] as const
           ).map((t) => {
+            const Icon = t.icon;
             const active = mobileTab === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setMobileTab(t.id)}
-                className={
+                className={`min-h-[50px] px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors ${
                   active
-                    ? 'min-h-[44px] px-1 rounded-xl bg-sky-500/20 dark:bg-[#38BDF8]/18 flex items-center justify-center font-body text-[12px] text-light-on-surface dark:text-dark-on-surface font-semibold cursor-pointer leading-tight'
-                    : 'min-h-[44px] px-1 rounded-xl flex items-center justify-center font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer leading-tight'
-                }
+                    ? 'bg-sky-500/20 dark:bg-[#38BDF8]/18 text-light-primary dark:text-[#38BDF8] font-semibold'
+                    : 'text-light-on-surface-variant dark:text-slate-400'
+                }`}
               >
-                {lang === 'mn' ? t.mn : t.en}
+                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span className="font-body text-[11px] leading-3 truncate max-w-full">
+                  {lang === 'mn' ? t.mn : t.en}
+                </span>
               </button>
             );
           })}

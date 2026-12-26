@@ -26,4 +26,5 @@
 12. **Orphaned or out-of-range record** (`/users/userA/snapshots/snap1` with `avgAqi: -50`, or `/cache/other` write).
 13. **Self-assigned admin escalation** (non-admin creating `/admins/userA`, or unverified user spoofing admin email without `email_verified == true`).
 14. **Admin roster tamper** (mismatched `uid != adminId`, forged `addedBy`, or deleting primary bootstrapped admin `LhAXQ1Bj1BXYXajzH8dAx7NnhsY2`).
-
+15. **Non-admin product mutation** (regular signed-in user or anonymous visitor creating, updating, or deleting `/products/{productId}`).
+16. **Inactive product scraping & XSS URL injection** (non-admin reading/listing `active == false` products, or injecting `javascript:`/`data:` schemes in `imageUrl`/`buyUrl`, oversized strings, or forged `createdBy`/`createdAt`).

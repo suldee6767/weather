@@ -247,9 +247,17 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    testConnection().then((ok) => {
-      if (active) setFirebaseConnected(ok);
-    });
+    const runConnectionCheck = () => {
+      testConnection().then((ok) => {
+        if (active) setFirebaseConnected(ok);
+      });
+    };
+    const onOffline = () => {
+      if (active) setFirebaseConnected(false);
+    };
+    runConnectionCheck();
+    window.addEventListener('online', runConnectionCheck);
+    window.addEventListener('offline', onOffline);
 
     const unsubAuth = onAuthStateChanged(auth, async (nextUser) => {
       if (!active) return;
@@ -410,6 +418,8 @@ export function TengerProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
       clearInterval(airIntervalId);
+      window.removeEventListener('online', runConnectionCheck);
+      window.removeEventListener('offline', onOffline);
       window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
       unsubAuth();
     };
